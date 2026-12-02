@@ -89,7 +89,7 @@
           widget.dataset.choiceCount = options.length;
         }
         buttons = options.map(option => {
-          const item = document.createElement(long ? 'md-select-option' : 'md-filter-chip');
+          const item = document.createElement(long ? 'md-select-option' : 'button');
           item.dataset.choiceValue = option.value;
           if (long) {
             item.value = option.value;
@@ -97,7 +97,10 @@
             headline.slot = 'headline'; headline.textContent = option.textContent;
             item.append(headline);
           } else {
-            item.label = option.textContent;
+            item.type = 'button';
+            item.className = 'm3-choice-pill';
+            item.textContent = option.textContent;
+            item.title = option.textContent;
             item.onclick = () => { if (!item.disabled) commit(option.value); };
             item.onkeydown = event => {
               if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -120,7 +123,8 @@
         item.disabled = select.disabled || option.disabled || Boolean(option.closest('optgroup')?.disabled);
         if (long) item.selected = option.selected;
         else {
-          item.selected = option.selected;
+          item.setAttribute('aria-pressed', String(option.selected));
+          item.classList.toggle('active', option.selected);
           item.tabIndex = option.selected ? 0 : -1;
         }
       });

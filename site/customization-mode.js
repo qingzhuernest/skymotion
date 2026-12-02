@@ -8,11 +8,11 @@
           english = document.documentElement.lang.startsWith('en');
         launch.textContent = english
           ? active
-            ? 'Finish customizing'
-            : 'Customize'
+            ? 'Done annotating'
+            : 'Annotate plot'
           : active
-            ? '完成自定义'
-            : '进入自定义';
+            ? '完成标注'
+            : '图内标注';
         launch.setAttribute('aria-pressed', String(active));
       }
       function change(value) {

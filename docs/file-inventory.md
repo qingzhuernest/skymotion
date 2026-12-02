@@ -2,7 +2,7 @@
 
 由 `scripts/repository-index.py` 按 Git 跟踪文件生成；不包含依赖、构建产物或缓存。
 
-共 388 个文件。目录职责见 [repository.md](repository.md)。
+共 390 个文件。目录职责见 [repository.md](repository.md)。
 
 ## (root) (8)
 
@@ -87,7 +87,7 @@
 - [scripts/theme-colors/package.json](../scripts/theme-colors/package.json)
 - [scripts/theme-colors/source.js](../scripts/theme-colors/source.js)
 
-## site (221)
+## site (223)
 
 - [site/.nojekyll](../site/.nojekyll)
 - [site/404.en.html](../site/404.en.html)
@@ -216,6 +216,8 @@
 - [site/lunar/lunar.css](../site/lunar/lunar.css)
 - [site/lunar/lunar.js](../site/lunar/lunar.js)
 - [site/lunar/model.js](../site/lunar/model.js)
+- [site/m3-reboot.css](../site/m3-reboot.css)
+- [site/m3-shell.js](../site/m3-shell.js)
 - [site/material-controls.js](../site/material-controls.js)
 - [site/material-web.LICENSE](../site/material-web.LICENSE)
 - [site/material-web.js](../site/material-web.js)

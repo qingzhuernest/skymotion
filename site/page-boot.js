@@ -5,7 +5,7 @@
   // BEGIN GENERATED CATALOG
   // prettier-ignore
   const catalog = {
-    "resourceVersion": "20261110-ui153",
+    "resourceVersion": "20261202-m3reboot",
     "pages": [
       {
         "path": "index.html",
@@ -257,7 +257,6 @@
             "Place & time comparison"
           ]
         },
-        "editing": true,
         "sidebar": "conditions"
       },
       {
@@ -273,7 +272,6 @@
             "Build experiment"
           ]
         },
-        "editing": true,
         "sidebar": "references"
       }
     ],

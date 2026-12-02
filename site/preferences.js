@@ -4,9 +4,9 @@
   // BEGIN GENERATED UI PALETTE
   // prettier-ignore
   const palettes = {
-    "sage": "#255c43",
-    "blue": "#385e78",
-    "gray": "#625b52"
+    "sage": "#0d5c75",
+    "blue": "#255c43",
+    "gray": "#546472"
   };
   // END GENERATED UI PALETTE
   const key = 'skymotion-preferences', root = document.documentElement;

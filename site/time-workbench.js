@@ -80,13 +80,8 @@ function renderTimeWorkbench() {
       state.view === 'observer' &&
       (state.body === 'sun' || !uiWorkspace?.moonPhase),
     basis = workbenchBasis(),
-    datePanel = $('workbenchDatePanel'),
-    dateHome = $('workbenchMain');
-  const clockPanel = $('workbenchClockPanel');
-  if (moon) {
-    if (datePanel.nextElementSibling !== clockPanel)
-      dateHome.insertBefore(datePanel, clockPanel);
-  } else if (datePanel !== dateHome.lastElementChild) dateHome.append(datePanel);
+    datePanel = $('workbenchDatePanel');
+  // Keep Time-of-Day permanently on the left and Date on the right across Sun and Moon.
   root.dataset.observationBody = state.body;
   if (workbenchLastBody !== state.body) {
     $('workbenchMore').open = false;
@@ -203,7 +198,9 @@ function renderTimeWorkbench() {
   ).replace(/^[▶⏸]\s*/, '');
   if ($('workbenchPlay').textContent !== displayPlayLabel)
     $('workbenchPlay').textContent = displayPlayLabel;
-  $('workbenchPlay').setAttribute('aria-pressed', String(workbenchIsPlaying()));
+  const isPlaying = workbenchIsPlaying();
+  $('workbenchPlay').setAttribute('aria-pressed', String(isPlaying));
+  $('workbenchPlay').dataset.playing = String(isPlaying);
   $('workbenchPlay').setAttribute('aria-label', displayPlayLabel);
   $('workbenchPlay').title = displayPlayLabel;
   $('workbenchHint').textContent = ideal
@@ -220,30 +217,30 @@ function renderTimeWorkbench() {
     $('workbenchHint').textContent =
       '逐日播放为 20 天/秒；时刻采用上方选择的时间依据，独立于主实验台。';
   }
-  // ResizeObserver updates dock size; avoid forcing layout on every slider frame.
-  if ($('workbenchMore').open) {
-    const day = bodyDay();
-    for (const [suffix, key] of [
-      ['Rise', 'rise'],
-      ['Peak', 'peak'],
-      ['Set', 'set'],
-    ]) {
-      const b = $('workbench' + suffix),
-        time = day[key];
-      b.disabled = time === null;
-      b.textContent =
-        (key === 'rise'
+  const day = bodyDay();
+  for (const [suffix, key] of [
+    ['Rise', 'rise'],
+    ['Peak', 'peak'],
+    ['Set', 'set'],
+  ]) {
+    const b = $('workbench' + suffix),
+      time = day[key];
+    if (!b) continue;
+    b.disabled = time === null;
+    b.textContent =
+      (key === 'rise'
+        ? moon
+          ? '月出'
+          : '日出'
+        : key === 'set'
           ? moon
-            ? '月出'
-            : '日出'
-          : key === 'set'
-            ? moon
-              ? '月落'
-              : '日落'
-            : '当日最高') +
-        ' ' +
-        (time === null ? '当日无' : hhmm(time, true));
-    }
+            ? '月落'
+            : '日落'
+          : moon
+            ? '最高'
+            : '正午') +
+      ' ' +
+      (time === null ? '—' : hhmm(time, true));
   }
 }
 function initTimeWorkbench() {

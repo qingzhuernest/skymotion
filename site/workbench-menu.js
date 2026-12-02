@@ -181,7 +181,8 @@
         'aria-busy',
         String(entry.id === 'lunarOrbit' && !!uiWorkspace.pendingLunar),
       );
-      uiViewHidden(entry.add, !editing || !Object.hasOwn(uiWorkspace.cards, layoutId));
+      const canEditLayout = editing || !!api?.active;
+      uiViewHidden(entry.add, !canEditLayout || !Object.hasOwn(uiWorkspace.cards, layoutId));
       const included = includedViews.has(layoutId);
       uiViewAttribute(
         entry.add,
@@ -207,7 +208,9 @@
     }
     uiViewText(summary, tr('排列、收藏与分享', 'Arrangement, saved layouts & sharing'));
     uiViewHidden(layout, false);
-    if (!editing) uiViewHidden(options, true);
+    const canEditLayout = editing || !!api?.active;
+    if (!canEditLayout) uiViewHidden(options, true);
+    else uiViewHidden(options, false);
     follow.checked = uiWorkspace.analemmaClockLinked;
     uiViewText(
       followText,
@@ -227,7 +230,7 @@
             : 'Fixed apparent solar time',
         ),
     );
-    document.body.classList.toggle('workbench-editing', editing);
+    document.body.classList.toggle('workbench-editing', canEditLayout);
     window.SkyObserverExplanation?.sync();
   }
   window.SkyWorkbenchMenu = {
@@ -237,7 +240,7 @@
       if (window.SkyDiagramTools?.selectSidebar('views') === false) return;
       layout.open = true;
       menu.hidden = false;
-      options.hidden = !window.SkyCustomization?.active;
+      options.hidden = !(window.SkyCustomization?.active || window.skyWorkspacePresentation?.active);
       const revealLayout = () => {
         const header = rail.querySelector('.motion-menu-header');
         rail.scrollTop +=

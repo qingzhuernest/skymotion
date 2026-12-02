@@ -1,99 +1,131 @@
-/* Shared UI palette. Define interface colors here; components only reference roles.
- * Scientific Canvas/WebGL colors remain owned by their drawing modules. */
+/* SkyMotion 2.0 — Material 3 Expressive Color Palette (Celestial Teal-Blue + Solar Amber).
+ * Scientific Canvas/WebGL series colors remain owned by their drawing modules. */
 :root {
-  --design-plot: #132438;
-  --design-night-label-soft: #142b3ccc;
-  --design-scrim: #101e2c66;
-  --design-shadow-dialog: #101e2c26;
-  --design-welcome-night: #0b131e;
-  --design-welcome-quote: #c8b99f;
-  --design-welcome-answer: #eee9df;
-  --design-welcome-final: #e9cc9b;
-  --design-welcome-action-ink: #302511;
-  --design-reading-final: #685844;
+  --design-plot: #091523;
+  --design-night-label-soft: #0e1f30d6;
+  --design-scrim: #070f1880;
+  --design-shadow-dialog: #0a1c2c29;
+  --design-welcome-night: #07101b;
+  --design-welcome-quote: #d5c3a3;
+  --design-welcome-answer: #edf4fa;
+  --design-welcome-final: #f4c16f;
+  --design-welcome-action-ink: #2b1a02;
+  --design-reading-final: #945600;
 
-  /* Preset seeds also generate the early preference bootstrap. */
-  --design-palette-blue: #385e78;
-  --design-palette-gray: #625b52;
-  --design-accent: #255c43;
-  --design-accent-hover: #174d35;
-  --design-paper: #e2e9de;
-  --design-surface: #e9efe5;
-  --design-inset: #d6e1d0;
-  --design-surface-low: #dfe8da;
-  --design-surface-high: #cddbc6;
-  --design-surface-highest: #c5d5bd;
-  --design-secondary: #51634e;
-  --design-secondary-container: #ccd9c7;
-  --design-on-secondary-container: #253721;
-  --design-tertiary: #73512c;
-  --design-tertiary-container: #ffdfb4;
-  --design-on-tertiary-container: #352100;
-  --design-line: #b7c8b0;
-  --design-ink: #19251c;
-  --design-muted: #4d5d4d;
-  --design-selected: #c4d5c6;
-  --design-on-selected: #103b25;
+  /* Preset seeds also generate the early preference bootstrap via scripts/site_sources.py */
+  --design-accent: #0d5c75;
+  --design-accent-hover: #094b61;
+  --design-palette-blue: #255c43;
+  --design-palette-gray: #546472;
+
+  /* Light Polarity — Luminous Glacial Sky Surfaces */
+  --design-paper: #eef3f8;
+  --design-surface: #ffffff;
+  --design-surface-low: #f2f6fb;
+  --design-inset: #e6eef6;
+  --design-surface-high: #dce6f0;
+  --design-surface-highest: #d1deeb;
+
+  --design-secondary: #48606d;
+  --design-secondary-container: #d3e5ef;
+  --design-on-secondary-container: #143240;
+
+  --design-tertiary: #945600;
+  --design-tertiary-container: #ffdfba;
+  --design-on-tertiary-container: #331b00;
+
+  --design-line: #c4d3df;
+  --design-ink: #111c24;
+  --design-muted: #465764;
+  --design-selected: #c5e8f5;
+  --design-on-selected: #002d3c;
   --design-on-action: #ffffff;
-  --design-sun: #f2d7a3;
-  --design-night: #101e2c;
-  --design-night-surface: #142b3c;
-  --design-night-inset: #203b4c;
-  --design-night-line: #3d5b6d;
-  --design-night-ink: #e4eef3;
-  --design-night-muted: #b7ceda;
-  --design-night-primary: #a9d5e6;
-  --design-night-hover: #bce0ec;
-  --design-night-selected: #284c61;
-  --design-scrollbar: #98ab94;
-  --design-open-border: #8baf90;
-  --design-open-muted: #365840;
-  --design-switch-line: #74836e;
-  --design-switch-idle: #dfe7d9;
-  --design-switch-thumb: #52664d;
-  --design-disabled-ink: #687364;
-  --design-disabled-surface: #e4e9df;
-  --design-night-tool-muted: #c7dde8;
-  --design-night-tool-selected: #39748c;
-  --design-night-label-surface: #142b3ce6;
-  --design-range-track: #c3d4bd;
+  --design-sun: #f4c16f;
+
+  /* Dark Polarity — Starlight Observatory Slate (Zero Purple) */
+  --design-night: #0b1219;
+  --design-night-surface: #16222e;
+  --design-night-inset: #1b2836;
+  --design-night-line: #283847;
+  --design-night-ink: #e8f0f6;
+  --design-night-muted: #9db0bf;
+  --design-night-primary: #83d0eb;
+  --design-night-hover: #9edcf2;
+  --design-night-selected: #0c475c;
+
+  --design-scrollbar: #a8bac9;
+  --design-open-border: #708391;
+  --design-open-muted: #355264;
+  --design-switch-line: #708391;
+  --design-switch-idle: #dce6f0;
+  --design-switch-thumb: #465764;
+  --design-disabled-ink: #72828f;
+  --design-disabled-surface: #e6eef6;
+  --design-night-tool-muted: #b8cedf;
+  --design-night-tool-selected: #175770;
+  --design-night-label-surface: #0e1f30eb;
+  --design-range-track: #cddbe7;
   --design-canvas-action-line: var(--design-line);
   --design-canvas-action-surface: var(--design-surface);
   --design-canvas-action-ink: var(--design-action);
   --design-print-ink: #000000;
-  --design-daylight-label-ink: #082331;
-  --design-night-plot-label: #d0e5f2;
-  --design-night-plot-axis: #dcebf5;
-  --design-error-ink: #875136;
-  --design-error-line: #965d3c;
-  --design-error-surface: #fff9f4;
-  --design-shadow: #20323e1c;
+  --design-daylight-label-ink: #091d2b;
+  --design-night-plot-label: #d4e8f7;
+  --design-night-plot-axis: #dff0fc;
+  --design-error-ink: #8c3d28;
+  --design-error-line: #b04e34;
+  --design-error-surface: #fff4f0;
+  --design-shadow: #0d233614;
   --design-primary: var(--design-accent);
   --design-hover: var(--design-accent-hover);
   --design-action: var(--design-accent);
   --design-action-hover: var(--design-accent-hover);
 }
 
-/* Immersive observation changes surface/foreground roles, never the green action. */
+/* Explicit dark theme & 3D immersive mode remap all surface/foreground roles together. */
+html[data-theme='dark'],
 body[data-page='space'].space-immersive {
   --design-paper: var(--design-night);
-  --design-surface-low: var(--design-night-surface);
-  --design-surface-high: var(--design-night-inset);
-  --design-surface-highest: var(--design-night-selected);
-  --design-secondary-container: var(--design-night-inset);
-  --design-on-secondary-container: var(--design-night-ink);
   --design-surface: var(--design-night-surface);
+  --design-surface-low: #131e29;
   --design-inset: var(--design-night-inset);
+  --design-surface-high: #223242;
+  --design-surface-highest: #2b3e52;
+  --design-secondary: #b1cad8;
+  --design-secondary-container: #243b49;
+  --design-on-secondary-container: #d3e5ef;
+  --design-tertiary: #f4c16f;
+  --design-tertiary-container: #573607;
+  --design-on-tertiary-container: #ffdfba;
   --design-line: var(--design-night-line);
   --design-ink: var(--design-night-ink);
   --design-muted: var(--design-night-muted);
   --design-primary: var(--design-night-primary);
   --design-hover: var(--design-night-hover);
+  --design-action: var(--design-night-primary);
+  --design-action-hover: var(--design-night-hover);
+  --design-on-action: #003142;
   --design-selected: var(--design-night-selected);
-  --design-on-selected: var(--design-night-ink);
+  --design-on-selected: #c5e8f5;
+  --design-range-track: #27394a;
+  --design-switch-line: #6c8090;
+  --design-switch-idle: #223242;
+  --design-switch-thumb: #9db0bf;
+  --design-shadow: #0000004d;
 }
 
-/* Print roles remain centralized with the screen palette. */
 @media print {
- :root {--design-paper:#ffffff!important;--design-surface:#ffffff!important;--design-inset:#ffffff!important;--design-surface-low:#ffffff!important;--design-surface-high:#ffffff!important;--design-ink:#000000!important;--design-muted:#333333!important;--design-accent:#174d35!important;--design-line:#777777!important;--design-selected:#ffffff!important;--design-on-selected:#000000!important}
+  :root {
+    --design-paper: #ffffff !important;
+    --design-surface: #ffffff !important;
+    --design-inset: #f4f6f8 !important;
+    --design-surface-low: #ffffff !important;
+    --design-surface-high: #f0f3f6 !important;
+    --design-ink: #000000 !important;
+    --design-muted: #333333 !important;
+    --design-accent: #094b61 !important;
+    --design-line: #777777 !important;
+    --design-selected: #ffffff !important;
+    --design-on-selected: #000000 !important;
+  }
 }
