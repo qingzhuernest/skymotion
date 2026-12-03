@@ -29,15 +29,62 @@
 :root[data-theme='dark'],
 body.obs-full-sky,
 body.obs-hud-space {
-  --hud-bg: rgba(12, 18, 28, 0.74);
-  --hud-bg-solid: #111823;
-  --hud-border: rgba(255, 255, 255, 0.13);
-  --hud-ink: #eef4fa;
-  --hud-muted: #98abc0;
-  --hud-well: rgba(255, 255, 255, 0.08);
-  --hud-well-active: rgba(255, 255, 255, 0.18);
+  --hud-bg: rgba(11, 17, 27, 0.72);
+  --hud-bg-solid: #0f1622;
+  --hud-border: rgba(255, 255, 255, 0.11);
+  --hud-ink: #edf3f9;
+  --hud-muted: #8ea3b8;
+  --hud-well: rgba(255, 255, 255, 0.075);
+  --hud-well-active: rgba(255, 255, 255, 0.17);
   --hud-well-active-ink: #ffffff;
-  --hud-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.24);
+  --hud-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.22);
+}
+
+/* Adaptive Dark Frosted Glass Sheets over Dark Sky / Cosmos Canvas */
+body.obs-full-sky .ui-parameters,
+body.obs-hud-space .space-sidebar-host {
+  --obs-surface: rgba(13, 20, 31, 0.86);
+  --obs-surface-subtle: rgba(255, 255, 255, 0.055);
+  --obs-ink: #edf3f9;
+  --obs-muted: #8ea3b8;
+  --obs-border: rgba(255, 255, 255, 0.12);
+  --obs-border-subtle: rgba(255, 255, 255, 0.08);
+  --obs-well: rgba(255, 255, 255, 0.08);
+  --obs-well-active: rgba(255, 255, 255, 0.18);
+  --obs-accent-soft: rgba(78, 184, 214, 0.18);
+  --obs-accent: #5bc4e0;
+  --obs-on-accent: #07131b;
+  --design-ink: #edf3f9;
+  --design-muted: #8ea3b8;
+  --design-surface: rgba(255, 255, 255, 0.06);
+  --design-outline: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+body.obs-full-sky .ui-parameters::-webkit-scrollbar,
+body.obs-hud-space .space-sidebar-host::-webkit-scrollbar {
+  width: 5px;
+}
+
+body.obs-full-sky .ui-parameters::-webkit-scrollbar-thumb,
+body.obs-hud-space .space-sidebar-host::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+}
+
+body.obs-full-sky .ui-parameters::-webkit-scrollbar-track,
+body.obs-hud-space .space-sidebar-host::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+body.obs-full-sky .ui-parameters .obs-sheet-header,
+body.obs-hud-space .space-sidebar-host .obs-sheet-header {
+  background: rgba(13, 20, 31, 0.94);
+  backdrop-filter: blur(18px);
 }
 
 .m3r-no-trans,

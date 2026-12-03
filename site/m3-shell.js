@@ -55,6 +55,8 @@
       '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
     close:
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    pen:
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   };
 
   function toggleThemeMode() {
@@ -362,12 +364,13 @@
     };
     leftZone.append(navTrigger);
 
-    // Intent 1: Location & Date Pill (📍 北京 · 06-21 ▾)
+    // Intent 1: Location & Date Pill (北京 ▾)
     const locTrigger = document.createElement('button');
     locTrigger.type = 'button';
     locTrigger.className = 'obs-hud-pill';
     locTrigger.dataset.sheetTrigger = 'location';
-    locTrigger.innerHTML = `${ICONS.pin}<span id="obsLocText">北京 · 06-21</span>${ICONS.chevDown}`;
+    locTrigger.title = tr('地点与日期', 'Location & Date');
+    locTrigger.innerHTML = `<span id="obsLocText">北京</span>${ICONS.chevDown}`;
     leftZone.append(locTrigger);
 
     // Center: Sun/Moon + 4 Sky Perspectives + Views & Multi-pane Popover
@@ -412,32 +415,39 @@
     viewsTrigger.type = 'button';
     viewsTrigger.className = 'obs-hud-pill';
     viewsTrigger.dataset.sheetTrigger = 'views';
-    viewsTrigger.innerHTML = `${ICONS.grid}<span>${tr('图解与多图', 'Views')}</span>${ICONS.chevDown}`;
+    viewsTrigger.title = tr('全部图解与多图组合', 'All views & multi-pane');
+    viewsTrigger.innerHTML = `${ICONS.grid}<span>${tr('图解', 'Views')}</span>${ICONS.chevDown}`;
     centerZone.append(viewsTrigger);
 
-    // Right: Live Telemetry Chip + Shadow & Layers Trigger + Annotate
+    // Right: Minimal Live Altitude Chip + Display/Layers Trigger + Icon-only Annotate
     const teleTrigger = document.createElement('button');
     teleTrigger.type = 'button';
     teleTrigger.className = 'obs-hud-pill obs-hud-telemetry';
     teleTrigger.dataset.sheetTrigger = 'telemetry';
-    teleTrigger.innerHTML = `<strong id="obsTeleAlt">73.5°</strong><span class="obs-tele-sep">·</span><span id="obsTeleAz">180°南</span><span class="obs-tele-sep obs-hide-sm">·</span><span id="obsTeleSh" class="obs-hide-sm">0.30m</span>`;
+    teleTrigger.title = tr('实时遥测与说明', 'Live telemetry & notes');
+    teleTrigger.innerHTML = `<strong id="obsTeleAlt">73.5°</strong>`;
     rightZone.append(teleTrigger);
 
-    // Intent 3: Display & Shadow Trace Trigger (◐ 日影与图层 ▾)
+    // Intent 3: Display & Shadow Trace Trigger (图层 / 显示 ▾)
     const layersTrigger = document.createElement('button');
     layersTrigger.type = 'button';
     layersTrigger.className = 'obs-hud-pill';
     layersTrigger.dataset.sheetTrigger = 'layers';
-    layersTrigger.innerHTML = `${ICONS.layers}<span>${tr('日影与显示', 'Layers')}</span>${ICONS.chevDown}`;
+    layersTrigger.title = tr('日影、影迹与显示图层', 'Shadow trace & display layers');
+    layersTrigger.innerHTML = `${ICONS.layers}<span>${tr('显示', 'Layers')}</span>${ICONS.chevDown}`;
     rightZone.append(layersTrigger);
 
-    // Adopt real Annotate button (.layout-launch)
+    // Adopt real Annotate button (.layout-launch) as sleek icon-only trigger
     const adoptCustomBtn = () => {
       const customBtn =
         document.querySelector('.layout-launch') ||
         document.querySelector('.customization-launch');
       if (customBtn && customBtn.parentElement !== rightZone) {
-        customBtn.classList.add('obs-hud-pill', 'm3-stage-annotate-btn');
+        const lbl = (customBtn.textContent || tr('图内标注', 'Annotate')).trim();
+        customBtn.classList.add('obs-hud-pill', 'obs-hud-icon-btn', 'm3-stage-annotate-btn');
+        customBtn.setAttribute('aria-label', lbl);
+        customBtn.title = lbl;
+        customBtn.innerHTML = ICONS.pen;
         rightZone.append(customBtn);
       }
     };
@@ -568,7 +578,10 @@
           document.querySelector('#conditionsMenu .menu-summary')?.textContent?.trim() ||
           document.getElementById('sceneSubtitle')?.textContent?.trim();
         const locTxt = document.getElementById('obsLocText');
-        if (locTxt && locSummary) locTxt.textContent = locSummary;
+        if (locTxt && locSummary) {
+          const cityOnly = locSummary.split(/\s*[·•]\s*/)[0].trim();
+          locTxt.textContent = cityOnly || locSummary;
+        }
 
         const num = parseFloat(altStr.replace(/[^\d.-]/g, ''));
         const frac = Number.isFinite(num) ? Math.max(0, Math.min(1, num / 90)) : 0;
@@ -689,15 +702,23 @@
       syncHud();
     });
 
-    // C. Relocate Rise/Noon/Set shortcuts & Play Basis into Floating Glass Time Dock + Add Collapse Pill
+    // C. Relocate Rise/Noon/Set shortcuts & Play Basis into sleek Single-Deck Floating Glass Time Dock
     const timeWb = document.getElementById('timeWorkbench');
     const wbTop = timeWb?.querySelector('.workbench-top');
     const wbClockPanel = document.getElementById('workbenchClockPanel');
     const wbMore = document.getElementById('workbenchMore');
+    const basisSelect = document.getElementById('workbenchBasis');
+    const syncDockBasis = () => {
+      if (!timeWb) return;
+      const val = basisSelect?.value || '';
+      const isMoon = timeWb.dataset.observationBody === 'moon';
+      const mode = val === 'date' || (isMoon && val === 'day') ? 'date' : 'clock';
+      if (timeWb.dataset.obsBasis !== mode) timeWb.dataset.obsBasis = mode;
+    };
     if (timeWb && wbTop && wbMore) {
       const basisField =
-        document.getElementById('workbenchBasis')?.closest('label, .workbench-basis-row') ||
-        document.getElementById('workbenchBasis')?.parentElement;
+        basisSelect?.closest('label, .workbench-basis-row') ||
+        basisSelect?.parentElement;
       const shortcuts = wbMore.querySelector('.workbench-events, .workbench-shortcuts');
       if (basisField && !document.getElementById('m3BasisDockSlot')) {
         const slot = document.createElement('div');
@@ -708,8 +729,19 @@
       }
       if (shortcuts && wbClockPanel && !wbClockPanel.contains(shortcuts)) {
         shortcuts.classList.add('m3-dock-shortcuts');
-        wbClockPanel.append(shortcuts);
+        const head = wbClockPanel.querySelector('.workbench-panel-head');
+        if (head) head.prepend(shortcuts);
+        else wbClockPanel.append(shortcuts);
       }
+
+      if (basisSelect) {
+        basisSelect.addEventListener('change', syncDockBasis);
+        const basisHost = basisSelect.closest('.md-choice-field') || basisSelect.parentElement;
+        if (basisHost) {
+          basisHost.addEventListener('click', () => setTimeout(syncDockBasis, 30));
+        }
+      }
+      syncDockBasis();
 
       // Add sleek Minimize/Expand toggle button to Time Dock for 100% pure cinema sky mode!
       if (!document.getElementById('obsDockToggle')) {
@@ -745,6 +777,7 @@
         const fullSky = isDarkSkyCanvas();
         document.body.classList.toggle('obs-full-sky', fullSky);
         document.body.classList.toggle('obs-framed-view', !fullSky);
+        syncDockBasis();
 
         singleBtn.setAttribute('aria-pressed', String(!multi));
         singleBtn.classList.toggle('active', !multi);
@@ -860,27 +893,33 @@
     sheetHeader.append(sheetTitle, sheetClose);
     side.prepend(sheetHeader, bodiesPane, opticsPane);
 
-    // Add 2 clear intent pills to the floating viewbar: [🌍 地球 ▾] & [视角与深空 ▾]
+    // Add 2 clear intent pills to the floating viewbar: [🌍 地球 ▾] & [视角 ▾]
     const actions = viewbar.querySelector('.head-actions') || viewbar;
     const bodiesTrigger = document.createElement('button');
     bodiesTrigger.type = 'button';
     bodiesTrigger.id = 'm3SpaceTabBodies';
     bodiesTrigger.className = 'obs-hud-pill';
-    bodiesTrigger.innerHTML = `${ICONS.planet}<span id="obsSpaceBodyLbl">${tr('天体选择', 'Bodies')}</span>${ICONS.chevDown}`;
+    bodiesTrigger.title = tr('天体与播放设置', 'Bodies & Playback');
+    bodiesTrigger.innerHTML = `${ICONS.planet}<span id="obsSpaceBodyLbl">${tr('天体', 'Bodies')}</span>${ICONS.chevDown}`;
 
     const opticsTrigger = document.createElement('button');
     opticsTrigger.type = 'button';
     opticsTrigger.id = 'm3SpaceTabOptics';
     opticsTrigger.className = 'obs-hud-pill';
-    opticsTrigger.innerHTML = `${ICONS.layers}<span>${tr('视角与深空', 'Camera & Sky')}</span>${ICONS.chevDown}`;
+    opticsTrigger.title = tr('视角与深空图层', 'Camera & Deep Sky');
+    opticsTrigger.innerHTML = `${ICONS.layers}<span>${tr('视角', 'Camera')}</span>${ICONS.chevDown}`;
 
     actions.prepend(bodiesTrigger, opticsTrigger);
 
-    // Adopt .layout-launch into floating viewbar
+    // Adopt .layout-launch into floating viewbar as sleek icon-only trigger
     const adoptSpaceCustom = () => {
       const btn = document.querySelector('.layout-launch');
       if (btn && btn.parentElement !== actions) {
-        btn.classList.add('obs-hud-pill', 'm3-stage-annotate-btn');
+        const lbl = (btn.textContent || tr('图内标注', 'Annotate')).trim();
+        btn.classList.add('obs-hud-pill', 'obs-hud-icon-btn', 'm3-stage-annotate-btn');
+        btn.setAttribute('aria-label', lbl);
+        btn.title = lbl;
+        btn.innerHTML = ICONS.pen;
         actions.append(btn);
       }
     };
