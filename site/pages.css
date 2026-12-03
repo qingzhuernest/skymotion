@@ -914,16 +914,18 @@ body[data-page='analemma'] .workbench-events {
     transform 180ms ease,
     border-color 180ms ease;
 }
-.ui-parameters
-  :is(
-    .menu-section,
-    .workbench-more,
-    .analemma-advanced,
-    .ui-information,
-    .ui-model-details
-  )
-  > summary:hover {
-  background: var(--design-surface);
+@media (hover: hover) and (pointer: fine) {
+  .ui-parameters
+    :is(
+      .menu-section,
+      .workbench-more,
+      .analemma-advanced,
+      .ui-information,
+      .ui-model-details
+    )
+    > summary:hover {
+    background: var(--design-surface);
+  }
 }
 .ui-parameters
   :is(
@@ -1789,7 +1791,7 @@ body[data-page='analemma'] .ui-parameters .analemma-results {
 }
 .ui-parameters :is(.context-view-switch, .globe-drag-options, .model-switch) {
   display: flex;
-  gap: 6px;
+  gap: 2px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -1810,8 +1812,8 @@ body[data-page='analemma'] .ui-parameters .analemma-results {
 .ui-parameters
   :is(.context-view-switch, .globe-drag-options, .model-switch)
   button.active {
-  background: var(--md-primary) !important;
-  color: var(--md-on-primary) !important;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
 }
 .ui-parameters #globeRecenter,
 .ui-parameters #analemmaResetView,

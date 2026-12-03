@@ -1,10 +1,16 @@
 /* One shared, preloaded, read-only search. Questions stay in this page's memory. */
 (() => {
-  if (
-    document.body?.dataset.embedded === 'true' ||
-    new URLSearchParams(location.search).get('embed') === '1'
-  )
-    return;
+  const isEmbedded = () => {
+    if (document.body?.dataset.embedded === 'true') return true;
+    const params = new URLSearchParams(location.search);
+    if (params.get('embed') === '1' || params.get('embedded') === '1') return true;
+    try {
+      return window.parent !== window;
+    } catch {
+      return true;
+    }
+  };
+  if (isEmbedded()) return;
   const script = document.currentScript;
   const base = new URL('.', script.src);
   const runtimeUrl = new URL('runtime.js', base);

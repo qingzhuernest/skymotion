@@ -122,19 +122,6 @@ body :is(button, .page-action, .language-toggle, .layout-launch) {
       var(--md-sys-motion-easing-expressive);
 }
 body
-  :is(button, .page-action, .document-download, .document-links a, .page-nav :is(a, .preferences-launch, .assistant-launch)):not(
-    :disabled
-  ):hover {
-  box-shadow: inset 0 0 0 999px var(--md-sys-state-hover);
-}
-body
-  :is(button, .page-action, .document-download, .document-links a, .page-nav :is(a, .preferences-launch, .assistant-launch)):not(
-    :disabled
-  ):active {
-  box-shadow: inset 0 0 0 999px var(--md-sys-state-pressed);
-  border-radius: var(--md-sys-shape-corner-large);
-}
-body
   :is(
     input:not([type='range']):not([type='checkbox']):not([type='radio']):not(
         [type='hidden']
@@ -188,11 +175,10 @@ body input:is([type='checkbox'], [type='radio'], [type='range']) {
 .md-checkbox-target:has(input:checked) {
   color: var(--design-primary);
 }
-.md-checkbox-target:hover {
-  background: var(--md-sys-state-hover);
-}
-.md-checkbox-target:active {
-  background: var(--md-sys-state-pressed);
+@media (hover: hover) and (pointer: fine) {
+  .md-checkbox-target:hover {
+    background: var(--md-sys-state-hover);
+  }
 }
 .md-dark-surface {
   --md-sys-color-focus: var(--design-night-ink);
@@ -259,8 +245,10 @@ body
   text-decoration: none;
   border-radius: var(--design-radius-control, 12px);
 }
-.page-link:hover {
-  background: var(--design-inset);
+@media (hover: hover) and (pointer: fine) {
+  .page-link:hover {
+    background: var(--design-inset);
+  }
 }
 .page-action {
   padding: 10px 20px;
@@ -293,9 +281,11 @@ body
   font-size: calc(13px * var(--ui-font-scale, 1));
   font-weight: 500;
 }
-.page-nav :is(a, .preferences-launch, .assistant-launch):hover {
-  color: var(--design-primary);
-  background: var(--design-selected);
+@media (hover: hover) and (pointer: fine) {
+  .page-nav :is(a, .preferences-launch, .assistant-launch):hover {
+    color: var(--design-primary);
+    background: var(--design-selected);
+  }
 }
 .page-nav :is(a, .preferences-launch, .assistant-launch)[aria-current='page'] {
   color: var(--design-primary);
@@ -420,18 +410,6 @@ body
   color: var(--md-sys-color-on-primary);
   border-radius: var(--md-sys-shape-corner-full);
 }
-
-body
-  .md-connected-choice
-  > :is(button, a):is(
-    [aria-pressed='true'],
-    [aria-selected='true'],
-    [aria-current='page'],
-    .active,
-    .selected
-  ):active {
-  border-radius: var(--md-sys-shape-corner-large);
-}
 @media (prefers-reduced-motion: reduce) {
   body .md-connected-choice > :is(button, a) {
     transition: none;
@@ -461,11 +439,6 @@ body .md-connected-choice.md-compact-choice > :is(button, a) {
   font-size: calc(12px * var(--ui-font-scale, 1));
   line-height: 1.3;
 }
-body .md-connected-choice.md-compact-choice > :is(button, a):is(:hover, :active) {
-  background: transparent;
-  border-radius: var(--md-sys-shape-corner-full);
-  box-shadow: none;
-}
 body .md-connected-choice.md-compact-choice > :is(button, a)::before {
   content: '';
   position: absolute;
@@ -479,12 +452,6 @@ body
   .md-connected-choice.md-compact-choice
   > :is(button, a):is([aria-pressed='true'], .active, .selected) {
   --md-choice-fill: var(--md-sys-color-primary);
-}
-body .md-connected-choice.md-compact-choice > :is(button, a):hover::before {
-  box-shadow: inset 0 0 0 999px var(--md-sys-state-hover);
-}
-body .md-connected-choice.md-compact-choice > :is(button, a):active::before {
-  box-shadow: inset 0 0 0 999px var(--md-sys-state-pressed);
 }
 .ui-parameters > h2 {
   color: var(--design-ink);
@@ -560,17 +527,19 @@ body
   border-radius: calc(var(--md-sys-shape-corner-large-increased) - 1px)
     calc(var(--md-sys-shape-corner-large-increased) - 1px) 0 0;
 }
-body
-  :is(.ui-parameters, .md-parameter-rail)
-  :is(
-    .menu-section,
-    .workbench-more,
-    .analemma-advanced,
-    .ui-information,
-    .ui-model-details
-  )
-  > summary:hover {
-  background: var(--design-inset);
+@media (hover: hover) and (pointer: fine) {
+  body
+    :is(.ui-parameters, .md-parameter-rail)
+    :is(
+      .menu-section,
+      .workbench-more,
+      .analemma-advanced,
+      .ui-information,
+      .ui-model-details
+    )
+    > summary:hover {
+    background: var(--design-inset);
+  }
 }
 /* Shared disclosure icon and body, including3D explanation sections. */
 body
@@ -719,8 +688,10 @@ body
   font-weight: 500;
   border-radius: var(--design-radius-control);
 }
-.ui-parameters .study-navigation .page-link:hover {
-  background: var(--design-selected);
+@media (hover: hover) and (pointer: fine) {
+  .ui-parameters .study-navigation .page-link:hover {
+    background: var(--design-selected);
+  }
 }
 .ui-parameters .study-navigation .page-link[aria-current='page'] {
   background: var(--design-selected);
@@ -1008,10 +979,12 @@ body :is(.page-action, .author-mail-button) {
   border: 1px solid var(--design-line);
   border-radius: var(--design-radius-control);
 }
-body :is(.page-action, .author-mail-button):hover {
-  background: var(--design-paper);
-  color: var(--design-hover);
-  border-color: var(--design-open-border);
+@media (hover: hover) and (pointer: fine) {
+  body :is(.page-action, .author-mail-button):hover {
+    background: var(--design-paper);
+    color: var(--design-hover);
+    border-color: var(--design-open-border);
+  }
 }
 .document-page .page-action {
   color: var(--design-primary);
@@ -1031,10 +1004,12 @@ body :is(.page-action, .author-mail-button):hover {
   line-height: 1.5;
   text-decoration: none;
 }
-.document-page .article-actions :is(.page-action, .page-link):hover {
-  background: var(--design-paper);
-  border-color: var(--design-open-border);
-  color: var(--design-hover);
+@media (hover: hover) and (pointer: fine) {
+  .document-page .article-actions :is(.page-action, .page-link):hover {
+    background: var(--design-paper);
+    border-color: var(--design-open-border);
+    color: var(--design-hover);
+  }
 }
 .document-page .article-actions :is(.page-action, .page-link):focus-visible {
   outline: 3px solid var(--md-sys-color-focus, var(--design-primary));
@@ -1407,10 +1382,12 @@ body[data-page='space'] #reset {
   box-shadow: none;
 }
 
-body .ui-plot #resetView:hover {
-  background: var(--design-action-hover);
-  color: var(--design-on-action);
-  border-color: var(--design-action-hover);
+@media (hover: hover) and (pointer: fine) {
+  body .ui-plot #resetView:hover {
+    background: var(--design-action-hover);
+    color: var(--design-on-action);
+    border-color: var(--design-action-hover);
+  }
 }
 
 /* Complete the surface audit: legacy cards, body shortcuts and 3D overlays. */
@@ -1515,12 +1492,14 @@ body[data-page='space'] .focus {
   box-shadow: none;
 }
 
-body .ui-parameters .observer-bodies button:hover,
-body .ui-parameters .menu-footer #reset:hover,
-body[data-page='space'] .focus:hover {
-  background: var(--design-selected);
-  color: var(--design-action-hover);
-  border-color: var(--design-open-border);
+@media (hover: hover) and (pointer: fine) {
+  body .ui-parameters .observer-bodies button:hover,
+  body .ui-parameters .menu-footer #reset:hover,
+  body[data-page='space'] .focus:hover {
+    background: var(--design-selected);
+    color: var(--design-action-hover);
+    border-color: var(--design-open-border);
+  }
 }
 
 /* Canvas actions stay readable without becoming solid accent blocks. */
@@ -1544,9 +1523,11 @@ body
   ) {
   color: var(--design-primary);
 }
-body :is(.ui-parameters, .ui-timeline-host) .text-button:hover {
-  color: var(--design-hover);
-  background: var(--design-selected);
+@media (hover: hover) and (pointer: fine) {
+  body :is(.ui-parameters, .ui-timeline-host) .text-button:hover {
+    color: var(--design-hover);
+    background: var(--design-selected);
+  }
 }
 body #idealDateHint {
   background: var(--design-inset);
@@ -1587,17 +1568,19 @@ body
   border: 1px solid var(--design-line);
   border-radius: var(--design-radius-control);
 }
-body
-  .ui-parameters
-  :is(
-    #analemmaIdealReset,
-    #analemmaIdealNote button,
-    #solarDateUnlink,
-    #analemmaResetView,
-    #globeRecenter
-  ):hover {
-  background: var(--design-selected);
-  color: var(--design-hover);
+@media (hover: hover) and (pointer: fine) {
+  body
+    .ui-parameters
+    :is(
+      #analemmaIdealReset,
+      #analemmaIdealNote button,
+      #solarDateUnlink,
+      #analemmaResetView,
+      #globeRecenter
+    ):hover {
+    background: var(--design-selected);
+    color: var(--design-hover);
+  }
 }
 /* Shared outlined auxiliary action, independent of route and element tag. */
 body :is(button, a).md-outlined-action {
@@ -1617,12 +1600,11 @@ body :is(button, a).md-outlined-action {
   text-decoration: none;
   white-space: nowrap;
 }
-body :is(button, a).md-outlined-action:hover {
-  background: var(--design-surface);
-  box-shadow: inset 0 0 0 999px var(--md-sys-state-hover);
-}
-body :is(button, a).md-outlined-action:active {
-  box-shadow: inset 0 0 0 999px var(--md-sys-state-pressed);
+@media (hover: hover) and (pointer: fine) {
+  body :is(button, a).md-outlined-action:hover {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 8%, var(--md-sys-color-surface));
+    box-shadow: none;
+  }
 }
 
 /* Reading rhythm: the canvas leads; controls form a quiet, legible frame. */
@@ -1688,17 +1670,19 @@ body
   border: 1px solid var(--design-line);
   box-shadow: none;
 }
-body
-  :is(.ui-parameters, .ui-timeline-host)
-  :is(
-    #workbenchPrevMonth,
-    #workbenchNextMonth,
-    #workbenchPrevDate,
-    #workbenchNextDate
-  ):hover {
-  background: var(--design-selected);
-  color: var(--design-hover);
-  border-color: var(--design-open-border);
+@media (hover: hover) and (pointer: fine) {
+  body
+    :is(.ui-parameters, .ui-timeline-host)
+    :is(
+      #workbenchPrevMonth,
+      #workbenchNextMonth,
+      #workbenchPrevDate,
+      #workbenchNextDate
+    ):hover {
+    background: var(--design-selected);
+    color: var(--design-hover);
+    border-color: var(--design-open-border);
+  }
 }
 body
   :is(.ui-parameters, .ui-timeline-host)
@@ -1803,16 +1787,13 @@ body .ui-parameters :is(#shadowView, #solarDateShow) {
   border-radius: var(--design-radius-control);
   box-shadow: none;
 }
-body .author-email-actions > *:hover,
-body .ui-parameters :is(#shadowView, #solarDateShow):hover {
-  background: var(--design-selected);
-  color: var(--design-hover);
-  border-color: var(--design-open-border);
-}
-body .author-email-actions > *:active,
-body .ui-parameters :is(#shadowView, #solarDateShow):active {
-  background: var(--design-inset);
-  color: var(--design-hover);
+@media (hover: hover) and (pointer: fine) {
+  body .author-email-actions > *:hover,
+  body .ui-parameters :is(#shadowView, #solarDateShow):hover {
+    background: var(--design-selected);
+    color: var(--design-hover);
+    border-color: var(--design-open-border);
+  }
 }
 body .ui-parameters .month-ticks button {
   color: var(--design-muted);
@@ -1832,8 +1813,10 @@ body[data-page='space'] .language-nav > .language-toggle {
   color: var(--design-primary);
   border-color: var(--design-line);
 }
-body[data-page='space'] .language-nav > .language-toggle:hover {
-  background: var(--design-selected);
+@media (hover: hover) and (pointer: fine) {
+  body[data-page='space'] .language-nav > .language-toggle:hover {
+    background: var(--design-selected);
+  }
 }
 body[data-page='space'] .scene-tools-panel button[data-camera] {
   background: transparent;
@@ -1845,17 +1828,21 @@ body[data-page='space'] .scene-tools-panel button[data-camera][aria-pressed='tru
   color: var(--design-on-action);
   border-color: var(--design-action);
 }
-body[data-page='space'] .scene-tools-panel button[data-camera]:hover {
-  background: var(--design-night-inset);
+@media (hover: hover) and (pointer: fine) {
+  body[data-page='space'] .scene-tools-panel button[data-camera]:hover {
+    background: var(--design-night-inset);
+  }
 }
 body[data-page='space'] button.label {
   background: var(--design-night-label-soft);
   color: var(--design-night-ink);
   border-color: var(--design-night-line);
 }
-body[data-page='space'] button.label:hover {
-  background: var(--design-night-inset);
-  color: var(--design-night-ink);
+@media (hover: hover) and (pointer: fine) {
+  body[data-page='space'] button.label:hover {
+    background: var(--design-night-inset);
+    color: var(--design-night-ink);
+  }
 }
 body .author-feedback-note {
   color: var(--design-muted);
@@ -1896,8 +1883,10 @@ body .site-calendar button {
   background: transparent;
   cursor: pointer;
 }
-body .site-calendar button:hover {
-  background: var(--design-inset);
+@media (hover: hover) and (pointer: fine) {
+  body .site-calendar button:hover {
+    background: var(--design-inset);
+  }
 }
 body .site-calendar button[aria-pressed='true'] {
   background: var(--design-selected);
@@ -1982,8 +1971,10 @@ body .site-calendar-actions button {
   background: var(--design-surface);
   color: var(--design-accent);
 }
-body .site-calendar-actions button:hover {
-  background: var(--design-selected);
+@media (hover: hover) and (pointer: fine) {
+  body .site-calendar-actions button:hover {
+    background: var(--design-selected);
+  }
 }
 body input.site-date-field {
   min-height: var(--md-sys-size-target, 40px);
@@ -2030,11 +2021,13 @@ body[data-page='space'] #spaceDrawerClose {
 body[data-page='space'].space-immersive #spaceDrawerClose {
   color: var(--design-night-ink);
 }
-body[data-page='space'] #spaceDrawerClose:hover {
-  background: var(--design-inset);
-}
-body[data-page='space'].space-immersive #spaceDrawerClose:hover {
-  background: var(--design-night-inset);
+@media (hover: hover) and (pointer: fine) {
+  body[data-page='space'] #spaceDrawerClose:hover {
+    background: var(--design-inset);
+  }
+  body[data-page='space'].space-immersive #spaceDrawerClose:hover {
+    background: var(--design-night-inset);
+  }
 }
 #spaceDrawerClose svg {
   width: 18px;
@@ -2123,8 +2116,10 @@ body .font-load-notice button {
   font: inherit;
   cursor: pointer;
 }
-body .font-load-notice button:hover {
-  background: var(--design-inset);
+@media (hover: hover) and (pointer: fine) {
+  body .font-load-notice button:hover {
+    background: var(--design-inset);
+  }
 }
 body .font-load-notice button:disabled {
   opacity: 0.6;
@@ -2291,9 +2286,11 @@ body .document-entrance .entrance-continue {
   text-decoration: none;
   cursor: pointer;
 }
-.entrance-continue:hover {
-  color: var(--entrance-ink);
-  background: transparent;
+@media (hover: hover) and (pointer: fine) {
+  .entrance-continue:hover {
+    color: var(--entrance-ink);
+    background: transparent;
+  }
 }
 .entrance-continue:focus-visible {
   outline: 1px solid var(--entrance-answer);
@@ -2376,8 +2373,10 @@ body[data-page='not-found'] .reading-page a:not(.page-action) {
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
-body[data-page='not-found'] .reading-page a:hover {
-  color: var(--design-hover);
+@media (hover: hover) and (pointer: fine) {
+  body[data-page='not-found'] .reading-page a:hover {
+    color: var(--design-hover);
+  }
 }
 body[data-page='not-found'] .language-toggle {
   position: fixed;

@@ -13,10 +13,19 @@
   const tr = (zh, english) => (en() ? english : zh);
 
   function isEmbedded() {
-    return (
-      document.body?.dataset.embedded === 'true' ||
-      new URLSearchParams(location.search).get('embed') === '1'
-    );
+    if (document.body?.dataset.embedded === 'true') return true;
+    const params = new URLSearchParams(location.search);
+    if (params.get('embed') === '1' || params.get('embedded') === '1') return true;
+    try {
+      return window.parent !== window;
+    } catch {
+      return true;
+    }
+  }
+
+  if (isEmbedded()) {
+    document.documentElement.dataset.m3Embedded = 'true';
+    return;
   }
 
   const ICONS = {
@@ -827,7 +836,11 @@
   };
 
   function boot() {
-    if (!document.body || isEmbedded()) return;
+    if (!document.body) return;
+    if (isEmbedded()) {
+      document.documentElement.dataset.m3Embedded = 'true';
+      return;
+    }
     const page = document.body.dataset.page || '';
     const entryView = document.body.dataset.entryView || '';
     const ctx = { page, entryView };

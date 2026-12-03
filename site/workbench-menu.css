@@ -77,17 +77,13 @@ body
   background: var(--design-action);
   color: var(--design-on-action);
 }
-body
-  .ui-parameters
-  :is(.workbench-content-row, .workbench-setting-row, .workbench-viewpoints)
-  > button:hover {
-  box-shadow: inset 0 0 0 999px var(--md-sys-state-hover);
-}
-body
-  .ui-parameters
-  :is(.workbench-content-row, .workbench-setting-row, .workbench-viewpoints)
-  > button:active {
-  box-shadow: inset 0 0 0 999px var(--md-sys-state-pressed);
+@media (hover: hover) and (pointer: fine) {
+  body
+    .ui-parameters
+    :is(.workbench-content-row, .workbench-setting-row, .workbench-viewpoints)
+    > button:not([aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
+  }
 }
 body .workbench-content-row:has(> [data-workbench-view='skyPanel']) {
   display: none;

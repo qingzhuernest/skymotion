@@ -27,6 +27,8 @@ for name in tracked:
     shutil.copy2(source, target)
 if not (output / 'index.html').is_file():
     raise SystemExit('Missing index.html')
+if (output / 'docs' / 'index.html').exists():
+    raise SystemExit('docs/index.html conflicts with docs.html Clean URLs')
 # An unknown nested URL still needs the project's root assets and recovery links.
 # Other pages already use relative links and remain byte-for-byte identical.
 if base:

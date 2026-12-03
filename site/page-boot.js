@@ -5,7 +5,7 @@
   // BEGIN GENERATED CATALOG
   // prettier-ignore
   const catalog = {
-    "resourceVersion": "20261202-m3reboot",
+    "resourceVersion": "20261203-m3r2",
     "pages": [
       {
         "path": "index.html",

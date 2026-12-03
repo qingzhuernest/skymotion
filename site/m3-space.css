@@ -1,6 +1,7 @@
 /* ==========================================================================
-   SkyMotion 2.0 — 3D Space & Earthrise Module (m3-space.css)
-   Loaded strictly on space/index.html and lunar/index.html AFTER m3-reboot.css.
+   SkyMotion 3.0 — 3D Space Precision Observatory Studio (m3-space.css)
+   Single-row command bar, docked hairline 2-tab studio sidebar,
+   symmetric segmented planet/speed/camera controls, slim UTC timeline.
    ========================================================================== */
 
 html body.m3-space-reboot .space-shell > .head.ui-heading,
@@ -13,17 +14,17 @@ html body.m3-space-reboot .space-shell {
   max-width: none;
   min-height: 100dvh;
   height: 100dvh;
-  padding: 14px;
+  padding: 0;
   margin: 0;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 326px;
+  grid-template-columns: minmax(0, 1fr) 304px;
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas:
     'visual side'
     'timeline side';
-  gap: 14px;
-  background: var(--md-sys-color-background);
+  gap: 0;
+  background: var(--obs-bg);
 }
 
 html body.m3-space-reboot.space-immersive .space-shell {
@@ -37,39 +38,60 @@ html body.m3-space-reboot .space-shell > .visual {
   grid-area: visual;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
   min-height: 0;
+  padding: 10px 12px 0;
 }
 
 html body.m3-space-reboot .space-shell .viewbar {
-  border-radius: var(--m3-shape-full);
-  background: var(--md-sys-color-surface-container-lowest);
-  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  border-radius: 12px;
+  background: var(--obs-surface);
+  border: 1px solid var(--obs-border);
   box-shadow: var(--m3-elev-1);
-  padding: 6px 10px;
+  padding: 5px 8px;
   margin: 0;
+}
+
+html body.m3-space-reboot .space-shell .viewbar .head-actions button {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--obs-border);
+  background: var(--obs-surface);
+  color: var(--obs-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+html body.m3-space-reboot .space-shell .viewbar .head-actions button:hover {
+  background: var(--obs-well);
 }
 
 html body.m3-space-reboot .space-shell .space-scenes,
 html body.m3-space-reboot .space-shell .stage {
-  border-radius: var(--m3-shape-2xl);
+  border-radius: 14px;
+  border: 1px solid var(--obs-border);
   overflow: hidden;
   flex: 1;
   min-height: 0;
 }
 
+/* Architectural Docked Right Studio Sidebar */
 html body.m3-space-reboot .space-sidebar-host {
   grid-area: side;
   min-height: 0;
   overflow-y: auto;
+  background: var(--obs-surface);
+  border-left: 1px solid var(--obs-border);
 }
 
 html body.m3-space-reboot .space-shell .side {
   width: 100%;
+  box-sizing: border-box;
   background: transparent;
   border: 0;
-  padding: 0 2px 12px 0;
+  padding: 10px 14px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -81,19 +103,48 @@ html body.m3-space-reboot .m3-space-tabs {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-html body.m3-space-reboot .m3-space-pane:not([hidden]) {
+html body.m3-space-reboot .m3-space-pane {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+}
+
+html body.m3-space-reboot .m3-space-pane[hidden] {
+  display: none;
 }
 
 html body.m3-space-reboot .space-shell .side .card {
-  background: var(--md-sys-color-surface-container-lowest);
-  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
-  border-radius: var(--m3-shape-xl);
-  box-shadow: var(--m3-elev-1);
-  padding: 16px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--obs-border-subtle);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 12px 0 0;
   margin: 0;
+}
+
+html body.m3-space-reboot .space-shell .side .m3-space-pane > .card:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+/* Planet 4x2 Grid & Camera Presets */
+html body.m3-space-reboot .space-shell .side .bodies button {
+  min-height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--obs-border-subtle);
+  background: var(--obs-surface-subtle);
+  color: var(--obs-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+html body.m3-space-reboot .space-shell .side .bodies button[aria-pressed='true'],
+html body.m3-space-reboot .space-shell .side .bodies button.active {
+  background: var(--obs-accent) !important;
+  border-color: var(--obs-accent) !important;
+  color: var(--obs-on-accent) !important;
+  font-weight: 600 !important;
 }
 
 html body.m3-space-reboot .m3-optics-card .scene-tools-panel {
@@ -106,11 +157,49 @@ html body.m3-space-reboot .m3-optics-card .scene-tools-panel {
   margin: 0;
   border: 0;
   background: transparent;
-  color: var(--md-sys-color-on-surface);
+  color: var(--obs-ink);
   box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+html body.m3-space-reboot .m3-optics-card .tools-heading {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--obs-muted);
+  margin-top: 2px;
+}
+
+html body.m3-space-reboot .m3-optics-card .camera-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--obs-well);
+  border: 1px solid var(--obs-border-subtle);
+}
+
+html body.m3-space-reboot .m3-optics-card .camera-presets button {
+  min-height: 28px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--obs-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+html body.m3-space-reboot .m3-optics-card .camera-presets button[aria-pressed='true'] {
+  background: var(--obs-well-active);
+  color: var(--obs-ink);
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 34, 0.08),
+    0 0 0 1px var(--obs-border);
 }
 
 html body.m3-space-reboot .m3-optics-card .tools-field {
@@ -118,8 +207,8 @@ html body.m3-space-reboot .m3-optics-card .tools-field {
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  color: var(--md-sys-color-on-surface);
-  font-size: 13px;
+  color: var(--obs-ink);
+  font-size: 12.5px;
   font-weight: 500;
   width: 100%;
   min-width: 0;
@@ -132,11 +221,7 @@ html body.m3-space-reboot .m3-optics-card .tools-field .md-choice-field {
 html body.m3-space-reboot .m3-optics-card .tools-field .md-choice-buttons {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-flow: row;
-  gap: 6px;
-}
-
-html body.m3-space-reboot .m3-optics-card .tools-field .md-choice-buttons > button.m3-choice-pill {
-  border-radius: var(--m3-shape-full);
+  gap: 2px;
 }
 
 html body.m3-space-reboot .m3-optics-card .population-tools {
@@ -145,35 +230,7 @@ html body.m3-space-reboot .m3-optics-card .population-tools {
   gap: 10px;
   padding-top: 12px;
   margin-top: 4px;
-  border-top: 1px solid var(--md-sys-color-outline-variant);
-}
-
-html body.m3-space-reboot .m3-optics-card .tools-heading {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--md-sys-color-primary);
-  margin-top: 4px;
-}
-
-html body.m3-space-reboot .m3-optics-card .camera-presets {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-}
-
-html body.m3-space-reboot .m3-optics-card .camera-presets button {
-  min-height: 36px;
-  border-radius: var(--m3-shape-full);
-  border: 0;
-  background: var(--md-sys-color-surface-container);
-  color: var(--md-sys-color-on-surface);
-  font-weight: 500;
-}
-
-html body.m3-space-reboot .m3-optics-card .camera-presets button[aria-pressed='true'] {
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  font-weight: 600;
+  border-top: 1px solid var(--obs-border-subtle);
 }
 
 html body.m3-space-reboot .m3-optics-card .tools-check {
@@ -181,65 +238,70 @@ html body.m3-space-reboot .m3-optics-card .tools-check {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  color: var(--md-sys-color-on-surface);
-  font-size: 13.5px;
+  color: var(--obs-ink);
+  font-size: 13px;
 }
 
 html body.m3-space-reboot .m3-optics-card .tools-note {
-  color: var(--md-sys-color-on-surface-variant);
+  color: var(--obs-muted);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
+/* Precision UTC Bottom Timeline */
 html body.m3-space-reboot .space-shell > .timeline {
   grid-area: timeline;
-  border-radius: var(--m3-shape-2xl);
-  background: var(--md-sys-color-surface-container-lowest);
-  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  border-radius: 14px;
+  background: var(--obs-surface);
+  border: 1px solid var(--obs-border);
   box-shadow: var(--m3-elev-1);
-  padding: 14px 18px;
-  margin: 0;
+  padding: 10px 14px;
+  margin: 10px 12px 12px;
 }
 
 html body.m3-space-reboot .space-shell > .timeline #play {
-  min-height: 44px;
-  padding: 8px 22px;
-  border-radius: var(--m3-shape-full);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
+  min-height: 34px;
+  padding: 5px 16px;
+  border-radius: 8px;
+  background: var(--obs-accent);
+  color: var(--obs-on-accent);
   border: 0;
+  font-size: 12.5px;
   font-weight: 600;
-  transition:
-    border-radius 320ms var(--m3-ease-exp),
-    background-color var(--m3-dur-fast) var(--m3-ease-std);
 }
 
 html body.m3-space-reboot .space-shell > .timeline #play[data-playing='true'] {
-  border-radius: 14px;
-  background: var(--md-sys-color-tertiary-container);
-  color: var(--md-sys-color-on-tertiary-container);
+  background: var(--design-tertiary-container);
+  color: var(--design-on-tertiary-container);
+  border: 1px solid color-mix(in srgb, var(--design-tertiary) 35%, transparent);
 }
 
 html body.m3-space-reboot .space-shell > .timeline .scale {
-  padding-top: 6px;
+  padding-top: 3px;
+  font-size: 11px;
+  color: var(--obs-muted);
 }
 
-@media (max-width: 1080px) and (min-width: 761px) {
+@media (max-width: 1180px) and (min-width: 761px) {
   html body.m3-space-reboot .space-shell {
-    grid-template-columns: minmax(0, 1fr) 288px;
+    grid-template-columns: minmax(0, 1fr) 272px;
   }
 }
 
 @media (max-width: 760px) {
   html body.m3-space-reboot .space-shell {
     height: auto;
-    min-height: calc(100dvh - 84px);
-    padding: 10px;
+    min-height: calc(100dvh - 74px);
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto auto;
     grid-template-areas:
       'visual'
       'timeline'
       'side';
+  }
+
+  html body.m3-space-reboot .space-sidebar-host {
+    border-left: 0;
+    border-top: 1px solid var(--obs-border);
   }
 }

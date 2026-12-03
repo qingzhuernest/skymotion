@@ -4,9 +4,9 @@
   // BEGIN GENERATED UI PALETTE
   // prettier-ignore
   const palettes = {
-    "sage": "#0b5d7a",
-    "blue": "#1f6349",
-    "gray": "#4e5f6e"
+    "sage": "#0e6a87",
+    "blue": "#1e6b52",
+    "gray": "#4b5866"
   };
   // END GENERATED UI PALETTE
   const key = 'skymotion-preferences', root = document.documentElement;
@@ -35,7 +35,7 @@
     operation:['zoom','rememberRail'],data:[]};
   const subscribers = new Set(), motionListeners = new Set();
   const systemDark = matchMedia('(prefers-color-scheme: dark)'), systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let storageOK = true, dialog, launcher, message, pendingImport = null, pendingReset = null, activeGroup = 'appearance';
+  let storageOK = true, dialog, launcher, message, pendingImport = null, pendingReset = null, activeGroup = 'appearance', syncNavFade = null;
   let state = {...defaults};
   function validate(input, strict = true) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw Error('invalid');
@@ -81,6 +81,14 @@
     'switch-idle':'surfaceContainerHighest','switch-thumb':'onSurfaceVariant','disabled-ink':'onSurfaceVariant',
     'disabled-surface':'surfaceContainer','range-track':'secondaryContainer','error-ink':'onErrorContainer',
     'error-line':'error','error-surface':'errorContainer','reading-final':'tertiary'};
+  const darkSurfaceRoles = {
+    paper: 'surfaceContainerLowest',
+    surface: 'surfaceContainerLow',
+    'surface-low': 'surfaceContainer',
+    inset: 'surfaceContainerHigh',
+    'surface-high': 'surfaceContainerHighest',
+    'disabled-surface': 'surfaceContainerHigh',
+  };
   function apply() {
     const hadNoTrans = root.classList.contains('m3r-no-trans');
     if (!hadNoTrans) root.classList.add('m3r-no-trans');
@@ -91,7 +99,10 @@
       const colors=window.SkyThemeColors(color,isDark,state.contrast==='high'?1:0);
       for(const [role, source] of Object.entries(roles)) {
         if(nativeSage) root.style.removeProperty('--design-'+role);
-        else root.style.setProperty('--design-'+role,colors[state.contrast==='high' && source==='outlineVariant'?'outline':source]);
+        else {
+          const mapped = (isDark && darkSurfaceRoles[role]) || source;
+          root.style.setProperty('--design-'+role,colors[state.contrast==='high' && mapped==='outlineVariant'?'outline':mapped]);
+        }
       }
       if(state.surfaceMode==='custom') {
         const bg=state.surfaceColor,paint=window.SkyThemePaint,fg=paint.foreground(bg),away=fg==='#000000'?'#ffffff':'#000000';
@@ -264,7 +275,7 @@
     const layout=node('div',{class:'preferences-layout'}),nav=node('nav',{class:'preferences-categories','aria-label':t('设置分类','Settings categories')}),content=node('div',{class:'preferences-content'});
     for(const [category,fields] of Object.entries(groups)) {
       const button=node('button',{type:'button','data-category-link':category,'aria-controls':'preferences-'+category},copy(labels[category]));
-      button.onclick=()=>{activeGroup=category;showCategory();content.scrollTop=0;};nav.append(button);
+      button.onclick=()=>{activeGroup=category;showCategory();content.scrollTop=0;button.scrollIntoView?.({inline:'nearest',block:'nearest',behavior:reduce()?'auto':'smooth'});};nav.append(button);
       const section=node('section',{id:'preferences-'+category,class:'preference-section','data-category':category});section.append(node('h3',{},copy(labels[category])));
       for(const name of fields)section.append(field(name));
       if(category==='space')section.append(node('p',{class:'preference-note'},t('适用于三维天空。显示设置不改变科学计算精度。','Applies to 3D Sky. Display settings do not change scientific precision.')));
@@ -290,14 +301,28 @@
       content.append(section);
     }
     layout.append(nav,content);dialog.append(layout);
+    syncNavFade=()=>{
+      const max=nav.scrollWidth-nav.clientWidth;
+      if(max<=2){nav.dataset.scrollFade='none';return;}
+      const atStart=nav.scrollLeft<=2;
+      const atEnd=nav.scrollLeft>=max-2;
+      nav.dataset.scrollFade=atStart?'right':atEnd?'left':'both';
+    };
+    nav.addEventListener('scroll',syncNavFade,{passive:true});
     confirmation=node('div',{class:'preferences-confirm',hidden:'',role:'group','aria-label':t('确认设置操作','Confirm settings change')});confirmation.append(node('p'),node('md-outlined-button',{type:'button',class:'md-outlined-action','data-cancel':''},t('取消','Cancel')),node('md-outlined-button',{type:'button',class:'md-outlined-action','data-confirm':''},t('确认','Confirm')));dialog.append(confirmation);
     message=node('p',{class:'preferences-message',role:'status','aria-live':'polite'});dialog.append(message);
     dialog.addEventListener('close',()=>{confirmation.hidden=true;pendingImport=null;pendingReset=null;launcher?.focus({preventScroll:true});});
     dialog.addEventListener('cancel',event=>{if(!confirmation.hidden){event.preventDefault();confirmation.hidden=true;pendingImport=null;pendingReset=null;}});
     document.body.append(dialog);refresh();showCategory();
   }
+  const isEmbedded=()=>{
+    if(document.body?.dataset.embedded==='true')return true;
+    const params=new URLSearchParams(location.search);
+    if(params.get('embed')==='1'||params.get('embedded')==='1')return true;
+    try{return window.parent!==window;}catch{return true;}
+  };
   function mount() {
-    if(document.body?.dataset.embedded==='true'||parent!==window)return;
+    if(isEmbedded())return;
     const immersive=document.body.classList.contains('space-immersive');
     const headActions=immersive?document.querySelector('.head-actions'):null;
     const railHost=!immersive?document.querySelector('nav.page-nav [data-m3-utility-host="rail"]'):null;
@@ -310,7 +335,7 @@
     if(!host)return;
     if(!launcher){
       launcher=node('button',{type:'button',class:'preferences-launch','data-i18n-skip':'','aria-haspopup':'dialog'},t('设置','Settings'));
-      launcher.onclick=()=>{if(!dialog)build();dialog.showModal();dialog.querySelector('#preferences-title').focus({preventScroll:true});};
+      launcher.onclick=()=>{if(!dialog)build();dialog.showModal();requestAnimationFrame(()=>syncNavFade?.());dialog.querySelector('#preferences-title').focus({preventScroll:true});};
     }
     const inRail=Boolean(railHost&&host===railHost);
     const inWelcome=Boolean((welcomeHost&&host===welcomeHost)||host===welcome);
@@ -324,12 +349,13 @@
     if(launcher.parentElement!==host)host.append(launcher);
     document.dispatchEvent(new CustomEvent('skymotion:launcher-mounted',{detail:{kind:'preferences',button:launcher,host}}));
   }
+  addEventListener('resize',()=>syncNavFade?.());
   addEventListener('space:layout',mount);
   document.addEventListener('skymotion:header-ready',mount);
   document.addEventListener('skymotion:shell-ready',mount);
   document.addEventListener('skymotion:language',()=>{
     if(launcher){const labelText=t('设置','Settings');const railLabel=launcher.querySelector('.m3-rail-label');if(railLabel)railLabel.textContent=labelText;launcher.setAttribute('aria-label',labelText);launcher.title=labelText;}
-    if(dialog){const open=dialog.open,focusId=document.activeElement?.id;dialog.remove();dialog=null;if(open){build();dialog.showModal();(focusId&&dialog.querySelector('#'+CSS.escape(focusId))||dialog.querySelector('#preferences-title')).focus({preventScroll:true});}}
+    if(dialog){const open=dialog.open,focusId=document.activeElement?.id;dialog.remove();dialog=null;syncNavFade=null;if(open){build();dialog.showModal();requestAnimationFrame(()=>syncNavFade?.());(focusId&&dialog.querySelector('#'+CSS.escape(focusId))||dialog.querySelector('#preferences-title')).focus({preventScroll:true});}}
     mount();
   });
   // Registered before experiment shortcuts: a modal owns Escape even in a focused pane.
