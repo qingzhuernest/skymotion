@@ -1,19 +1,19 @@
 /* ==========================================================================
-   SkyMotion 3.0 — Editorial Docs, Contact & 404 Reading Studio (m3-docs.css)
-   Clean hairline paper sheet, crisp typographic hierarchy, modern TOC & cards.
+   SkyMotion 4.0 — Editorial Docs, Contact & 404 Reading Studio (m3-docs.css)
+   Airy centered reading canvas below crisp 54px sticky topbar (zero side rail).
    ========================================================================== */
 
-html body.m3-has-rail main.document-page,
-html body.m3-has-rail main.reading-page {
+html body.obs-doc-mode main.document-page,
+html body.obs-doc-mode main.reading-page {
   background: var(--obs-surface);
   border: 1px solid var(--obs-border);
   border-radius: 16px;
   box-shadow: var(--m3-elev-1);
-  margin: 20px auto;
-  padding: 32px 36px;
+  margin: 24px auto;
+  padding: 34px 40px;
 }
 
-html body.m3-has-rail main.document-page .document-title {
+html body.obs-doc-mode main.document-page .document-title {
   position: static;
   inset: auto;
   transform: none;
@@ -90,14 +90,10 @@ html body main.document-page .document-download {
   min-height: 32px;
 }
 
-html body main.document-page .document-download:hover {
-  background: var(--obs-well);
-}
-
 @media (max-width: 760px) {
-  html body.m3-has-rail main.document-page,
-  html body.m3-has-rail main.reading-page {
-    margin: 10px;
+  html body.obs-doc-mode main.document-page,
+  html body.obs-doc-mode main.reading-page {
+    margin: 12px;
     padding: 20px 18px;
     border-radius: 14px;
   }

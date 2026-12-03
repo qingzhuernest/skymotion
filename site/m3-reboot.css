@@ -1,8 +1,8 @@
 /* ==========================================================================
-   SkyMotion 3.0 — Precision Observatory Studio Core Design System
-   Linear × Apple Astronomy aesthetic: 1px crisp hairlines, symmetric segmented
-   controls, 4px precision scrubbers, 36x20 switches, slim 60px icon rail,
-   left-aligned hierarchy, zero chunky M3 bloat.
+   SkyMotion 4.0 — Full-Canvas Floating HUD Observatory Core System
+   Zero left rail; sleek top bar for reading pages, floating glass popover
+   navigation for full-bleed Lab & 3D Space, symmetric segmented controls,
+   4px precision sliders, 36x20 switches, crisp hairline typography.
    ========================================================================== */
 
 :root {
@@ -11,9 +11,33 @@
     system-ui, sans-serif;
   --m3-font-serif: 'SkyMotion Reading', 'Noto Serif SC', 'Songti SC', 'STSong',
     'SkyMotion Charter', Georgia, serif;
-  --m3-rail-width: 60px;
   --design-font: var(--m3-font-sans);
   --design-reading-font: var(--m3-font-serif);
+
+  /* Adaptive Floating Glass HUD Tokens (default: frosted daylight) */
+  --hud-bg: rgba(255, 255, 255, 0.88);
+  --hud-bg-solid: #ffffff;
+  --hud-border: rgba(15, 23, 34, 0.11);
+  --hud-ink: #0f1722;
+  --hud-muted: #586575;
+  --hud-well: rgba(15, 23, 34, 0.06);
+  --hud-well-active: #ffffff;
+  --hud-well-active-ink: #0f1722;
+  --hud-shadow: 0 8px 28px rgba(10, 18, 28, 0.12), 0 1px 2px rgba(10, 18, 28, 0.06);
+}
+
+:root[data-theme='dark'],
+body.obs-full-sky,
+body.obs-hud-space {
+  --hud-bg: rgba(12, 18, 28, 0.74);
+  --hud-bg-solid: #111823;
+  --hud-border: rgba(255, 255, 255, 0.13);
+  --hud-ink: #eef4fa;
+  --hud-muted: #98abc0;
+  --hud-well: rgba(255, 255, 255, 0.08);
+  --hud-well-active: rgba(255, 255, 255, 0.18);
+  --hud-well-active-ink: #ffffff;
+  --hud-shadow: 0 12px 34px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.24);
 }
 
 .m3r-no-trans,
@@ -21,7 +45,7 @@
   transition: none !important;
 }
 
-/* Global Base Surface, Typography & Clean Tactile Behavior */
+/* Global Base Typography & Clean Tactile Behavior */
 html body {
   font-family: var(--m3-font-sans);
   background: var(--obs-bg);
@@ -54,7 +78,6 @@ html body :is(button, a, summary, input, select, textarea):focus-visible {
   outline-offset: 2px;
 }
 
-/* Tabular numerals across all astronomical measurements */
 html body :is(
   output,
   input[type='number'],
@@ -62,184 +85,281 @@ html body :is(
   input[type='date'],
   .facts strong,
   .m3-hero-value-host strong,
-  .m3-hero-stat-val strong
+  .m3-hero-stat-val strong,
+  .obs-hud-telemetry
 ) {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==========================================================================
-   1. SLIM 60px ICON RAIL (Desktop / iPad) -> 56px BOTTOM BAR (Mobile <= 760px)
-   ========================================================================== */
+/* Hide legacy language-nav bar cleanly */
 html[data-m3-embedded='true'] nav.page-nav,
-html[data-m3-embedded='true'] .language-nav {
+html[data-m3-embedded='true'] .language-nav,
+html body.obs-canvas-mode .language-nav,
+html body.obs-doc-mode .language-nav {
   display: none !important;
 }
 
-html body.m3-has-rail {
-  padding-left: var(--m3-rail-width);
+html body.obs-canvas-mode,
+html body.obs-doc-mode {
+  padding-left: 0;
   padding-top: 0;
   --ui-header-height: 0px;
   --ui-nav-height: 0px;
 }
 
-html body.m3-has-rail .language-nav {
-  display: none;
-}
-
-html body.m3-has-rail nav.page-nav {
+/* ==========================================================================
+   1A. FLOATING GLASS NAV POPOVER (Lab & 3D Space — Triggered by Brand Sun)
+   ========================================================================== */
+html body.obs-canvas-mode nav.page-nav.obs-nav-popover {
   position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--m3-rail-width);
-  max-width: var(--m3-rail-width);
-  height: 100dvh;
-  min-height: 100dvh;
+  top: 62px;
+  left: 12px;
+  width: 224px;
+  max-width: calc(100vw - 24px);
+  height: auto;
+  min-height: 0;
   margin: 0;
-  padding: 10px 6px;
+  padding: 8px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  border-radius: 14px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: var(--hud-shadow);
+  color: var(--hud-ink);
+  z-index: 60;
+}
+
+html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-links,
+html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-utils {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-utils {
+  padding-top: 6px;
+  border-top: 1px solid var(--hud-border);
+}
+
+html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-link,
+html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-util-btn {
+  display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 6px;
-  background: var(--obs-surface);
-  border-right: 1px solid var(--obs-border);
-  border-bottom: 0;
-  box-shadow: none;
-  z-index: 40;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-html body.m3-has-rail nav.page-nav a.m3-rail-brand {
-  width: 36px;
-  height: 36px;
-  min-height: 36px;
-  padding: 0;
-  border-radius: 10px;
-  background: var(--obs-accent);
-  color: var(--obs-on-accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  margin-bottom: 8px;
-  text-decoration: none;
-  box-shadow: 0 1px 3px rgba(14, 106, 135, 0.25);
-  transition: transform var(--m3-dur-fast) var(--m3-ease-exp), background-color var(--m3-dur-fast) ease;
-}
-
-html body.m3-has-rail nav.page-nav a.m3-rail-brand svg {
-  width: 20px;
-  height: 20px;
-  flex: none;
-}
-
-html body.m3-has-rail nav.page-nav a.m3-rail-brand:hover {
-  background: var(--design-primary-hover);
-  transform: scale(1.04);
-}
-
-.m3-rail-destinations,
-.m3-rail-utilities {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  gap: 9px;
   width: 100%;
-}
-
-.m3-rail-utilities {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid var(--obs-border-subtle);
-}
-
-html body.m3-has-rail nav.page-nav .m3-rail-item {
-  width: 48px;
-  min-height: 44px;
-  padding: 4px 0;
+  min-height: 34px;
+  padding: 6px 10px;
   margin: 0;
   border: 0;
-  border-radius: 9px;
+  border-radius: 8px;
   background: transparent;
-  color: var(--obs-muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  text-decoration: none;
-  font-size: 10.5px;
+  color: var(--hud-ink);
+  font-size: 13px;
   font-weight: 500;
-  line-height: 1.15;
+  text-decoration: none;
   cursor: pointer;
   box-shadow: none;
+}
+
+html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-link:hover,
+html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-util-btn:hover {
+  background: var(--hud-well);
+}
+
+html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-link[aria-current='page'] {
+  background: var(--hud-well-active);
+  color: var(--hud-well-active-ink);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   1B. STICKY MINIMAL TOP HEADER BAR (Docs, Contact, 404 — Zero Side Rail)
+   ========================================================================== */
+html body.obs-doc-mode nav.page-nav.obs-nav-topbar {
+  position: sticky;
+  top: 0;
+  inset-inline: 0;
+  width: 100%;
+  max-width: none;
+  height: 54px;
+  min-height: 54px;
+  margin: 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: color-mix(in srgb, var(--obs-surface) 92%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--obs-border);
+  box-shadow: none;
+  z-index: 40;
+}
+
+.obs-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--obs-ink);
+  font-size: 13.5px;
+  font-weight: 600;
   white-space: nowrap;
-  transition: color var(--m3-dur-fast) ease, background-color var(--m3-dur-fast) ease;
 }
 
-html body.m3-has-rail nav.page-nav .m3-rail-item::after,
-html body.m3-has-rail nav.page-nav .m3-rail-item::before {
-  display: none;
+.obs-brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--obs-accent);
+  color: var(--obs-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-html body.m3-has-rail nav.page-nav .m3-rail-item:hover,
-html body.m3-has-rail nav.page-nav .m3-rail-item:active {
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-links,
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-utils {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-link,
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-util-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
   background: transparent;
+  color: var(--obs-muted);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
   box-shadow: none;
 }
 
-.m3-rail-pill {
-  width: 36px;
-  height: 28px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color var(--m3-dur-fast) ease, color var(--m3-dur-fast) ease, transform var(--m3-dur-fast) ease;
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-link:hover,
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-util-btn:hover {
+  background: var(--obs-well);
+  color: var(--obs-ink);
 }
 
-.m3-rail-pill svg {
-  width: 18px;
-  height: 18px;
-}
-
-@media (hover: hover) {
-  html body.m3-has-rail nav.page-nav .m3-rail-item:hover .m3-rail-pill {
-    background: var(--obs-well);
-    color: var(--obs-ink);
-  }
-}
-
-html body.m3-has-rail nav.page-nav .m3-rail-item[aria-current='page'] {
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-link[aria-current='page'] {
+  background: var(--obs-accent-soft);
   color: var(--obs-accent);
   font-weight: 600;
 }
 
-html body.m3-has-rail nav.page-nav .m3-rail-item[aria-current='page'] .m3-rail-pill {
-  background: var(--obs-accent-soft);
+/* ==========================================================================
+   2. SHARED HUD PILLS, SEGMENTED CONTROLS, 4px SLIDERS & 36x20 SWITCHES
+   ========================================================================== */
+html body .obs-hud-brand-btn {
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: var(--obs-accent) !important;
+  color: var(--obs-on-accent) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  flex: none;
+  box-shadow: none !important;
+  transition: transform 130ms ease, background-color 140ms ease;
+}
+
+html body .obs-hud-brand-btn:hover {
+  background: var(--design-primary-hover) !important;
+  transform: scale(1.04);
+}
+
+html body .obs-hud-brand-btn svg {
+  width: 17px !important;
+  height: 17px !important;
+  flex: none;
+}
+
+html body .obs-hud-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--hud-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+html body .obs-hud-pill:hover {
+  background: var(--hud-well);
+}
+
+html body .obs-hud-pill.is-open,
+html body .obs-hud-pill[aria-expanded='true'] {
+  background: var(--hud-well-active);
+  color: var(--hud-well-active-ink);
+  border-color: var(--hud-border);
+  font-weight: 600;
+}
+
+html body .obs-hud-pill.obs-hud-telemetry {
+  background: var(--hud-well);
+  font-size: 12px;
+  padding: 0 10px;
+}
+
+html body .obs-hud-pill.obs-hud-telemetry strong {
+  color: var(--design-sun);
+  font-weight: 700;
+}
+
+body.obs-framed-view:not([data-theme='dark']) .obs-hud-pill.obs-hud-telemetry strong {
   color: var(--obs-accent);
 }
 
-html body.m3-has-rail nav.page-nav .m3-rail-item:active .m3-rail-pill {
-  transform: scale(0.93);
+.obs-tele-sep {
+  opacity: 0.45;
 }
 
-/* ==========================================================================
-   2. PRECISION CONTROLS — APPLE/LINEAR SEGMENTED CONTROLS, 4px SLIDERS,
-      36x20 SWITCHES, CRISP INPUTS & HAIRLINE ACCORDIONS
-   ========================================================================== */
-
-/* 2.1 Symmetric Recessed-Track Segmented Controls (Replaces Asymmetric M3 Pills!) */
+/* Symmetric Recessed-Track Segmented Controls */
 html body .md-connected-choice,
 html body .md-connected-choice.md-compact-choice {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
+  padding: 2px;
   background: var(--obs-well);
   border: 1px solid var(--obs-border-subtle);
-  border-radius: 10px;
+  border-radius: 9px;
   box-sizing: border-box;
 }
 
@@ -248,8 +368,8 @@ html body .md-connected-choice.md-compact-choice > :is(button, a):not([hidden]) 
   position: relative;
   min-width: 0;
   height: auto;
-  min-height: 28px;
-  padding: 4px 11px;
+  min-height: 27px;
+  padding: 3px 10px;
   border: 0;
   border-radius: 7px;
   background: transparent;
@@ -264,13 +384,9 @@ html body .md-connected-choice.md-compact-choice > :is(button, a):not([hidden]) 
   gap: 4px;
   cursor: pointer;
   box-shadow: none;
-  transition:
-    background-color var(--m3-dur-fast) ease,
-    color var(--m3-dur-fast) ease,
-    box-shadow var(--m3-dur-fast) ease;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
 }
 
-/* Kill legacy design-system.css ::before / ::after pseudo backdrops completely */
 html body .md-connected-choice > :is(button, a)::before,
 html body .md-connected-choice > :is(button, a)::after,
 html body .md-connected-choice.md-compact-choice > :is(button, a)::before,
@@ -278,21 +394,6 @@ html body .md-connected-choice.md-compact-choice > :is(button, a)::after {
   display: none;
 }
 
-@media (hover: hover) {
-  html body .md-connected-choice > :is(button, a):hover:not(.active):not(.selected):not([aria-pressed='true']):not([aria-selected='true']):not([aria-current='page']) {
-    color: var(--obs-ink);
-    background: color-mix(in srgb, var(--obs-ink) 5%, transparent);
-    box-shadow: none;
-  }
-}
-
-html body .md-connected-choice > :is(button, a):active {
-  box-shadow: none;
-  border-radius: 7px;
-  transform: scale(0.98);
-}
-
-/* Symmetric elevated crisp active segment */
 html body .md-connected-choice > :is(button, a):is(
   .active,
   .selected,
@@ -322,21 +423,34 @@ html body .md-connected-choice > :is(button, a):is(
     0 0 0 1px var(--obs-border-strong) !important;
 }
 
-/* Grid Segmented Choices (4-Season / Planet 4x2 / Short Selects) */
+/* Segmented controls inside Floating Glass HUD automatically adopt glass palette */
+.obs-top-hud .md-connected-choice,
+.time-workbench .md-connected-choice,
+.space-shell .viewbar .md-connected-choice {
+  background: var(--hud-well);
+  border-color: transparent;
+}
+
+.obs-top-hud .md-connected-choice > :is(button, a):not([hidden]),
+.time-workbench .md-connected-choice > :is(button, a):not([hidden]),
+.space-shell .viewbar .md-connected-choice > :is(button, a):not([hidden]) {
+  color: var(--hud-muted);
+}
+
+.obs-top-hud .md-connected-choice > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true']),
+.time-workbench .md-connected-choice > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true']),
+.space-shell .viewbar .md-connected-choice > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true']) {
+  background: var(--hud-well-active) !important;
+  color: var(--hud-well-active-ink) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18) !important;
+}
+
 html body .md-connected-choice.md-choice-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
   width: 100%;
   padding: 3px;
-}
-
-html body .md-connected-choice.md-choice-grid > :is(button, a):not([hidden]) {
-  padding: 5px 4px;
-  min-width: 0;
-  font-size: calc(12px * var(--ui-font-scale, 1));
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 html[lang^='en'] body .md-connected-choice.md-choice-grid {
@@ -353,73 +467,50 @@ html body .md-choice-field .md-choice-buttons {
 
 html body .md-choice-field .md-choice-buttons > button.m3-choice-pill {
   min-width: 0;
-  padding: 4px 6px;
+  padding: 3px 6px;
   font-size: calc(12px * var(--ui-font-scale, 1));
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* 2.2 Crisp Hairline Action Buttons */
-html body :is(button, a).md-outlined-action,
-html body .ui-parameters button:not(.m3-choice-pill):not(.m3-rail-item):not([role='tab']) {
-  border-radius: 8px;
-}
-
-html body :is(button, .page-action, .document-download, .document-links a):not(:disabled):active {
-  box-shadow: none;
-  border-radius: 8px;
-}
-
-/* 2.3 Crisp Hairline Inputs & Selects */
+/* Crisp Hairline Inputs & Selects */
 html body :is(
   input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='hidden']),
   select,
   textarea
 ) {
-  min-height: 34px;
+  min-height: 32px;
   height: auto;
-  padding: 5px 10px;
+  padding: 4px 10px;
   border: 1px solid var(--obs-border);
   border-radius: 8px;
   background: var(--obs-surface);
   color: var(--obs-ink);
-  font-size: calc(13px * var(--ui-font-scale, 1));
+  font-size: calc(12.5px * var(--ui-font-scale, 1));
   box-shadow: none;
-  transition: border-color var(--m3-dur-fast) ease, box-shadow var(--m3-dur-fast) ease;
-}
-
-html body :is(
-  input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='hidden']),
-  select,
-  textarea
-):focus-visible {
-  outline: none;
-  border-color: var(--obs-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--obs-accent) 16%, transparent);
 }
 
 html body md-outlined-select {
   width: 100%;
   --md-outlined-select-text-field-container-shape: 8px;
   --md-outlined-select-text-field-outline-color: var(--obs-border);
-  --md-outlined-select-text-field-hover-outline-color: var(--obs-border-strong);
   --md-outlined-select-text-field-focus-outline-color: var(--obs-accent);
   --md-outlined-select-text-field-input-text-font: var(--m3-font-sans);
   --md-outlined-select-text-field-input-text-size: 13px;
   --md-outlined-select-text-field-input-text-color: var(--obs-ink);
-  --md-outlined-select-text-field-top-space: 8px;
-  --md-outlined-select-text-field-bottom-space: 8px;
+  --md-outlined-select-text-field-top-space: 7px;
+  --md-outlined-select-text-field-bottom-space: 7px;
   --md-menu-container-color: var(--obs-surface);
   --md-menu-container-shape: 10px;
 }
 
-/* 2.4 Precision 4px Instrument Sliders with 14px Circular Thumb (Zero Chunky Bars!) */
+/* Precision 4px Instrument Sliders with 14px Circular Thumb */
 html body input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 28px;
-  min-height: 28px;
+  height: 24px;
+  min-height: 24px;
   background: transparent;
   margin: 0;
   padding: 0;
@@ -446,39 +537,17 @@ html body input[type='range']::-webkit-slider-thumb {
   margin-top: -5px;
   border-radius: 999px;
   border: 2px solid var(--obs-accent);
-  background: var(--obs-surface);
-  box-shadow: 0 1px 4px rgba(15, 23, 34, 0.22);
-  transition: transform 140ms var(--m3-ease-exp), box-shadow 140ms ease;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  transition: transform 140ms var(--m3-ease-exp);
 }
 
 html body input[type='range']:hover::-webkit-slider-thumb,
 html body input[type='range']:active::-webkit-slider-thumb {
-  transform: scale(1.16);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--obs-accent) 16%, transparent);
+  transform: scale(1.18);
 }
 
-html body input[type='range']::-moz-range-track {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--design-range-track);
-}
-
-html body input[type='range']::-moz-range-progress {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--obs-accent);
-}
-
-html body input[type='range']::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  border: 2px solid var(--obs-accent);
-  background: var(--obs-surface);
-  box-shadow: 0 1px 4px rgba(15, 23, 34, 0.22);
-}
-
-/* 2.5 Crisp 36x20 Precision Toggle Switches */
+/* Crisp 36x20 Precision Toggle Switches */
 html body input[type='checkbox'][role='switch'] {
   -webkit-appearance: none !important;
   appearance: none !important;
@@ -508,7 +577,7 @@ html body input[type='checkbox'][role='switch']::after {
   background: var(--design-switch-thumb) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
   transform: translateY(-50%) !important;
-  transition: left 180ms var(--m3-ease-exp), background-color 150ms ease;
+  transition: left 180ms var(--m3-ease-exp);
 }
 
 html body input[type='checkbox'][role='switch']:checked {
@@ -518,137 +587,96 @@ html body input[type='checkbox'][role='switch']:checked {
 
 html body input[type='checkbox'][role='switch']:checked::after {
   left: 18px !important;
-  width: 14px !important;
-  height: 14px !important;
   background: var(--design-switch-thumb-on) !important;
 }
 
-/* 2.6 Left-Aligned Hairline Studio Accordions (Fixes Centered Headings!) */
-html body :is(.ui-parameters, .md-parameter-rail) details.menu-section {
+/* Left-Aligned Clean Accordions inside Floating Sheets */
+html body :is(.ui-parameters, .md-parameter-rail) details.menu-section,
+html body .ui-parameters details.menu-subsection {
   width: 100%;
-  max-width: none;
   box-sizing: border-box;
   background: transparent;
   border: 0;
-  border-top: 1px solid var(--obs-border-subtle);
   border-radius: 0;
   box-shadow: none;
   margin: 0;
   padding: 0;
-  overflow: visible;
 }
 
 html body :is(.ui-parameters, .md-parameter-rail) details.menu-section > summary,
-html body :is(.ui-parameters, .md-parameter-rail) details.menu-section[open] > summary {
+html body .ui-parameters details.menu-subsection > summary {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
   text-align: left;
   gap: 2px;
-  padding: 12px 32px 12px 0;
-  min-height: 40px;
-  font-size: calc(13px * var(--ui-font-scale, 1));
-  font-weight: 600;
-  color: var(--obs-ink);
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  cursor: pointer;
-  list-style: none;
-}
-
-html body :is(.ui-parameters, .md-parameter-rail) details.menu-section > summary::-webkit-details-marker {
-  display: none;
-}
-
-html body :is(.ui-parameters, .md-parameter-rail) details.menu-section > summary::after {
-  right: 4px;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  border-right: 1.6px solid var(--obs-muted);
-  border-bottom: 1.6px solid var(--obs-muted);
-  transform: translateY(-60%) rotate(45deg);
-  transition: transform 180ms ease;
-}
-
-html body :is(.ui-parameters, .md-parameter-rail) details.menu-section[open] > summary::after {
-  transform: translateY(-30%) rotate(225deg);
-  border-color: var(--obs-accent);
-}
-
-html body :is(.ui-parameters, .md-parameter-rail) details.menu-section > .menu-content {
-  padding: 0 0 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-html body .ui-parameters details.menu-subsection,
-html body .ui-parameters .study-navigation > details.menu-subsection {
-  border: 0;
-  border-top: 1px dashed var(--obs-border);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  padding: 8px 0 0;
-  margin: 4px 0 0;
-}
-
-html body .ui-parameters details.menu-subsection > summary,
-html body .ui-parameters details.menu-subsection[open] > summary,
-html body .ui-parameters .study-navigation > details.menu-subsection > summary,
-html body .ui-parameters .study-navigation > details.menu-subsection[open] > summary {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  text-align: left;
-  gap: 2px;
+  padding: 8px 24px 8px 0;
   min-height: 32px;
-  padding: 4px 24px 6px 0;
-  font-size: calc(12px * var(--ui-font-scale, 1));
+  font-size: 12.5px;
   font-weight: 600;
   color: var(--obs-muted);
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
+  background: transparent !important;
+  border: 0 !important;
   list-style: none;
+  cursor: pointer;
 }
 
-html body .ui-parameters details.menu-subsection > summary::-webkit-details-marker {
+html body :is(.ui-parameters, .md-parameter-rail) details > summary::-webkit-details-marker {
   display: none;
 }
 
-html body .ui-parameters details.menu-subsection > summary::after {
-  right: 4px;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  border-right: 1.5px solid var(--obs-muted);
-  border-bottom: 1.5px solid var(--obs-muted);
-  transform: translateY(-60%) rotate(45deg);
-}
-
-html body .ui-parameters details.menu-subsection[open] > summary::after {
-  transform: translateY(-30%) rotate(225deg);
-  border-color: var(--obs-accent);
-}
-
+html body :is(.ui-parameters, .md-parameter-rail) details.menu-section > .menu-content,
 html body .ui-parameters details.menu-subsection > .menu-content {
-  padding: 4px 0 0;
+  padding: 2px 0 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
-/* ==========================================================================
-   3. GLOBAL OVERLAYS (SETTINGS & SEARCH DIALOGS) + HIDDEN INVARIANT
-   ========================================================================== */
+/* Floating Contextual Sheet Header */
+.obs-sheet-header {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px 10px;
+  margin: 0 -14px 4px;
+  background: var(--obs-surface);
+  border-bottom: 1px solid var(--obs-border-subtle);
+}
+
+.obs-sheet-header h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--obs-ink);
+}
+
+.obs-sheet-close {
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--obs-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.obs-sheet-close:hover {
+  background: var(--obs-well);
+  color: var(--obs-ink);
+}
+
+/* Global Modals (Settings & Search) */
 html body dialog.preferences-dialog,
 html body .sky-assistant .assistant-dialog {
   border-radius: 16px;
@@ -684,69 +712,17 @@ html body .sky-assistant .assistant-dialog::backdrop {
   display: none !important;
 }
 
-/* ==========================================================================
-   4. RESPONSIVE MOBILE (<= 760px) — CRISP FLOATING HAIRLINE BOTTOM NAV
-   ========================================================================== */
 @media (max-width: 760px) {
-  html body.m3-has-rail {
-    padding-left: 0;
-    padding-bottom: 74px;
+  html body.obs-doc-mode nav.obs-nav-topbar {
+    padding: 0 12px;
+    gap: 8px;
   }
 
-  html body.m3-has-rail nav.page-nav {
-    inset: auto 10px max(10px, env(safe-area-inset-bottom)) 10px;
-    width: auto;
-    max-width: none;
-    height: 56px;
-    min-height: 56px;
-    padding: 4px 8px;
-    border-radius: 14px;
-    border: 1px solid var(--obs-border);
-    background: color-mix(in srgb, var(--obs-surface) 94%, transparent);
-    backdrop-filter: blur(14px);
-    box-shadow: var(--m3-elev-2);
-    flex-direction: row;
-    justify-content: space-around;
-    overflow: hidden;
-  }
-
-  html body.m3-has-rail .m3-rail-brand {
+  .obs-topbar-brand > span:last-child {
     display: none;
   }
 
-  .m3-rail-destinations {
-    flex-direction: row;
-    justify-content: space-around;
-    flex: 1;
-    gap: 2px;
-  }
-
-  .m3-rail-utilities {
-    flex-direction: row;
-    width: auto;
-    margin-top: 0;
-    padding-top: 0;
-    padding-left: 6px;
-    border-top: 0;
-    border-left: 1px solid var(--obs-border-subtle);
-    gap: 2px;
-  }
-
-  html body.m3-has-rail nav.page-nav .m3-rail-item {
-    width: auto;
-    min-width: 38px;
-    min-height: 44px;
-    padding: 2px 3px;
-    font-size: 10px;
-    gap: 2px;
-  }
-
-  .m3-rail-pill {
-    width: 34px;
-    height: 24px;
-  }
-
-  html body.m3-has-rail nav.page-nav .m3-rail-item.m3-theme-toggle {
+  html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-util-lbl {
     display: none;
   }
 }
