@@ -17,6 +17,8 @@
   --m3-elev-2: 0 12px 32px var(--design-shadow-dialog);
   --design-font: var(--m3-sans);
   --design-reading-font: var(--m3-serif);
+  --md-sys-state-hover: color-mix(in srgb, var(--design-primary) 8%, transparent);
+  --md-sys-state-pressed: color-mix(in srgb, var(--design-primary) 14%, transparent);
 }
 
 .m3r-no-trans,
@@ -229,10 +231,28 @@ body.m3-space-reboot .space-shell .side > .motion-menu-header > button {
   justify-content: center !important;
   gap: 5px !important;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent !important;
+  user-select: none;
+  box-shadow: none !important;
   transition:
     background-color 150ms var(--m3-ease-std),
     color 150ms var(--m3-ease-std),
     border-radius 300ms var(--m3-ease-exp) !important;
+}
+
+.md-connected-choice > :is(button, a)::before,
+.md-connected-choice > :is(button, a)::after {
+  display: none !important;
+}
+
+.md-connected-choice > :is(button, a):hover:not(.active):not(.selected):not([aria-pressed='true']):not([aria-selected='true']):not([aria-current='page']) {
+  background: color-mix(in srgb, var(--design-primary) 12%, var(--design-inset)) !important;
+  color: var(--design-ink) !important;
+  box-shadow: none !important;
+}
+
+.md-connected-choice > :is(button, a):active {
+  box-shadow: none !important;
 }
 
 .md-connected-choice > :is(button, a):first-child,
@@ -252,6 +272,22 @@ body.m3-space-reboot .space-shell .side > .motion-menu-header > button {
   color: var(--design-on-action) !important;
   border-radius: 999px !important;
   font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+/* Global clean click feedback: remove gray browser tap highlight & legacy gray active shadows */
+body :is(button, a, summary, input, label) {
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+body :is(button, a):focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+body nav.page-nav .m3-rail-item:hover,
+body nav.page-nav .m3-rail-item:active {
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 /* Fixed 2-4 option select pills (2天/秒 | 10天/秒 | 30天/秒 — ZERO truncation!) */
