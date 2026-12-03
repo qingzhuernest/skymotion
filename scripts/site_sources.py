@@ -9,6 +9,22 @@ import re
 
 ROOT = (Path(__file__).resolve().parents[1] / "site")
 
+M3_PAGE_STYLES = {
+    "index.html": "m3-welcome.css",
+    "lab.html": "m3-lab.css",
+    "diagrams.html": "m3-lab.css",
+    "analemma.html": "m3-lab.css",
+    "sundial.html": "m3-lab.css",
+    "space/index.html": "m3-space.css",
+    "lunar/index.html": "m3-space.css",
+    "docs.html": "m3-docs.css",
+    "guide.html": "m3-docs.css",
+    "project-guide.html": "m3-docs.css",
+    "development-guide.html": "m3-docs.css",
+    "contact.html": "m3-docs.css",
+    "404.html": "m3-docs.css",
+}
+
 
 def read_json(root, name):
     return json.loads((root / name).read_text(encoding="utf-8"))
@@ -136,14 +152,22 @@ def generated_sources(root=ROOT):
                 '<script src="' + prefix + 'material-controls.js?v=' + catalog['resourceVersion'] + '" defer></script>',
                 '<script src="' + prefix + 'assistant/ui.js?v=' + catalog['resourceVersion'] + '" defer></script>',
             ])
-            source = re.sub(r'\n?[ \t]*(?:<script src="[^"\n]*(?:theme-colors|preferences|material-web|material-controls)\.js[^"\n]*"(?: defer)?></script>|<link rel="stylesheet" href="[^"\n]*preferences\.css[^"\n]*">)', '', source)
-            source = re.sub(r'\n?[ \t]*(?:<script src="[^"\n]*assistant/ui\.js[^"\n]*" defer></script>|<link rel="stylesheet" href="[^"\n]*assistant/assistant\.css[^"\n]*">)', '', source)
+            source = re.sub(r'\n?[ \t]*(?:<script src="[^"\n]*(?:theme-colors|preferences|material-web|material-controls)\.js[^"\n]*"(?: defer)?></script>|<link rel="stylesheet" href="[^"\n]*(?:preferences|m3-(?:reboot|welcome|lab|space|docs))\.css[^"\n]*"\s*/?>)', '', source)
+            source = re.sub(r'\n?[ \t]*(?:<script src="[^"\n]*assistant/ui\.js[^"\n]*" defer></script>|<link rel="stylesheet" href="[^"\n]*assistant/assistant\.css[^"\n]*"\s*/?>)', '', source)
             source = re.sub(r'(<meta\s+charset=[^>]+>)', lambda match: match[1] + '\n' + assets, source, count=1, flags=re.I)
             if page['path'] == '404.html':
                 source = source.replace('href="controls.css?', 'href="/controls.css?')
-            extra = '' if 'controls.css?' in source else '<link rel="stylesheet" href="' + prefix + 'controls.css?v=' + catalog['resourceVersion'] + '">\n'
-            source = source.replace('</head>', extra + '<link rel="stylesheet" href="' + prefix + 'preferences.css?v=' + catalog['resourceVersion'] + '">\n</head>', 1)
-            source = source.replace('</head>', '<link rel="stylesheet" href="' + prefix + 'assistant/assistant.css?v=' + catalog['resourceVersion'] + '">\n</head>', 1)
+                source = source.replace('src="m3-shell.js?', 'src="/m3-shell.js?')
+            tail_links = []
+            if 'controls.css?' not in source:
+                tail_links.append('<link rel="stylesheet" href="' + prefix + 'controls.css?v=' + catalog['resourceVersion'] + '">')
+            tail_links.append('<link rel="stylesheet" href="' + prefix + 'preferences.css?v=' + catalog['resourceVersion'] + '">')
+            tail_links.append('<link rel="stylesheet" href="' + prefix + 'assistant/assistant.css?v=' + catalog['resourceVersion'] + '">')
+            tail_links.append('<link rel="stylesheet" href="' + prefix + 'm3-reboot.css?v=' + catalog['resourceVersion'] + '">')
+            page_m3 = M3_PAGE_STYLES.get(page['path'])
+            if page_m3:
+                tail_links.append('<link rel="stylesheet" href="' + prefix + page_m3 + '?v=' + catalog['resourceVersion'] + '">')
+            source = source.replace('</head>', '\n'.join(tail_links) + '\n</head>', 1)
             for dependency in ('diagram-reference-store', 'diagram-reference-renderer'):
                 if 'diagram-tools.js?' in source and dependency + '.js?' not in source:
                     source = re.sub(r'(<script src="([^"\n]*)diagram-tools\.js[^>]+></script>)',

@@ -1,0 +1,586 @@
+/* ==========================================================================
+   SkyMotion 2.0 — Unified Lab / Workbench Module (m3-lab.css)
+   Loaded strictly on lab.html, diagrams.html, analemma.html, sundial.html
+   AFTER m3-reboot.css.
+   ========================================================================== */
+
+html body.m3-lab-reboot #labShell {
+  height: 100dvh;
+  min-height: 100dvh;
+}
+
+html body.m3-lab-reboot .ui-heading,
+html body.m3-lab-reboot .ui-parameters > .motion-menu-header > button {
+  display: none;
+}
+
+html body.m3-lab-reboot .ui-shell {
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  height: 100dvh;
+  padding: 14px;
+  margin: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--md-sys-color-background);
+}
+
+html body.m3-lab-reboot .ui-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 324px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'visual params'
+    'timeline params';
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+
+html body.m3-lab-reboot .ui-shell.m3-inspector-collapsed .ui-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'visual'
+    'timeline';
+}
+
+html body.m3-lab-reboot .ui-shell.m3-inspector-collapsed .ui-parameters {
+  display: none;
+}
+
+html body.m3-lab-reboot .ui-visual {
+  grid-area: visual;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* Floating M3 Expressive Stage Toolbar */
+.m3-stage-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: var(--m3-shape-full);
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--m3-elev-1);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+}
+
+.m3-stage-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+html body .m3-stage-annotate-btn,
+html body .m3-inspector-toggle {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: var(--m3-shape-full);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html body .m3-stage-annotate-btn {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background: var(--md-sys-color-surface-container-lowest);
+  color: var(--md-sys-color-on-surface);
+}
+
+html body.m3-annotating .m3-stage-annotate-btn,
+html body .m3-stage-annotate-btn[aria-pressed='true'] {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+html body .m3-inspector-toggle {
+  border: 0;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+html body .m3-mobile-param-btn {
+  display: none;
+}
+
+/* Focused Annotation Banner */
+.m3-annotate-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+html body .m3-annotate-done {
+  min-height: 34px;
+  padding: 5px 14px;
+  border-radius: var(--m3-shape-full);
+  border: 0;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Sculpted 28px Scientific Canvas Stage (beats pages.css:257,1463 border-radius:0 !important) */
+html body.m3-lab-reboot .ui-plot {
+  flex: 1;
+  min-height: 0;
+  border-radius: var(--m3-shape-2xl) !important;
+  overflow: hidden;
+  box-shadow: var(--m3-elev-1);
+  background: var(--design-plot);
+}
+
+html body.m3-lab-reboot .ui-diagram-card {
+  border-radius: var(--m3-shape-xl);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 65%, transparent);
+  overflow: hidden;
+}
+
+/* Right M3 Expressive Inspector Rail (324px) */
+html body.m3-lab-reboot .ui-parameters {
+  grid-area: params;
+  width: 324px;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  padding: 0 2px 12px 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html body.m3-lab-reboot .ui-parameters > h2,
+html body.m3-lab-reboot .ui-parameters .motion-menu-toggle {
+  display: none;
+}
+
+html body.m3-lab-reboot .ui-parameters > .motion-menu-header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  padding: 0 0 8px;
+  margin: 0;
+  background: var(--md-sys-color-background);
+  border: 0;
+}
+
+html body.m3-lab-reboot .dt-rail-navigation {
+  width: 100%;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+html body.m3-lab-reboot .dt-rail-navigation > button:not([hidden]) {
+  min-width: 0;
+  padding: 6px 6px;
+  font-size: calc(12px * var(--ui-font-scale, 1));
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Live Expressive Altitude Hero Gauge Card */
+.m3-hero-gauge-card {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-radius: 26px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--m3-elev-1);
+}
+
+.m3-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.m3-hero-label {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.94;
+}
+
+html body .m3-hero-value-host strong,
+html body .m3-hero-value-host #altMetric {
+  display: block;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: inherit;
+  margin-top: 4px;
+}
+
+.m3-hero-stats {
+  display: grid;
+  grid-template-columns: 1.24fr 1fr 1fr;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.m3-hero-stat {
+  border-radius: var(--m3-shape-md);
+  background: color-mix(in srgb, var(--md-sys-color-surface) 62%, transparent);
+  padding: 8px 4px;
+  text-align: center;
+  min-width: 0;
+}
+
+.m3-hero-stat-lbl {
+  display: block;
+  font-size: 10.5px;
+  line-height: 1.2;
+  opacity: 0.94;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html body .m3-hero-stat-val strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: inherit;
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html body .ui-readout.m3-readout-adopted {
+  display: none;
+}
+
+/* Sculpted 24px Inspector Cards */
+html body.m3-lab-reboot .ui-parameters .controls {
+  width: 100%;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+html body.m3-lab-reboot .ui-parameters details.workbench-more,
+html body.m3-lab-reboot .ui-parameters .workbench-content-group,
+html body.m3-lab-reboot .ui-parameters .workbench-layout-section,
+html body.m3-lab-reboot .ui-parameters .ui-diagram-details {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent);
+  border-radius: var(--m3-shape-xl);
+  box-shadow: var(--m3-elev-1);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+html body.m3-lab-reboot .ui-parameters details.workbench-more {
+  order: 50;
+}
+
+html body.m3-lab-reboot .ui-parameters details.workbench-more > summary {
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  background: transparent;
+  border: 0;
+}
+
+html body.m3-lab-reboot .ui-parameters details.workbench-more > .workbench-extra {
+  padding: 0 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Floating M3 Expressive Time Dock */
+html body.m3-lab-reboot .ui-timeline-host {
+  grid-area: timeline;
+  min-width: 0;
+}
+
+html body.m3-lab-reboot .time-workbench {
+  border-radius: var(--m3-shape-2xl);
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 50%, transparent);
+  box-shadow: var(--m3-elev-1);
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+html body.m3-lab-reboot .time-workbench .workbench-top {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Unify #workbenchClockInput radius to 12px (beats time-workbench.css ID specificity across lab, diagrams, analemma, sundial) */
+html body .time-workbench #workbenchClockInput {
+  border-radius: var(--m3-shape-sm);
+}
+
+html body .time-workbench #workbenchClockInput:focus-visible {
+  outline: none;
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent);
+}
+
+html body.m3-lab-reboot .time-workbench #workbenchPlay {
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: var(--m3-shape-full);
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-weight: 600;
+  box-shadow: var(--m3-elev-1);
+  transition:
+    border-radius 320ms var(--m3-ease-exp),
+    background-color var(--m3-dur-fast) var(--m3-ease-std);
+}
+
+html body.m3-lab-reboot .time-workbench #workbenchPlay[data-playing='true'] {
+  border-radius: 14px;
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.m3-dock-basis {
+  display: inline-flex;
+  align-items: center;
+}
+
+html body .m3-dock-basis label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0;
+  margin: 0;
+}
+
+.m3-dock-basis .md-choice-field {
+  min-width: 190px;
+}
+
+html body .m3-dock-shortcuts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+html body .m3-dock-shortcuts button {
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: var(--m3-shape-full);
+  border: 0;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html body .m3-dock-shortcuts button:hover {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+html body.m3-lab-reboot .time-workbench .workbench-panel:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+html body.m3-lab-reboot .time-workbench .workbench-date-scale {
+  display: flex;
+  align-self: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 4px 0;
+  margin: 0;
+  font-size: 11px;
+  color: var(--md-sys-color-on-surface-variant);
+  position: static;
+}
+
+/* Tablet & medium desktop breakpoint (761px - 1200px) */
+@media (max-width: 1200px) and (min-width: 761px) {
+  html body .m3-stage-toolbar {
+    border-radius: var(--m3-shape-xl);
+    padding: 8px 10px;
+  }
+
+  html body.m3-lab-reboot .time-workbench #workbenchContext {
+    display: none;
+  }
+
+  html body.m3-lab-reboot .time-workbench .workbench-top {
+    gap: 8px;
+  }
+
+  html body.m3-lab-reboot .m3-dock-basis .md-choice-field {
+    min-width: 170px;
+  }
+
+  html body.m3-lab-reboot .time-workbench .workbench-calendar input {
+    width: 118px;
+  }
+
+  html body.m3-lab-reboot .time-workbench #workbenchPlay {
+    padding: 8px 14px;
+  }
+}
+
+/* Tablet breakpoint (761px - 1080px) */
+@media (max-width: 1080px) and (min-width: 761px) {
+  html body.m3-lab-reboot .ui-grid {
+    grid-template-columns: minmax(0, 1fr) 288px;
+  }
+
+  html body.m3-lab-reboot .ui-parameters {
+    width: 288px;
+  }
+}
+
+/* Mobile breakpoint (<= 760px) */
+@media (max-width: 760px) {
+  html body .m3-mobile-param-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: var(--m3-shape-full);
+    border: 0;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  html body.m3-lab-reboot .ui-shell {
+    height: auto;
+    min-height: calc(100dvh - 84px);
+    padding: 10px;
+  }
+
+  html body.m3-lab-reboot .ui-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      'visual'
+      'timeline';
+  }
+
+  html body.m3-lab-reboot .ui-plot {
+    min-height: 310px;
+    height: 46dvh;
+  }
+
+  html body.m3-lab-reboot .ui-parameter-drawer {
+    background: var(--md-sys-color-background);
+    border-radius: 0 var(--m3-shape-2xl) var(--m3-shape-2xl) 0;
+  }
+
+  html body.m3-lab-reboot .ui-parameters {
+    width: 100%;
+    max-height: none;
+    padding: 0 12px 24px;
+  }
+
+  html body .m3-stage-toolbar {
+    border-radius: 22px;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  html body .m3-stage-toolbar-group {
+    gap: 6px;
+  }
+
+  html body .m3-stage-toolbar .md-connected-choice > :is(button, a):not([hidden]),
+  html body .m3-stage-toolbar .m3-stage-annotate-btn,
+  html body .m3-stage-toolbar .m3-mobile-param-btn {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  html body .m3-inspector-toggle {
+    display: none;
+  }
+
+  html body.m3-lab-reboot .m3-dock-basis {
+    flex: 1 0 100%;
+  }
+
+  html body.m3-lab-reboot .m3-dock-basis label,
+  html body.m3-lab-reboot .m3-dock-basis .md-choice-field {
+    width: 100%;
+    min-width: 0;
+  }
+
+  html body.m3-lab-reboot .time-workbench .workbench-calendar {
+    margin-left: 0;
+    flex: 1 1 auto;
+  }
+
+  html body.m3-lab-reboot .time-workbench .workbench-calendar input {
+    flex: 1 1 116px;
+    min-width: 116px;
+  }
+
+  html body.m3-lab-reboot .time-workbench .workbench-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  html body.m3-lab-reboot .time-workbench .workbench-date-scale {
+    padding-top: 8px;
+  }
+}

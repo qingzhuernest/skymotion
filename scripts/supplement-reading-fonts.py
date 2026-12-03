@@ -24,7 +24,7 @@ for style in ['regular','bold']:
         if entry.nameID in [1,3,4,6,16]:entry.string=('SkyMotionReadingSupplement'+style.title()).encode(entry.getEncoding())
     font.flavor='woff2';name='reading-extra-'+style+'.woff2';font.save(root/'fonts'/name)
     assert set(TTFont(root/'fonts'/name).getBestCmap())==codes
-    rules.append("@font-face {font-family:'SkyMotion Reading';src:url('fonts/"+name+"') format('woff2');font-weight:"+('400 500' if style=='regular' else '600 900')+";font-display:block;unicode-range:"+','.join('U+%04X'%c for c in sorted(codes))+";}")
+    rules.append("@font-face {font-family:'SkyMotion Reading';src:url('fonts/"+name+"') format('woff2');font-weight:"+('400 500' if style=='regular' else '600 900')+";font-display:swap;unicode-range:"+','.join('U+%04X'%c for c in sorted(codes))+";}")
     print(name,len(codes),'supplemental characters')
 p=root/'design-system.css';source=p.read_text()
 source=re.sub(r"^@font-face \{font-family:'SkyMotion Reading';src:url\('fonts/reading-extra-[^\n]+\n",'',source,flags=re.M)

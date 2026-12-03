@@ -344,7 +344,9 @@
             .catch((error) => failure(error, next));
       });
       const nav = document.querySelector('.page-nav');
-      if (nav) {
+      if (nav && nav.dataset.m3RailReady === '1') {
+        document.body.append(button);
+      } else if (nav) {
         const bar = document.createElement('div');
         bar.className = 'language-nav';
         nav.before(bar);
@@ -408,12 +410,14 @@
     dictionaryReady = true;
     button.removeAttribute('title');
     observePresentation();
-    await prepareFonts(language);
+    prepareFonts(language)
+      .then(() => {
+        if (typeof schedule === 'function') schedule();
+      })
+      .catch(() => {});
     if (attempt !== initGeneration) return;
     apply(language, false);
     clearTimeout(window.skyLanguageBoot);
-    // Let translated controls, text measurements and the astronomy canvas settle before first paint.
-    await new Promise(requestAnimationFrame);
     await new Promise(requestAnimationFrame);
     reveal();
     button.disabled = false;

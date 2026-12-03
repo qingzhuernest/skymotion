@@ -17,7 +17,7 @@ body dialog.preferences-dialog {box-sizing:border-box;width:min(920px,calc(100vw
 .preferences-categories {display:flex;flex-direction:column;gap:4px;align-self:start}
 .preferences-categories button {font:inherit;text-align:start;padding:12px 16px;border:0;border-radius:16px;color:var(--design-ink);background:transparent;min-height:44px;white-space:normal}
 .preferences-categories button[aria-pressed='true'] {color:var(--design-on-selected);background:var(--design-selected);font-weight:700}
-.preferences-content {min-width:0;max-height:55dvh;overflow:auto;padding:0 8px 8px}
+.preferences-content {min-width:0;max-height:min(68dvh,620px);overflow:auto;padding:0 10px 24px}
 .preference-section h3 {margin:0 0 12px;font-size:calc(20px * var(--ui-font-scale,1))}
 .preference-row {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--design-line);flex-wrap:wrap}
 .preference-row label {flex:1 1 160px}
@@ -79,9 +79,11 @@ html[data-custom-canvas='true'] body #stage {background:var(--canvas-background)
  .preference-range output {grid-column:1/-1;min-width:0}
 }
 
-.preferences-dialog .preference-choices {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(calc(140px * var(--ui-font-scale,1)),100%),1fr));width:min(360px,100%);gap:4px}
-.preferences-dialog .preference-row > .md-choice-field {width:min(360px,100%);flex:0 1 360px}
-.preferences-dialog .md-choice-field .preference-choices {width:100%}
+.preferences-dialog .preference-row > .md-choice-field {width:min(460px,100%);flex:1 1 360px;max-width:480px}
+.preferences-dialog .preference-choices {display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(0,1fr));width:100%;gap:4px}
+.preferences-dialog .preference-choices[data-choice-count='2'] {grid-template-columns:repeat(2,minmax(0,1fr))}
+.preferences-dialog .preference-choices[data-choice-count='3'] {grid-template-columns:repeat(3,minmax(0,1fr))}
+.preferences-dialog .preference-choices[data-choice-count='4'] {grid-template-columns:repeat(4,minmax(0,1fr))}
 
 .preferences-dialog md-switch {flex:none}
 .preferences-dialog md-outlined-button.md-outlined-action {

@@ -1,8 +1,8 @@
 {
   "scope": "Assistant additions only; excludes existing site fonts, images and scientific assets",
   "compression": "gzip estimate computed locally; not a measured production transfer",
-  "rawBytes": 49389491,
-  "gzipBytes": 21448448,
+  "rawBytes": 49390596,
+  "gzipBytes": 21448761,
   "files": {
     "assistant.css": {
       "bytes": 5175,
@@ -17,12 +17,12 @@
     "knowledge-version.json": {
       "bytes": 178,
       "gzipBytes": 147,
-      "sha256": "518cb68694e25be92783e132df948b4f848b3acc492ce04e8996d8bd76724210"
+      "sha256": "8f5e59d33cec88282cafdcaa704edf142d350cf470aec312390afadd70a96d3e"
     },
     "knowledge.json": {
       "bytes": 614123,
-      "gzipBytes": 161626,
-      "sha256": "c394cfd5615af410b01065c4c950bd38263e20ee9abcdb7d54d470a006b20555"
+      "gzipBytes": 161628,
+      "sha256": "70e6e4aeef9ee03479935993dfac13ad3c8a72175bce14209e5d1b3c15ea0e69"
     },
     "licenses/bge-MIT.txt": {
       "bytes": 1065,
@@ -97,12 +97,12 @@
     "semantic-manifest.json": {
       "bytes": 17083,
       "gzipBytes": 2016,
-      "sha256": "f5facd8704ec785c25bf596c16c16ff12d0451877e2cafb46f4c6ff7097bb910"
+      "sha256": "fee714bd6749c91d5bc3ef86c7d625a3bd694cbc99e7b0d450fa364fe06af3f5"
     },
     "ui.js": {
-      "bytes": 15707,
-      "gzipBytes": 5254,
-      "sha256": "04a2023ca99cda37372d46d30562160336e7ea53e30494e87f81eaddb1784dd5"
+      "bytes": 16812,
+      "gzipBytes": 5565,
+      "sha256": "c2db7e8d34198c7bb7e9d2389b1f7cf33e09bf3210df0f186cd973ba82849d8d"
     },
     "worker.js": {
       "bytes": 898379,

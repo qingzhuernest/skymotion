@@ -178,8 +178,13 @@
     container.append(actions);
   }
   function render() {
-    launch.textContent = tr('搜索', 'Search');
-    title.textContent = tr('搜索', 'Search');
+    const searchText = tr('搜索', 'Search');
+    const railLabel = launch.querySelector('.m3-rail-label');
+    if (railLabel) railLabel.textContent = searchText;
+    else launch.textContent = searchText;
+    launch.setAttribute('aria-label', searchText);
+    launch.title = searchText;
+    title.textContent = searchText;
     close.textContent = tr('关闭', 'Close');
     intro.textContent = tr(
       '搜索网站操作、天文与地理知识。',
@@ -414,16 +419,38 @@
   });
   document.addEventListener('skymotion:language', render);
   function mountLauncher() {
+    const immersive = document.body.classList.contains('space-immersive');
+    const headActions = immersive ? document.querySelector('.head-actions') : null;
+    const railHost = !immersive
+      ? document.querySelector('nav.page-nav [data-m3-utility-host="rail"]')
+      : null;
+    const welcomeHost = document.querySelector('[data-m3-utility-host="welcome"]');
     const target =
-      (document.body.classList.contains('space-immersive') &&
-        document.querySelector('.head-actions')) ||
+      headActions ||
+      railHost ||
+      welcomeHost ||
       document.querySelector('.welcome-corner-links') ||
-      document.querySelector('.page-nav') ||
+      (!immersive ? document.querySelector('.page-nav') : null) ||
       document.querySelector('.welcome-brand .language-actions,.welcome-brand');
-    if (target && launch.parentElement !== target) target.append(launch);
+    if (!target) return;
+    const inRail = Boolean(railHost && target === railHost);
+    launch.classList.toggle('m3-rail-item', inRail);
+    if (!inRail && launch.querySelector('.m3-rail-pill')) {
+      launch.textContent = tr('搜索', 'Search');
+    }
+    if (launch.parentElement !== target) {
+      if (inRail) target.prepend(launch);
+      else target.append(launch);
+    }
+    document.dispatchEvent(
+      new CustomEvent('skymotion:launcher-mounted', {
+        detail: { kind: 'assistant', button: launch, host: target },
+      }),
+    );
   }
   document.addEventListener('DOMContentLoaded', mountLauncher, { once: true });
   document.addEventListener('skymotion:header-ready', mountLauncher);
+  document.addEventListener('skymotion:shell-ready', mountLauncher);
   addEventListener('space:layout', mountLauncher);
   mountLauncher();
   render();

@@ -51,7 +51,8 @@ with tempfile.TemporaryDirectory() as directory:
     target=Path(directory)
     for name in ['site-catalog.json','lab-state.json','page-boot.js','app.js','experiment-storage.js','ui-palette.css','preferences.js']:
         shutil.copy(root/name,target/name)
-    palette=(target/'ui-palette.css').read_text().replace('--design-accent: #255c43;', '--design-accent: #8b4259;')
+    palette, replaced = re.subn(r'--design-accent:\s*#[0-9a-fA-F]{6}\s*;', '--design-accent: #8b4259;', (target/'ui-palette.css').read_text())
+    assert replaced == 1, f'Expected one literal --design-accent seed, replaced {replaced}'
     (target/'ui-palette.css').write_text(palette)
     output=generated_sources(target)['preferences.js']
     assert '"sage": "#8b4259"' in output, 'One palette edit must update the bootstrap used by dark and preset themes'

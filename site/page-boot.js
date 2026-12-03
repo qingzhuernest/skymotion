@@ -556,20 +556,24 @@
       sessionStorage.setItem('skymotion-explicit-language', language);
     } catch {}
   }
-  root.dataset.languagePending = '';
-  const guard = document.createElement('style');
-  guard.textContent =
-    'html[data-language-pending] body,html[data-language-pending] body *{visibility:hidden!important}html[data-language-pending]{background:#f4f7f8}html[data-language-pending]::after{content:"";position:fixed;left:calc(50% - 12px);top:calc(50% - 12px);width:24px;height:24px;border:2px solid #cdd9de;border-top-color:#24576b;border-radius:50%;animation:sky-font-loading 1s linear infinite}@keyframes sky-font-loading{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){html[data-language-pending]::after{animation:none}}';
-  guard.textContent +=
-    'html[data-document-entrance] body > :not(.document-entrance):not(.font-load-notice){visibility:hidden!important}html[data-document-entrance]::after{display:none}';
-  document.head.append(guard);
   if (rendered !== language) {
     const target = localeUrl(language);
     if (target && target.pathname !== location.pathname) {
+      root.dataset.languagePending = '';
+      const redirectGuard = document.createElement('style');
+      redirectGuard.textContent =
+        'html[data-language-pending] body,html[data-language-pending] body *{visibility:hidden!important}';
+      document.head.append(redirectGuard);
       window.skyPageRedirecting = true;
       location.replace(target.href);
       return;
     }
+  }
+  if (root.dataset.documentEntrance) {
+    const entranceGuard = document.createElement('style');
+    entranceGuard.textContent =
+      'html[data-document-entrance] body > :not(.document-entrance):not(.font-load-notice){visibility:hidden!important}';
+    document.head.append(entranceGuard);
   }
   if (
     entryUrl.searchParams.has('sky-reading') ||
@@ -585,7 +589,6 @@
   }
   window.skyPageLanguage = language;
   root.lang = language === 'en' ? 'en' : 'zh-CN';
-  root.dataset.languagePending = '';
   const files =
     language === 'en'
       ? ['charter_regular.woff2', 'charter_bold.woff2']
@@ -624,7 +627,7 @@
           const face = new FontFace(
             family,
             `url("${new URL('fonts/' + file + (locale === 'zh' ? '?v=20261016-font41' : ''), base)}")`,
-            { weight: index ? '600 900' : '400 500', display: 'block', ...metrics },
+            { weight: index ? '600 900' : '400 500', display: 'swap', ...metrics },
           );
           return face.load().then((loaded) => {
             if (!expired) document.fonts.add(loaded);

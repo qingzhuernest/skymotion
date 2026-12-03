@@ -1,0 +1,174 @@
+/* ==========================================================================
+   SkyMotion 2.0 — Welcome Page Module (m3-welcome.css)
+   Loaded strictly on index.html / index.en.html AFTER m3-reboot.css.
+   ========================================================================== */
+
+html body[data-page='welcome'] .welcome-screen {
+  background: var(--design-welcome-night);
+}
+
+html body[data-page='welcome'] .welcome-brand {
+  inset: 0 0 auto 0;
+  padding: 18px 32px;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+html body[data-page='welcome'] .m3-welcome-top-utils {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  width: auto;
+}
+
+html body[data-page='welcome'] .m3-welcome-top-utils .welcome-corner-links,
+html body[data-page='welcome'] .m3-welcome-top-utils .m3-welcome-utility-actions,
+html body[data-page='welcome'] .m3-welcome-top-utils .language-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  position: static;
+  width: auto;
+  margin: 0;
+}
+
+html body[data-page='welcome'] .m3-welcome-top-utils .welcome-corner-links a,
+html body[data-page='welcome'] .m3-welcome-top-utils .assistant-launch,
+html body[data-page='welcome'] .m3-welcome-top-utils .preferences-launch {
+  width: auto;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: var(--m3-shape-full);
+  border: 1px solid rgba(237, 244, 250, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e4eef6;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+html body[data-page='welcome'] .m3-welcome-top-utils .welcome-corner-links a {
+  border-color: transparent;
+  background: transparent;
+}
+
+html body[data-page='welcome'] .m3-welcome-top-utils .welcome-corner-links a:hover,
+html body[data-page='welcome'] .m3-welcome-top-utils .assistant-launch:hover,
+html body[data-page='welcome'] .m3-welcome-top-utils .preferences-launch:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+html body[data-page='welcome'] #welcomeTitle {
+  font-family: var(--m3-font-serif);
+  letter-spacing: -0.02em;
+}
+
+.m3-welcome-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+html body[data-page='welcome'] .welcome-enter {
+  min-height: 56px;
+  padding: 0 30px;
+  border-radius: var(--m3-shape-full);
+  background: var(--design-sun);
+  color: var(--design-welcome-action-ink);
+  font-weight: 600;
+  margin: 0;
+  box-shadow: 0 10px 30px rgba(245, 196, 112, 0.28);
+}
+
+.m3-welcome-secondary {
+  min-height: 56px;
+  padding: 0 24px;
+  border-radius: var(--m3-shape-full);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #edf4fa;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  transition:
+    background-color var(--m3-dur-fast) var(--m3-ease-std),
+    border-radius 280ms var(--m3-ease-exp);
+}
+
+.m3-welcome-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+html body[data-page='welcome'] .welcome-layout {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+html body[data-page='welcome'] .welcome-corner-actions,
+html body[data-page='welcome'] .welcome-toy {
+  align-items: flex-end;
+  justify-self: end;
+  align-self: end;
+  width: auto;
+  max-width: 100%;
+}
+
+html body[data-page='welcome'] .welcome-sky-actions {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: var(--m3-shape-full);
+  background: var(--md-sys-color-scrim-glass);
+  border: 1px solid var(--md-sys-color-scrim-glass-border);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  width: auto;
+}
+
+html body[data-page='welcome'] .welcome-sky-actions button {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--md-sys-color-scrim-glass-ink);
+  min-height: 36px;
+  padding: 6px 16px;
+  white-space: nowrap;
+}
+
+html body[data-page='welcome'] .welcome-footer {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  html body[data-page='welcome'] .welcome-brand {
+    padding: 14px 16px;
+  }
+
+  html body[data-page='welcome'] .m3-welcome-top-utils .welcome-corner-links {
+    display: none;
+  }
+
+  html body[data-page='welcome'] .m3-welcome-top-utils .m3-welcome-utility-actions {
+    display: flex;
+  }
+}

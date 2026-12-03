@@ -1,24 +1,23 @@
 /**
  * SkyMotion 2.0 — Clean-Slate Material 3 Expressive Shell & Interaction Controller.
  * Preserves 100% of scientific engines while establishing:
- * 1. 78px Desktop M3 Navigation Rail -> Floating Mobile Bottom Nav Bar
- * 2. Lab Floating Stage Toolbar (Sun/Moon + 4 Sky Perspectives + Single/Multi + Annotate + Inspector Toggle)
- * 3. Live Expressive Altitude Hero Gauge Card & Flattened Right Inspector
- * 4. Unified Time Dock (Fixed Left=Clock / Right=Date, Rise/Peak/Set chips, Morphing Play FAB)
- * 5. 3D Space 2-Tab Right Inspector (liberating #sceneTools into "视角与深空")
- * 6. Welcome Page Clean Top Bar + Pure 2-Button Star-Toy Dock
+ * 1. Idempotent lifecycle boot (DOMContentLoaded, skymotion:header-ready, skymotion:ready, load)
+ * 2. Page-type dispatcher (welcome, diagrams, sundial, space, lunar, docs, contact, not-found)
+ * 3. Zero-fighting [data-m3-utility-host] mount contract with language.js, preferences.js, assistant/ui.js
+ * 4. 78px/72px Desktop M3 Navigation Rail -> 7-item Floating Mobile Bottom Nav Bar with Theme toggle
  */
 (() => {
   'use strict';
-  if (
-    document.body?.dataset.embedded === 'true' ||
-    new URLSearchParams(location.search).get('embed') === '1'
-  ) {
-    return;
-  }
 
   const en = () => (document.documentElement.lang || '').toLowerCase().startsWith('en');
   const tr = (zh, english) => (en() ? english : zh);
+
+  function isEmbedded() {
+    return (
+      document.body?.dataset.embedded === 'true' ||
+      new URLSearchParams(location.search).get('embed') === '1'
+    );
+  }
 
   const ICONS = {
     brand:
@@ -31,8 +30,10 @@
     docs: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
     search:
       '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
-    theme:
+    themeMoon:
       '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',
+    themeSun:
+      '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2m0 14.6v2.2M2.5 12h2.2m14.6 0h2.2M5.3 5.3l1.6 1.6m10.2 10.2 1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>',
     settings:
       '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>',
   };
@@ -54,37 +55,86 @@
     root.classList.remove('m3r-no-trans');
   }
 
-  /* =========================================================================
-     1. M3 EXPRESSIVE NAVIGATION RAIL (Desktop 78px) -> FLOATING BOTTOM NAV (Mobile)
-     ========================================================================= */
-  function upgradeNavRail() {
-    const nav = document.querySelector('nav.page-nav');
-    if (!nav || nav.dataset.m3RailReady === '1') return;
-    nav.dataset.m3RailReady = '1';
-    document.body.classList.add('m3-has-rail');
+  function restoreDocumentTitle() {
+    const legacyTopBar = document.querySelector('.language-nav');
+    const docHeader = document.querySelector('.document-header');
+    if (!legacyTopBar || !docHeader) return;
+    const docTitle = legacyTopBar.querySelector('.document-title');
+    if (docTitle && docTitle.parentElement !== docHeader) {
+      docHeader.prepend(docTitle);
+    }
+  }
 
-    // Detach nav.page-nav from legacy .language-nav top-bar wrapper so the 78px M3 Rail stands cleanly on body
+  function detachNavIfWrapped(nav) {
     const legacyTopBar = nav.closest('.language-nav');
     if (legacyTopBar) {
-      const docTitle = legacyTopBar.querySelector('.document-title');
-      const docHeader = document.querySelector('.document-header');
-      if (docTitle && docHeader) docHeader.prepend(docTitle);
+      restoreDocumentTitle();
       document.body.prepend(nav);
     }
+  }
+
+  /* =========================================================================
+     1. M3 EXPRESSIVE NAVIGATION RAIL (Desktop 78px/72px) -> FLOATING BOTTOM NAV (Mobile)
+     ========================================================================= */
+  function mountNavRail() {
+    const nav = document.querySelector('nav.page-nav');
+    if (!nav) return;
+    if (nav.dataset.m3RailReady === '1') {
+      detachNavIfWrapped(nav);
+      nav._m3SyncLaunchers?.();
+      return;
+    }
+    nav.dataset.m3RailReady = '1';
+    document.body.classList.add('m3-has-rail');
+    detachNavIfWrapped(nav);
 
     const isSpacePage = document.body.dataset.page === 'space';
     const links = [...nav.querySelectorAll(':scope > a')];
     const destMap = [
-      { match: (href) => /space\//.test(href) || (isSpacePage && /^\.\/?$/.test(href)), key: 'space', zh: '三维', en: '3D Sky' },
-      { match: (href) => /lab(?:\.en)?\.html$|diagrams|analemma|sundial/.test(href), key: 'lab', zh: '实验台', en: 'Lab' },
-      { match: (href) => /docs|guide|project-guide|development-guide/.test(href), key: 'docs', zh: '手册', en: 'Docs' },
-      { match: (href) => /index(?:\.en)?\.html$|^\/$|^\.\.\/?$/.test(href), key: 'welcome', zh: '探索', en: 'Explore' },
+      {
+        match: (href) =>
+          /(?:^|\/)space\/(?:index(?:\.en)?\.html)?$/.test(href) ||
+          (isSpacePage && /^\.\/?(?:index(?:\.en)?\.html)?$/.test(href)),
+        key: 'space',
+        zh: '三维',
+        en: '3D Sky',
+      },
+      {
+        match: (href) => /(?:^|\/)(?:lab|diagrams|analemma|sundial)(?:\.en)?\.html$/.test(href),
+        key: 'lab',
+        zh: '实验台',
+        en: 'Lab',
+      },
+      {
+        match: (href) =>
+          /(?:^|\/)(?:docs|guide|project-guide|development-guide)(?:\.en)?\.html$/.test(href),
+        key: 'docs',
+        zh: '手册',
+        en: 'Docs',
+      },
+      {
+        match: (href) => /^(?:\.\.\/|\/)?(?:index(?:\.en)?\.html)?$/.test(href),
+        key: 'welcome',
+        zh: '探索',
+        en: 'Explore',
+      },
     ];
+    const resolveDest = (a) => {
+      const raw = a.dataset.cnHref || a.getAttribute('href') || '';
+      return (
+        destMap.find((d) => d.match(raw)) || {
+          key: 'lab',
+          zh: a.textContent.trim(),
+          en: a.textContent.trim(),
+        }
+      );
+    };
 
     // Brand squircle at top of rail (links to Welcome)
-    const welcomeLink = links.find((a) => /index(?:\.en)?\.html$/.test(a.getAttribute('href') || '')) || links[0];
+    const welcomeLink = links.find((a) => resolveDest(a).key === 'welcome') || links[0];
+    let brand = null;
     if (welcomeLink) {
-      const brand = document.createElement('a');
+      brand = document.createElement('a');
       brand.className = 'm3-rail-brand';
       brand.href = welcomeLink.getAttribute('href') || 'index.html';
       brand.setAttribute('aria-label', tr('天体视运动实验室首页', 'SkyMotion Home'));
@@ -98,13 +148,7 @@
     const destGroup = document.createElement('div');
     destGroup.className = 'm3-rail-destinations';
     links.forEach((a) => {
-      const href = a.getAttribute('href') || '';
-      const info =
-        destMap.find((d) => d.match(href)) || {
-          key: 'lab',
-          zh: a.textContent.trim(),
-          en: a.textContent.trim(),
-        };
+      const info = resolveDest(a);
       a.classList.add('m3-rail-item');
       a.dataset.m3Dest = info.key;
       a.dataset.m3Zh = info.zh;
@@ -130,86 +174,152 @@
     // Bottom utility group: Search, Theme, Settings
     const utilGroup = document.createElement('div');
     utilGroup.className = 'm3-rail-utilities';
+    utilGroup.dataset.m3UtilityHost = 'rail';
     utilGroup.dataset.i18nSkip = '';
 
     const themeBtn = document.createElement('button');
     themeBtn.type = 'button';
     themeBtn.className = 'm3-rail-item m3-theme-toggle';
-    themeBtn.innerHTML = `<span class="m3-rail-pill" aria-hidden="true">${ICONS.theme}</span><span class="m3-rail-label">${tr('主题', 'Theme')}</span>`;
-    themeBtn.title = tr('切换晴空浅色 / 星夜深色', 'Toggle Light / Dark theme');
-    themeBtn.onclick = toggleThemeMode;
+    const themePill = document.createElement('span');
+    themePill.className = 'm3-rail-pill';
+    themePill.setAttribute('aria-hidden', 'true');
+    const themeLabel = document.createElement('span');
+    themeLabel.className = 'm3-rail-label';
+    themeBtn.append(themePill, themeLabel);
+
+    function syncThemeButton() {
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      themePill.innerHTML = isDark ? ICONS.themeSun : ICONS.themeMoon;
+      themeLabel.textContent = tr('主题', 'Theme');
+      const tip = isDark
+        ? tr('切换到晴空浅色主题', 'Switch to Light theme')
+        : tr('切换到星夜深色主题', 'Switch to Dark theme');
+      themeBtn.setAttribute('aria-pressed', String(isDark));
+      themeBtn.setAttribute('aria-label', tip);
+      themeBtn.title = tip;
+    }
+
+    themeBtn.onclick = () => {
+      toggleThemeMode();
+      syncThemeButton();
+    };
+    syncThemeButton();
     utilGroup.append(themeBtn);
     nav.append(utilGroup);
 
-    // Adopt assistant-launch & preferences-launch into utilGroup whenever they mount or refresh text
-    function ensureRailButton(btn, iconSvg, zh, enLbl, prepend = false) {
+    function decorateRailButton(btn, iconSvg, zh, enLbl) {
       if (!btn) return;
-      if (btn.parentElement !== utilGroup) {
-        if (prepend) utilGroup.prepend(btn);
-        else utilGroup.append(btn);
-      }
       btn.classList.add('m3-rail-item');
-      if (!btn.querySelector('.m3-rail-pill')) {
-        btn.innerHTML = `<span class="m3-rail-pill" aria-hidden="true">${iconSvg}</span><span class="m3-rail-label">${tr(zh, enLbl)}</span>`;
+      btn.classList.remove('md-outlined-action');
+      let pill = btn.querySelector('.m3-rail-pill');
+      let label = btn.querySelector('.m3-rail-label');
+      if (!pill || !label) {
+        btn.textContent = '';
+        pill = document.createElement('span');
+        pill.className = 'm3-rail-pill';
+        pill.setAttribute('aria-hidden', 'true');
+        pill.innerHTML = iconSvg;
+        label = document.createElement('span');
+        label.className = 'm3-rail-label';
+        btn.append(pill, label);
+      }
+      const text = tr(zh, enLbl);
+      label.textContent = text;
+      btn.setAttribute('aria-label', text);
+      btn.title = text;
+    }
+
+    function syncRailLaunchers() {
+      // Hands off during 3D Sky immersive mode: .head-actions owns Search & Settings.
+      if (document.body.classList.contains('space-immersive')) return;
+      const searchBtn = document.querySelector('.assistant-launch');
+      const prefBtn = document.querySelector('.preferences-launch');
+      if (searchBtn) {
+        if (searchBtn.parentElement !== utilGroup) utilGroup.prepend(searchBtn);
+        decorateRailButton(searchBtn, ICONS.search, '搜索', 'Search');
+      }
+      if (prefBtn) {
+        if (prefBtn.parentElement !== utilGroup) utilGroup.append(prefBtn);
+        decorateRailButton(prefBtn, ICONS.settings, '设置', 'Settings');
+        if (themeBtn.nextElementSibling !== prefBtn) {
+          utilGroup.insertBefore(themeBtn, prefBtn);
+        }
       }
     }
 
-    function adoptLaunchers() {
-      const searchBtn = document.querySelector('.assistant-launch');
-      const prefBtn = document.querySelector('.preferences-launch');
-      ensureRailButton(searchBtn, ICONS.search, '搜索', 'Search', true);
-      ensureRailButton(prefBtn, ICONS.settings, '设置', 'Settings', false);
-    }
-    adoptLaunchers();
-    setTimeout(adoptLaunchers, 120);
-    setTimeout(adoptLaunchers, 400);
-    new MutationObserver(adoptLaunchers).observe(nav, { childList: true, subtree: true });
+    nav._m3SyncLaunchers = syncRailLaunchers;
+    syncRailLaunchers();
+
+    document.addEventListener('skymotion:launcher-mounted', syncRailLaunchers);
+    document.addEventListener('skymotion:header-ready', syncRailLaunchers);
+    document.addEventListener('skymotion:preferences', syncThemeButton);
+    window.addEventListener('space:layout', syncRailLaunchers);
 
     document.addEventListener('skymotion:language', () => {
       destGroup.querySelectorAll('.m3-rail-item').forEach((a) => {
         const lbl = a.querySelector('.m3-rail-label');
         if (lbl && a.dataset.m3Zh) lbl.textContent = tr(a.dataset.m3Zh, a.dataset.m3En);
       });
-      const tl = themeBtn.querySelector('.m3-rail-label');
-      if (tl) tl.textContent = tr('主题', 'Theme');
-      adoptLaunchers();
-      const sl = utilGroup.querySelector('.assistant-launch .m3-rail-label');
-      if (sl) sl.textContent = tr('搜索', 'Search');
-      const pl = utilGroup.querySelector('.preferences-launch .m3-rail-label');
-      if (pl) pl.textContent = tr('设置', 'Settings');
+      if (brand && welcomeLink) {
+        const nextHref = welcomeLink.getAttribute('href');
+        if (nextHref) brand.href = nextHref;
+        brand.setAttribute('aria-label', tr('天体视运动实验室首页', 'SkyMotion Home'));
+        brand.title = tr('天体视运动实验室', 'SkyMotion Observatory');
+      }
+      syncThemeButton();
+      syncRailLaunchers();
     });
+
+    document.dispatchEvent(
+      new CustomEvent('skymotion:shell-ready', { detail: { host: utilGroup, kind: 'rail' } }),
+    );
   }
 
   /* =========================================================================
      2. WELCOME PAGE OVERHAUL (Top Utility Bar + Pure 2-Button Star-Toy Dock)
      ========================================================================= */
   function upgradeWelcome() {
-    if (document.body.dataset.page !== 'welcome') return;
     const brand = document.querySelector('.welcome-brand');
     const links = document.querySelector('.welcome-corner-links');
     const enter = document.getElementById('enterLab');
-    if (brand && links && !brand.dataset.m3WelcomeReady) {
-      brand.dataset.m3WelcomeReady = '1';
-      const topUtils = document.createElement('div');
-      topUtils.className = 'm3-welcome-top-utils';
-      topUtils.append(links);
-      brand.append(topUtils);
 
-      // Adopt assistant & settings launchers into top right bar cleanly
-      const adoptWelcomeTools = () => {
-        const host = brand.querySelector('.language-actions');
-        if (host && host.parentElement !== topUtils) topUtils.append(host);
-        for (const sel of ['.assistant-launch', '.preferences-launch']) {
-          const btn = document.querySelector('.welcome-corner-actions ' + sel);
-          if (btn) topUtils.append(btn);
-        }
-      };
-      adoptWelcomeTools();
-      setTimeout(adoptWelcomeTools, 120);
-      new MutationObserver(adoptWelcomeTools).observe(document.body, {
-        childList: true,
-        subtree: true,
-      });
+    if (brand && links) {
+      if (brand.dataset.m3WelcomeReady === '1') {
+        brand._m3AdoptWelcomeTools?.();
+      } else {
+        brand.dataset.m3WelcomeReady = '1';
+        const topUtils = document.createElement('div');
+        topUtils.className = 'm3-welcome-top-utils';
+
+        const welcomeActions = document.createElement('div');
+        welcomeActions.className = 'm3-welcome-utility-actions';
+        welcomeActions.dataset.m3UtilityHost = 'welcome';
+        welcomeActions.dataset.i18nSkip = '';
+
+        topUtils.append(links, welcomeActions);
+        brand.append(topUtils);
+
+        const adoptWelcomeTools = () => {
+          const searchBtn = document.querySelector('.assistant-launch');
+          const prefBtn = document.querySelector('.preferences-launch');
+          if (searchBtn && searchBtn.parentElement !== welcomeActions) {
+            welcomeActions.prepend(searchBtn);
+          }
+          if (prefBtn && prefBtn.parentElement !== welcomeActions) {
+            welcomeActions.append(prefBtn);
+          }
+        };
+
+        brand._m3AdoptWelcomeTools = adoptWelcomeTools;
+        adoptWelcomeTools();
+        document.addEventListener('skymotion:launcher-mounted', adoptWelcomeTools);
+        document.addEventListener('skymotion:header-ready', adoptWelcomeTools);
+        document.dispatchEvent(
+          new CustomEvent('skymotion:shell-ready', {
+            detail: { host: welcomeActions, kind: 'welcome' },
+          }),
+        );
+      }
     }
 
     // Add direct secondary CTA to 3D Sky next to Enter Lab
@@ -221,8 +331,13 @@
       const spaceLink = document.createElement('a');
       spaceLink.id = 'enterSpaceSecondary';
       spaceLink.className = 'm3-welcome-secondary';
-      spaceLink.href = en() ? 'space/index.en.html' : 'space/';
-      spaceLink.textContent = tr('三维天空 ↗', '3D Sky ↗');
+      spaceLink.dataset.i18nSkip = '';
+      const syncSpaceLink = () => {
+        spaceLink.href = en() ? 'space/index.en.html' : 'space/';
+        spaceLink.textContent = tr('三维天空 ↗', '3D Sky ↗');
+      };
+      syncSpaceLink();
+      document.addEventListener('skymotion:language', syncSpaceLink);
       actions.append(spaceLink);
     }
 
@@ -234,9 +349,13 @@
   /* =========================================================================
      3. UNIFIED LAB OVERHAUL (Floating Stage Toolbar + Right Hero Gauge + Time Dock)
      ========================================================================= */
-  function upgradeLab() {
+  function upgradeLab(ctx) {
     const shell = document.querySelector('.ui-shell');
-    if (!shell || shell.dataset.m3LabReady === '1') return;
+    if (!shell) return;
+    if (shell.dataset.m3LabReady === '1') {
+      shell._m3AdoptCustomBtn?.();
+      return;
+    }
     const visual = shell.querySelector('.ui-visual');
     const rail = document.querySelector('.ui-parameters');
     const plot = shell.querySelector('.ui-plot');
@@ -255,9 +374,12 @@
     const rightGroup = document.createElement('div');
     rightGroup.className = 'm3-stage-toolbar-group';
 
-    // Move Sun/Moon switch into floating toolbar
+    // Move Sun/Moon switch into floating toolbar ONLY when not hidden/analemma-only
     const bodySwitch = document.getElementById('observationBody');
-    if (bodySwitch) leftGroup.append(bodySwitch);
+    const bodyHostHidden = Boolean(bodySwitch?.closest('.ui-body-host')?.hidden);
+    if (bodySwitch && ctx?.entryView !== 'analemmaPanel' && !bodyHostHidden) {
+      leftGroup.append(bodySwitch);
+    }
 
     // Direct 4 Sky Perspectives Connected Choice (synced with real [data-view] buttons)
     const perspDefs = [
@@ -319,17 +441,6 @@
       rightGroup.append(layoutGroup);
     }
 
-    // Adopt Annotate button (.layout-launch / .customization-launch) into rightGroup
-    const adoptCustomBtn = () => {
-      const customBtn =
-        document.querySelector('.layout-launch') ||
-        document.querySelector('.customization-launch');
-      if (customBtn && customBtn.parentElement !== rightGroup) {
-        customBtn.classList.add('m3-stage-annotate-btn');
-        rightGroup.insertBefore(customBtn, inspToggle);
-      }
-    };
-
     // Collapsible Inspector Toggle Button (for 100% full-canvas focus)
     const inspToggle = document.createElement('button');
     inspToggle.type = 'button';
@@ -347,13 +458,25 @@
     };
     updateInspLabel();
     rightGroup.append(inspToggle);
+
+    // Adopt Annotate button (.layout-launch / .customization-launch) into rightGroup
+    const adoptCustomBtn = () => {
+      const customBtn =
+        document.querySelector('.layout-launch') ||
+        document.querySelector('.customization-launch');
+      if (customBtn && customBtn.parentElement !== rightGroup) {
+        customBtn.classList.add('m3-stage-annotate-btn');
+        rightGroup.insertBefore(customBtn, inspToggle);
+      }
+    };
+    shell._m3AdoptCustomBtn = adoptCustomBtn;
+
     const mobParamBtn = document.getElementById('uiParametersButton');
     if (mobParamBtn) {
       mobParamBtn.classList.add('m3-mobile-param-btn');
       rightGroup.append(mobParamBtn);
     }
     adoptCustomBtn();
-    setTimeout(adoptCustomBtn, 120);
 
     toolbar.append(leftGroup, rightGroup);
     visual.prepend(toolbar);
@@ -447,26 +570,32 @@
         childList: true,
         subtree: true,
       });
-      if (altLabel) {
-        new MutationObserver(syncHeroGauge).observe(altLabel, {
-          characterData: true,
-          childList: true,
-          subtree: true,
-        });
+      for (const lblId of ['altLabel', 'azLabel', 'durationLabel', 'fourthLabel']) {
+        const lblEl = document.getElementById(lblId);
+        if (lblEl) {
+          new MutationObserver(syncHeroGauge).observe(lblEl, {
+            characterData: true,
+            childList: true,
+            subtree: true,
+          });
+        }
       }
     }
 
-    // D. Flatten nested #coordinatesMenu open by default so Lat/Lon sliders are immediately reachable
+    // D. Flatten nested #coordinatesMenu and #shadowMenu open by default so Lat/Lon & shadow trace controls are immediately reachable
     const coordMenu = document.getElementById('coordinatesMenu');
     if (coordMenu) coordMenu.open = true;
+    const shadowMenu = document.getElementById('shadowMenu');
+    if (shadowMenu) shadowMenu.open = true;
 
-    // E. Relocate Rise/Noon/Set shortcuts & Play Basis directly into the visible bottom Time Dock!
+    // E. Relocate Rise/Noon/Set shortcuts & Play Basis directly into the visible bottom Time Dock
     const timeWb = document.getElementById('timeWorkbench');
     const wbTop = timeWb?.querySelector('.workbench-top');
     const wbClockPanel = document.getElementById('workbenchClockPanel');
     const wbMore = document.getElementById('workbenchMore');
     if (timeWb && wbTop && wbMore) {
-      const basisField = document.getElementById('workbenchBasis')?.closest('label, .workbench-basis-row') ||
+      const basisField =
+        document.getElementById('workbenchBasis')?.closest('label, .workbench-basis-row') ||
         document.getElementById('workbenchBasis')?.parentElement;
       const shortcuts = wbMore.querySelector('.workbench-events, .workbench-shortcuts');
       if (basisField && !document.getElementById('m3BasisDockSlot')) {
@@ -526,13 +655,27 @@
   }
 
   /* =========================================================================
-     4. 3D SPACE OVERHAUL (2-Tab Right Inspector + Liberate #sceneTools)
+     4. SUNDIAL PAGE (Isolated from upgradeLab — NEVER injects Lab toolbar/hero)
+     ========================================================================= */
+  function upgradeSundial() {
+    const shell = document.querySelector('.ui-shell');
+    document.body.classList.add('m3-sundial-reboot');
+    if (shell && shell.dataset.m3SundialReady !== '1') {
+      shell.dataset.m3SundialReady = '1';
+    }
+  }
+
+  /* =========================================================================
+     5. 3D SPACE OVERHAUL (2-Tab Right Inspector + Liberate #sceneTools)
      ========================================================================= */
   function upgradeSpace() {
-    if (document.body.dataset.page !== 'space') return;
     const side = document.querySelector('.space-shell .side');
     const sceneTools = document.getElementById('sceneTools');
-    if (!side || side.dataset.m3SpaceReady === '1') return;
+    if (!side) return;
+    if (side.dataset.m3SpaceReady === '1') {
+      side._m3AdoptSpaceCustom?.();
+      return;
+    }
     side.dataset.m3SpaceReady = '1';
     document.body.classList.add('m3-space-reboot');
 
@@ -571,10 +714,12 @@
     opticsPane.hidden = true;
 
     // Move existing cards into bodiesPane
-    const existingCards = [...side.children].filter((el) => !el.classList.contains('motion-menu-header'));
+    const existingCards = [...side.children].filter(
+      (el) => !el.classList.contains('motion-menu-header'),
+    );
     existingCards.forEach((c) => bodiesPane.append(c));
 
-    // Liberate ALL real controls from bottom-right #sceneTools into opticsPane!
+    // Liberate ALL real controls from bottom-right #sceneTools into opticsPane
     if (sceneTools) {
       const panel = sceneTools.querySelector('.scene-tools-panel');
       if (panel) {
@@ -600,8 +745,8 @@
         actions.prepend(btn);
       }
     };
+    side._m3AdoptSpaceCustom = adoptSpaceCustom;
     adoptSpaceCustom();
-    setTimeout(adoptSpaceCustom, 120);
 
     function setTab(which) {
       const isBodies = which === 'bodies';
@@ -644,19 +789,65 @@
   }
 
   /* =========================================================================
-     BOOT
+     6. LUNAR, DOCS, CONTACT & 404 HOOKS
      ========================================================================= */
+  function upgradeLunar() {
+    document.body.classList.add('m3-lunar-reboot');
+  }
+
+  function upgradeDocs(ctx) {
+    document.body.classList.add('m3-docs-reboot');
+    document.body.dataset.m3DocKind = ctx.page;
+    restoreDocumentTitle();
+  }
+
+  function upgradeContact() {
+    document.body.classList.add('m3-contact-reboot');
+  }
+
+  function upgradeNotFound() {
+    document.body.classList.add('m3-not-found-reboot');
+  }
+
+  /* =========================================================================
+     BOOT & PAGE-TYPE DISPATCHER
+     ========================================================================= */
+  const PAGE_HANDLERS = {
+    welcome: upgradeWelcome,
+    diagrams: upgradeLab,
+    sundial: upgradeSundial,
+    space: upgradeSpace,
+    lunar: upgradeLunar,
+    docs: upgradeDocs,
+    guide: upgradeDocs,
+    'project-guide': upgradeDocs,
+    'development-guide': upgradeDocs,
+    contact: upgradeContact,
+    'not-found': upgradeNotFound,
+  };
+
   function boot() {
-    upgradeNavRail();
-    upgradeWelcome();
-    upgradeLab();
-    upgradeSpace();
+    if (!document.body || isEmbedded()) return;
+    const page = document.body.dataset.page || '';
+    const entryView = document.body.dataset.entryView || '';
+    const ctx = { page, entryView };
+
+    if (page !== 'welcome') {
+      mountNavRail();
+    }
+
+    const handler = PAGE_HANDLERS[page];
+    if (handler) {
+      handler(ctx);
+    }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(boot));
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
   } else {
-    requestAnimationFrame(boot);
+    boot();
   }
-  window.addEventListener('load', () => setTimeout(boot, 60));
+  document.addEventListener('skymotion:header-ready', boot);
+  document.addEventListener('skymotion:ready', boot);
+  window.addEventListener('load', boot, { once: true });
 })();

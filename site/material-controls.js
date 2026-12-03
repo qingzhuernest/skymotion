@@ -133,7 +133,11 @@
     }
     select.addEventListener('change', sync);
     select.addEventListener('focus', () => {
-      (widget?.matches('md-outlined-select') ? widget : buttons.find(b => b.selected))?.focus({ preventScroll: true });
+      const target = widget?.matches('md-outlined-select')
+        ? widget
+        : buttons.find((b) => !b.hidden && !b.disabled && b.getAttribute('aria-pressed') === 'true') ||
+          buttons.find((b) => !b.hidden && !b.disabled);
+      target?.focus({ preventScroll: true });
     });
     choices.set(select, { sync });
     select.after(field); sync();

@@ -4,9 +4,9 @@
   // BEGIN GENERATED UI PALETTE
   // prettier-ignore
   const palettes = {
-    "sage": "#0d5c75",
-    "blue": "#255c43",
-    "gray": "#546472"
+    "sage": "#0b5d7a",
+    "blue": "#1f6349",
+    "gray": "#4e5f6e"
   };
   // END GENERATED UI PALETTE
   const key = 'skymotion-preferences', root = document.documentElement;
@@ -82,41 +82,50 @@
     'disabled-surface':'surfaceContainer','range-track':'secondaryContainer','error-ink':'onErrorContainer',
     'error-line':'error','error-surface':'errorContainer','reading-final':'tertiary'};
   function apply() {
-    const isDark=dark(), nativeSage=state.palette==='sage' && !isDark && state.contrast==='standard';
-    root.dataset.theme = isDark?'dark':'light'; root.style.colorScheme=isDark?'dark':'light';
-    const color = {...palettes,custom:state.primary}[state.palette];
-    const colors=window.SkyThemeColors(color,isDark,state.contrast==='high'?1:0);
-    for(const [role, source] of Object.entries(roles)) {
-      if(nativeSage) root.style.removeProperty('--design-'+role);
-      else root.style.setProperty('--design-'+role,colors[state.contrast==='high' && source==='outlineVariant'?'outline':source]);
+    const hadNoTrans = root.classList.contains('m3r-no-trans');
+    if (!hadNoTrans) root.classList.add('m3r-no-trans');
+    try {
+      const isDark=dark(), nativeSage=state.palette==='sage' && state.contrast==='standard';
+      root.dataset.theme = isDark?'dark':'light'; root.style.colorScheme=isDark?'dark':'light';
+      const color = {...palettes,custom:state.primary}[state.palette];
+      const colors=window.SkyThemeColors(color,isDark,state.contrast==='high'?1:0);
+      for(const [role, source] of Object.entries(roles)) {
+        if(nativeSage) root.style.removeProperty('--design-'+role);
+        else root.style.setProperty('--design-'+role,colors[state.contrast==='high' && source==='outlineVariant'?'outline':source]);
+      }
+      if(state.surfaceMode==='custom') {
+        const bg=state.surfaceColor,paint=window.SkyThemePaint,fg=paint.foreground(bg),away=fg==='#000000'?'#ffffff':'#000000';
+        const setRole=(name,value)=>root.style.setProperty('--design-'+name,value);
+        setRole('paper',bg);setRole('ink',fg);setRole('muted',fg);
+        for(const [name,amount] of Object.entries({surface:.08,inset:.12,'surface-low':.04,'surface-high':.16,'surface-highest':.2,'disabled-surface':.12}))setRole(name,paint.mix(bg,away,amount));
+        const primary=paint.readable(colors.primary,bg,state.contrast==='high'?7:4.5);
+        setRole('accent',primary);setRole('accent-hover',primary);setRole('on-action',paint.foreground(primary));
+        setRole('line',paint.readable(colors.outline,bg,3));setRole('disabled-ink',fg);
+        root.style.colorScheme=fg==='#ffffff'?'dark':'light';
+      }
+      root.style.setProperty('--interface-color-scheme',root.style.colorScheme);
+      canvasStyle=Object.freeze({custom:state.canvasMode==='custom',color:state.canvasColor,ink:window.SkyThemePaint.foreground(state.canvasColor)});
+      root.dataset.customCanvas=String(canvasStyle.custom);
+      if(canvasStyle.custom)root.style.setProperty('--design-plot',canvasStyle.color);else root.style.removeProperty('--design-plot');
+      root.style.setProperty('--canvas-background',canvasStyle.color);root.style.setProperty('--canvas-ink',canvasStyle.ink);
+      if(isDark && state.pureBlack) root.style.setProperty('--design-paper','#000000');
+      root.style.setProperty('--ui-font-scale',state.uiScale);
+      root.style.setProperty('--reading-scale',state.readingScale);
+      root.style.setProperty('--reading-width',(state.width*.75)+'ch');
+      root.style.setProperty('--reading-leading',String(state.leading));
+      root.dataset.density=state.density;root.dataset.reducedMotion=String(reduce());
+      root.dataset.smoothScroll=String(state.smoothScroll&&!reduce());
+      if(lastReduced!==reduce()) {lastReduced=reduce();for(const fn of motionListeners)fn({matches:lastReduced});}
+      for(const fn of subscribers) fn({...state});
+      document.dispatchEvent(new CustomEvent('skymotion:preferences',{detail:{...state}}));
+      if(document.body) requestAnimationFrame(()=>dispatchEvent(new Event('resize')));
+      refresh();
+    } finally {
+      if (!hadNoTrans) {
+        void root.offsetHeight;
+        root.classList.remove('m3r-no-trans');
+      }
     }
-    if(state.surfaceMode==='custom') {
-      const bg=state.surfaceColor,paint=window.SkyThemePaint,fg=paint.foreground(bg),away=fg==='#000000'?'#ffffff':'#000000';
-      const setRole=(name,value)=>root.style.setProperty('--design-'+name,value);
-      setRole('paper',bg);setRole('ink',fg);setRole('muted',fg);
-      for(const [name,amount] of Object.entries({surface:.08,inset:.12,'surface-low':.04,'surface-high':.16,'surface-highest':.2,'disabled-surface':.12}))setRole(name,paint.mix(bg,away,amount));
-      const primary=paint.readable(colors.primary,bg,state.contrast==='high'?7:4.5);
-      setRole('accent',primary);setRole('accent-hover',primary);setRole('on-action',paint.foreground(primary));
-      setRole('line',paint.readable(colors.outline,bg,3));setRole('disabled-ink',fg);
-      root.style.colorScheme=fg==='#ffffff'?'dark':'light';
-    }
-    root.style.setProperty('--interface-color-scheme',root.style.colorScheme);
-    canvasStyle=Object.freeze({custom:state.canvasMode==='custom',color:state.canvasColor,ink:window.SkyThemePaint.foreground(state.canvasColor)});
-    root.dataset.customCanvas=String(canvasStyle.custom);
-    if(canvasStyle.custom)root.style.setProperty('--design-plot',canvasStyle.color);else root.style.removeProperty('--design-plot');
-    root.style.setProperty('--canvas-background',canvasStyle.color);root.style.setProperty('--canvas-ink',canvasStyle.ink);
-    if(isDark && state.pureBlack) root.style.setProperty('--design-paper','#000000');
-    root.style.setProperty('--ui-font-scale',state.uiScale);
-    root.style.setProperty('--reading-scale',state.readingScale);
-    root.style.setProperty('--reading-width',(state.width*.75)+'ch');
-    root.style.setProperty('--reading-leading',String(state.leading));
-    root.dataset.density=state.density;root.dataset.reducedMotion=String(reduce());
-    root.dataset.smoothScroll=String(state.smoothScroll&&!reduce());
-    if(lastReduced!==reduce()) {lastReduced=reduce();for(const fn of motionListeners)fn({matches:lastReduced});}
-    for(const fn of subscribers) fn({...state});
-    document.dispatchEvent(new CustomEvent('skymotion:preferences',{detail:{...state}}));
-    if(document.body) requestAnimationFrame(()=>dispatchEvent(new Event('resize')));
-    refresh();
   }
   function save() {
     try {localStorage.setItem(key,JSON.stringify({version:2,preferences:state}));storageOK=true;}
@@ -174,7 +183,7 @@
     density:['界面密度','Interface density'],motion:['减少动画','Reduced motion'],welcomeMotion:['欢迎页背景动效','Welcome background motion'],
     smoothScroll:['平滑滚动','Smooth scrolling'],orbits:['轨道线','Orbit lines'],names:['天体名称','Body labels'],stars:['背景星点','Background stars'],
     quality:['渲染质量','Rendering quality'],zoom:['三维缩放灵敏度','3D zoom sensitivity'],rememberRail:['记住桌面侧栏状态','Remember desktop sidebar']};
-  const values={theme:['跟随主题','Follow theme'],light:['浅色','Light'],dark:['深色','Dark'],system:['跟随系统','System'],schedule:['定时','Scheduled'],sage:['鼠尾草绿','Sage'],blue:['雾蓝','Mist blue'],gray:['暖灰','Warm gray'],custom:['自选','Custom'],standard:['标准','Standard'],high:['增强／高','High'],low:['低／省电','Low'],loose:['宽松','Relaxed'],narrow:['窄','Narrow'],wide:['宽','Wide'],compact:['紧凑','Compact'],reduce:['减少','Reduce'],zh:['中文','中文'],en:['English','English']};
+  const values={theme:['跟随主题','Follow theme'],light:['浅色','Light'],dark:['深色','Dark'],system:['跟随系统','System'],schedule:['定时','Scheduled'],sage:['星海青','Celestial Teal'],blue:['松林青','Observatory Pine'],gray:['星岩灰','Lunar Slate'],custom:['自选','Custom'],standard:['标准','Standard'],high:['增强／高','High'],low:['低／省电','Low'],loose:['宽松','Relaxed'],narrow:['窄','Narrow'],wide:['宽','Wide'],compact:['紧凑','Compact'],reduce:['减少','Reduce'],zh:['中文','中文'],en:['English','English']};
   const copy = pair=>t(...pair);
   let confirmation, confirmTrigger;
   const node=(tag,attrs={},text)=>{const el=document.createElement(tag);for(const [k,v]of Object.entries(attrs)){if(k==='class')el.className=v;else el.setAttribute(k,v);}if(text!==undefined)el.textContent=text;return el;};
@@ -289,24 +298,37 @@
   }
   function mount() {
     if(document.body?.dataset.embedded==='true'||parent!==window)return;
-    const bar=document.querySelector('.language-nav,.welcome-brand');if(!bar)return;
-    const nav=bar.querySelector('.page-nav');
     const immersive=document.body.classList.contains('space-immersive');
+    const headActions=immersive?document.querySelector('.head-actions'):null;
+    const railHost=!immersive?document.querySelector('nav.page-nav [data-m3-utility-host="rail"]'):null;
+    const welcomeHost=document.querySelector('[data-m3-utility-host="welcome"]');
     const welcome=document.querySelector('.welcome-corner-links');
-    let host=welcome||(immersive?document.querySelector('.head-actions'):nav);
-    if(!host){host=bar.querySelector('.language-actions');if(!host){host=node('div',{class:'language-actions'});bar.append(host);}}
+    const nav=document.querySelector('nav.page-nav');
+    const bar=document.querySelector('.language-nav,.welcome-brand');
+    let host=headActions||railHost||welcomeHost||welcome||(!immersive?nav:null);
+    if(!host&&bar){host=bar.querySelector('.language-actions');if(!host){host=node('div',{class:'language-actions'});bar.append(host);}}
+    if(!host)return;
     if(!launcher){
       launcher=node('button',{type:'button',class:'preferences-launch','data-i18n-skip':'','aria-haspopup':'dialog'},t('设置','Settings'));
       launcher.onclick=()=>{if(!dialog)build();dialog.showModal();dialog.querySelector('#preferences-title').focus({preventScroll:true});};
     }
-    launcher.classList.toggle('md-outlined-action',host!==nav&&!welcome);
-    launcher.textContent=t('设置','Settings');launcher.setAttribute('aria-label',t('设置','Settings'));
+    const inRail=Boolean(railHost&&host===railHost);
+    const inWelcome=Boolean((welcomeHost&&host===welcomeHost)||host===welcome);
+    launcher.classList.toggle('md-outlined-action',!inRail&&host!==nav&&!inWelcome);
+    launcher.classList.toggle('m3-rail-item',inRail);
+    const labelText=t('设置','Settings');
+    const railLabel=launcher.querySelector('.m3-rail-label');
+    if(inRail&&railLabel)railLabel.textContent=labelText;
+    else if(!inRail)launcher.textContent=labelText;
+    launcher.setAttribute('aria-label',labelText);launcher.title=labelText;
     if(launcher.parentElement!==host)host.append(launcher);
+    document.dispatchEvent(new CustomEvent('skymotion:launcher-mounted',{detail:{kind:'preferences',button:launcher,host}}));
   }
   addEventListener('space:layout',mount);
   document.addEventListener('skymotion:header-ready',mount);
+  document.addEventListener('skymotion:shell-ready',mount);
   document.addEventListener('skymotion:language',()=>{
-    if(launcher){launcher.setAttribute('aria-label',t('设置','Settings'));launcher.title=t('设置','Settings');}
+    if(launcher){const labelText=t('设置','Settings');const railLabel=launcher.querySelector('.m3-rail-label');if(railLabel)railLabel.textContent=labelText;launcher.setAttribute('aria-label',labelText);launcher.title=labelText;}
     if(dialog){const open=dialog.open,focusId=document.activeElement?.id;dialog.remove();dialog=null;if(open){build();dialog.showModal();(focusId&&dialog.querySelector('#'+CSS.escape(focusId))||dialog.querySelector('#preferences-title')).focus({preventScroll:true});}}
     mount();
   });
