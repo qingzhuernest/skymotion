@@ -11,7 +11,7 @@
 | 共享界面、实验模型与页面 | 48 | 872,802 | 23,175 |
 | 地升地落 | 2 | 31,583 | 818 |
 | 本地搜索 | 3 | 40,123 | 1,061 |
-| 生成、数据维护与发布工具 | 25 | 110,620 | 2,199 |
+| 生成、数据维护与发布工具 | 26 | 112,030 | 2,246 |
 | 生成输出（修改原稿或构建入口） | 4 | 1,824,270 | 590 |
 | 生成页面（修改双语原稿） | 18 | 1,109,629 | 4,526 |
 | 界面样式（手写） | 28 | 451,373 | 17,611 |
@@ -136,6 +136,7 @@
 | [.github/scripts/verify-site.cjs](../../.github/scripts/verify-site.cjs) | 隔离端口的浏览器与单元回归执行器，负责超时和进程清理 |
 | [.github/workflows/deploy.yml](../../.github/workflows/deploy.yml) | 验证后发布既有Cloudflare项目和Pages镜像 |
 | [.github/workflows/github-pages.yml](../../.github/workflows/github-pages.yml) | 同一发布包的GitHub Pages镜像部署 |
+| [.github/workflows/preview.yml](../../.github/workflows/preview.yml) | 所属模块实现；参见源码与开发文档 |
 | [.github/workflows/validate.yml](../../.github/workflows/validate.yml) | 共享源码、生成件与相关回归验证 |
 | [scripts/assistant/build.mjs](../../scripts/assistant/build.mjs) | 所属模块实现；参见源码与开发文档 |
 | [scripts/assistant/download-model.py](../../scripts/assistant/download-model.py) | Download the exact preview model; verify every pinned artifact. |

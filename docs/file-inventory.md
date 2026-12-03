@@ -2,7 +2,7 @@
 
 由 `scripts/repository-index.py` 按 Git 跟踪文件生成；不包含依赖、构建产物或缓存。
 
-共 390 个文件。目录职责见 [repository.md](repository.md)。
+共 391 个文件。目录职责见 [repository.md](repository.md)。
 
 ## (root) (8)
 
@@ -15,13 +15,14 @@
 - [README.md](../README.md)
 - [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)
 
-## .github (6)
+## .github (7)
 
 - [.github/scripts/prepare_site.py](../.github/scripts/prepare_site.py)
 - [.github/scripts/select-checks.cjs](../.github/scripts/select-checks.cjs)
 - [.github/scripts/verify-site.cjs](../.github/scripts/verify-site.cjs)
 - [.github/workflows/deploy.yml](../.github/workflows/deploy.yml)
 - [.github/workflows/github-pages.yml](../.github/workflows/github-pages.yml)
+- [.github/workflows/preview.yml](../.github/workflows/preview.yml)
 - [.github/workflows/validate.yml](../.github/workflows/validate.yml)
 
 ## docs (32)
