@@ -29,6 +29,7 @@
     root.querySelectorAll?.('.md-connected-choice').forEach(sync);
   }
   const choices = new WeakMap();
+  const guardedLabels = new WeakSet();
   const pending = new Set();let choiceTask=false,choiceSequence=0;
   function queueChoice(select) {
     if(!select?.matches?.('select'))return;
@@ -51,10 +52,35 @@
     field.dataset.choiceFor = key;
     // A control gesture must not start a camera drag or a pane focus gesture.
     for (const type of ['pointerdown', 'dblclick']) field.addEventListener(type, event => event.stopPropagation());
+    // Prevent an enclosing <label> from forwarding clicks to the hidden 1x1 native <select>.
+    field.addEventListener('click', event => {
+      if (field.closest('label')) event.preventDefault();
+    });
     select.classList.add('md-choice-native');
     select.tabIndex = -1;
     select.setAttribute('aria-hidden', 'true');
     let signature = '', widget, buttons = [];
+    function focusWidget() {
+      const target = widget?.matches?.('md-outlined-select')
+        ? widget
+        : buttons.find((b) => !b.hidden && !b.disabled && b.getAttribute('aria-pressed') === 'true') ||
+          buttons.find((b) => !b.hidden && !b.disabled);
+      target?.focus({ preventScroll: true });
+    }
+    const ownerLabel = select.labels?.[0];
+    if (ownerLabel && !guardedLabels.has(ownerLabel)) {
+      guardedLabels.add(ownerLabel);
+      ownerLabel.addEventListener('click', (event) => {
+        if (
+          !field.isConnected ||
+          field.hidden ||
+          field.contains(event.target) ||
+          event.target === select
+        ) return;
+        event.preventDefault();
+        focusWidget();
+      });
+    }
     function caption() {
       const label = select.labels?.[0] || select.parentElement?.querySelector('label');
       return select.getAttribute('aria-label') || (label ? [...label.childNodes]
@@ -132,13 +158,7 @@
       else updateChoices(widget);
     }
     select.addEventListener('change', sync);
-    select.addEventListener('focus', () => {
-      const target = widget?.matches('md-outlined-select')
-        ? widget
-        : buttons.find((b) => !b.hidden && !b.disabled && b.getAttribute('aria-pressed') === 'true') ||
-          buttons.find((b) => !b.hidden && !b.disabled);
-      target?.focus({ preventScroll: true });
-    });
+    select.addEventListener('focus', focusWidget);
     choices.set(select, { sync });
     select.after(field); sync();
   }
@@ -148,6 +168,16 @@
   // Native pointer and keyboard input keep their own behavior.
   document.addEventListener('input', (event) => updateRange(event.target), true);
   document.addEventListener('change', (event) => updateRange(event.target), true);
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const openSelect = [...document.querySelectorAll('md-outlined-select')].find((el) => el.open);
+    if (!openSelect) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openSelect.open = false;
+    openSelect.shadowRoot?.querySelector('md-menu')?.close?.();
+    openSelect.focus?.({ preventScroll: true });
+  }, true);
   function install() {
     updateRanges();
     updateChoices();

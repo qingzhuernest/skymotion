@@ -313,6 +313,8 @@ html body.obs-hud-space .dt-panel {
   top: 62px !important;
   right: 12px !important;
   bottom: auto !important;
+  width: 340px;
+  max-width: calc(100vw - 24px);
   max-height: calc(100dvh - 184px) !important;
   border-radius: 16px !important;
   backdrop-filter: var(--hud-blur);
@@ -320,6 +322,23 @@ html body.obs-hud-space .dt-panel {
   box-shadow:
     0 18px 48px rgba(0, 0, 0, 0.56),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+@media (min-width: 1000px) and (min-height: 650px) {
+  html body.obs-hud-space .dt-panel:not([hidden]):not([data-collapsed='true']):not([data-empty='true']):has(> .dt-scroll[data-view='objects']) {
+    height: calc(100dvh - 184px);
+  }
+}
+
+@media (max-width: 760px) {
+  html body.obs-hud-space .dt-panel {
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: 12px !important;
+    width: auto !important;
+    max-height: 58dvh !important;
+  }
 }
 
 html body.obs-hud-space .dt-panel .dt-head h2 {
@@ -765,6 +784,17 @@ html body.obs-hud-space.space-immersive .space-shell > .timeline #play:not([data
     flex: none;
   }
 
+  html body.obs-hud-space .space-shell .viewbar .head-actions {
+    flex-wrap: wrap;
+    gap: 2px;
+    row-gap: 4px;
+  }
+
+  html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a) {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
   html body.obs-hud-space .space-shell .stage .stage-note {
     top: 62px !important;
     left: 10px !important;
@@ -1208,9 +1238,28 @@ html body[data-page='lunar'] .dt-panel {
   top: 68px !important;
   right: 16px !important;
   bottom: auto !important;
+  width: 340px;
+  max-width: calc(100vw - 24px);
   max-height: calc(100dvh - 84px) !important;
   border-radius: 16px !important;
   box-shadow: var(--hud-shadow) !important;
+}
+
+@media (min-width: 1000px) and (min-height: 650px) {
+  html body[data-page='lunar'] .dt-panel:not([hidden]):not([data-collapsed='true']):not([data-empty='true']):has(> .dt-scroll[data-view='objects']) {
+    height: calc(100dvh - 84px);
+  }
+}
+
+@media (max-width: 760px) {
+  html body[data-page='lunar'] .dt-panel {
+    left: 12px !important;
+    right: 12px !important;
+    top: auto !important;
+    bottom: 12px !important;
+    width: auto !important;
+    max-height: 58dvh !important;
+  }
 }
 
 html body[data-page='lunar'] .dt-panel .dt-head h2 {

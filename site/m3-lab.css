@@ -279,6 +279,10 @@ html body.obs-hud-lab .ui-plot .stage-top {
   pointer-events: none;
 }
 
+html body.obs-hud-lab.customization-active:has(.dt-panel[data-empty='false']) .ui-plot .stage-top {
+  top: 94px !important;
+}
+
 html body.obs-hud-lab .ui-plot .stage-top #viewHint {
   display: none !important;
 }
@@ -604,6 +608,20 @@ html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='telemetry'] 
   width: 336px;
 }
 
+html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='annotate'] {
+  width: 344px;
+}
+
+@media (min-width: 1000px) and (min-height: 650px) {
+  html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='annotate']:has(> .dt-panel.dt-docked:not([hidden]):not([data-collapsed='true']):not([data-empty='true']) > .dt-scroll[data-view='objects']) {
+    height: calc(100dvh - var(--time-workbench-space, 138px) - 72px);
+  }
+
+  html body.obs-hud-lab.obs-dock-minimized .ui-parameters.obs-sheet-open[data-obs-sheet='annotate']:has(> .dt-panel.dt-docked:not([hidden]):not([data-collapsed='true']):not([data-empty='true']) > .dt-scroll[data-view='objects']) {
+    height: calc(100dvh - var(--time-workbench-space, 76px) - 72px);
+  }
+}
+
 /* Bug #8 Fix — Annotate sheet flush docking when .dt-panel.dt-docked is visible (eliminates 16px bottom gap) */
 html body.obs-hud-lab .ui-parameters[data-obs-sheet='annotate']:has(> .dt-panel.dt-docked:not([hidden])) {
   padding: 0 !important;
@@ -695,8 +713,8 @@ html body.obs-hud-lab .ui-parameters .ui-diagram-details .event-values button st
   white-space: nowrap;
 }
 
-/* Crisp 8px Buttons inside Observatory Sheets (excludes segmented control groups) */
-html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button) {
+/* Crisp 8px Buttons inside Observatory Sheets (excludes segmented control groups & Scene Builder custom controls) */
+html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):not(.sb-object-menu > button):not(.sb-row-more):not(.sb-object):not(.sb-add-toggle) {
   background: var(--obs-surface-subtle) !important;
   color: var(--obs-ink) !important;
   border: 1px solid var(--obs-border) !important;
@@ -708,11 +726,11 @@ html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb
   box-shadow: none !important;
 }
 
-html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):hover {
+html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):not(.sb-object-menu > button):not(.sb-row-more):not(.sb-object):not(.sb-add-toggle):hover {
   background: var(--obs-well) !important;
 }
 
-html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:is(.active, [aria-pressed='true']):not(.m3-choice-pill):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button) {
+html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:is(.active, [aria-pressed='true']):not(.m3-choice-pill):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):not(.sb-object-menu > button):not(.sb-row-more):not(.sb-object):not(.sb-add-toggle) {
   background: var(--obs-accent-soft) !important;
   color: var(--obs-accent) !important;
   border-color: color-mix(in srgb, var(--obs-accent) 45%, var(--obs-border)) !important;
@@ -862,26 +880,26 @@ html body.obs-hud-lab .ui-parameters .dt-panel.dt-docked {
 }
 
 html body.obs-hud-lab .ui-parameters .dt-docked .dt-head {
-  padding: 10px 10px 10px 14px !important;
-  border-bottom: 1px solid var(--obs-border-subtle);
+  padding: 10px 10px 8px 14px !important;
+  border-bottom: 0 !important;
 }
 
 html body.obs-hud-lab .ui-parameters .dt-docked .dt-scroll {
   background: transparent !important;
-  padding: 10px 14px !important;
-  border-top: 0 !important;
+  padding: 12px 12px 14px !important;
+  border-top: 1px solid var(--obs-border-subtle) !important;
 }
 
 html body.obs-hud-lab .ui-parameters .dt-docked .dt-footer {
   background: var(--obs-surface-subtle) !important;
   border-top: 1px solid var(--obs-border-subtle) !important;
   border-radius: 0 0 15px 15px;
-  padding: 10px 14px !important;
+  padding: 9px 14px !important;
   margin: 0 !important;
 }
 
 /* ==========================================================================
-   SCENE BUILDER SURFACE HUD & .sb-controls READABILITY FIX (Bug #1)
+   SCENE BUILDER SURFACE HUD & .sb-controls APPLE REDESIGN (U53, U55)
    ========================================================================== */
 html body.obs-hud-lab.scene-builder-active .sb-toolbar {
   inset: 62px auto auto 16px !important;
@@ -932,7 +950,7 @@ html body.obs-hud-lab.scene-builder-active .sb-footer {
 }
 
 html body.obs-hud-lab .ui-parameters .sb-controls {
-  padding: 8px 0 18px !important;
+  padding: 4px 0 18px !important;
   color: var(--obs-ink) !important;
 }
 
@@ -953,8 +971,10 @@ html body.obs-hud-lab .ui-parameters .sb-controls :is(
 }
 
 html body.obs-hud-lab .ui-parameters .sb-controls h3 {
-  font-size: 13px !important;
-  margin: 16px 0 8px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: var(--obs-muted) !important;
+  margin: 14px 0 6px !important;
 }
 
 html body.obs-hud-lab .ui-parameters .sb-controls :is(
@@ -968,11 +988,153 @@ html body.obs-hud-lab .ui-parameters .sb-controls :is(
   color: var(--obs-muted) !important;
 }
 
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-intro {
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-add-toggle {
+  width: 100%;
+  min-height: 36px !important;
+  margin: 2px 0 10px;
+  padding: 6px 12px !important;
+  border-radius: 10px !important;
+  background: var(--obs-accent-soft) !important;
+  color: var(--obs-accent) !important;
+  border: 1px solid color-mix(in srgb, var(--obs-accent) 42%, transparent) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-add-toggle[aria-expanded='true'] {
+  background: var(--obs-accent) !important;
+  color: var(--obs-on-accent) !important;
+  border-color: transparent !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-add {
+  padding: 8px;
+  margin: 0 0 12px;
+  border-radius: 12px;
+  background: var(--obs-surface-subtle);
+  border: 1px solid var(--obs-border-subtle);
+  gap: 6px;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-add button {
+  min-height: 34px !important;
+  border-radius: 8px !important;
+  border-color: var(--obs-border-subtle) !important;
+  background: var(--obs-surface) !important;
+  font-size: 12px !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-object-list {
+  padding: 4px;
+  gap: 2px;
+  border-radius: 12px;
+  background: var(--obs-surface-subtle);
+  border: 1px solid var(--obs-border-subtle);
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-object-list > .sb-intro {
+  margin: 0;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-object-row {
+  grid-template-columns: minmax(0, 1fr) 28px 28px;
+  gap: 4px;
+  padding: 2px 4px;
+  border-radius: 9px;
+  align-items: center;
+  transition: background 120ms ease;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-object-row:hover {
+  background: var(--obs-well);
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-object-row:has(> .sb-object[aria-pressed='true']) {
+  background: var(--obs-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--obs-accent) 36%, transparent);
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-object {
+  min-height: 32px !important;
+  padding: 4px 6px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--obs-ink) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-object[aria-pressed='true'] {
+  font-weight: 600 !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-object-symbol {
+  color: var(--obs-accent) !important;
+  font-size: 16px;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-row-more {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 4px !important;
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--obs-muted) !important;
+  box-shadow: none !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-row-more:hover {
+  background: var(--obs-well) !important;
+  color: var(--obs-ink) !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-properties {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--obs-surface-subtle);
+  border: 1px solid var(--obs-border-subtle);
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-properties > h3 {
+  margin-top: 0 !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-tool-section,
+html body.obs-hud-lab .ui-parameters .sb-controls .sb-examples {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--obs-border-subtle);
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls :is(.sb-tool-section, .sb-examples) > summary {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+
 html body.obs-hud-lab .ui-parameters .sb-controls input:not([type='checkbox']):not([type='range']):not([type='radio']),
 html body.obs-hud-lab .ui-parameters .sb-controls select {
-  background: var(--obs-surface-subtle) !important;
+  min-height: 32px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: var(--obs-surface) !important;
   color: var(--obs-ink) !important;
   border-color: var(--obs-border) !important;
+  font-size: 13px;
 }
 
 html body.obs-hud-lab .ui-parameters .sb-controls input[type='checkbox'] {
@@ -1737,6 +1899,10 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
     right: 10px !important;
   }
 
+  html body.obs-hud-lab.customization-active:has(.dt-panel[data-empty='false']) .ui-plot .stage-top {
+    top: calc(var(--obs-hud-bottom, 112px) + 34px) !important;
+  }
+
   html body.obs-hud-lab .ui-plot #viewReset,
   html body.obs-hud-lab .ui-plot #resetView,
   html body.obs-hud-lab .ui-plot .view-reset {
@@ -1990,6 +2156,11 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
 
   html body.obs-hud-lab dialog.ui-parameter-drawer .ui-parameters[data-obs-sheet='annotate']:has(> .dt-panel.dt-docked:not([hidden])) {
     height: 100%;
+  }
+
+  html body.obs-hud-lab dialog.ui-parameter-drawer .dt-panel[data-detail='true'] .dt-back-list {
+    top: -12px;
+    margin: 0 0 10px;
   }
 
   html body.obs-hud-lab dialog.ui-parameter-drawer .dt-docked .dt-footer {

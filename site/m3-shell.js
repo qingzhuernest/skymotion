@@ -838,7 +838,15 @@
       if (activeSheet) closeSheet();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && activeSheet) closeSheet();
+      if (
+        e.key === 'Escape' &&
+        !e.defaultPrevented &&
+        activeSheet &&
+        !document.querySelector('dialog[open]:not(.ui-parameter-drawer), [popover]:popover-open') &&
+        ![...document.querySelectorAll('md-outlined-select')].some((s) => s.open)
+      ) {
+        closeSheet();
+      }
     });
     document.getElementById('uiParameterDrawer')?.addEventListener('close', () => {
       if (activeSheet) closeSheet();
@@ -1333,11 +1341,21 @@
       nav.style.left = left + 'px';
       nav.style.top = Math.round(rect.bottom + 8) + 'px';
     };
+    const closeSpaceAnnotate = () => {
+      if (window.SkyCustomization?.active) window.SkyCustomization.exit();
+      const dt = document.getElementById('diagram-tool-panel');
+      if (dt && !dt.hidden) {
+        if (window.SkyDiagramTools?.leave) window.SkyDiagramTools.leave();
+        else dt.querySelector('.dt-head > button:last-child')?.click();
+      }
+    };
+
     navTrigger.onclick = () => {
       const nav = document.querySelector('nav.page-nav');
       if (nav) {
         nav.hidden = !nav.hidden;
         if (!nav.hidden) {
+          closeSpaceAnnotate();
           closeSpaceSheet();
           positionSpaceNav();
         }
@@ -1423,7 +1441,11 @@
           if (document.body.classList.contains('m3-annotating') !== pressed) {
             document.body.classList.toggle('m3-annotating', pressed);
           }
-          if (pressed && activeSpaceSheet) closeSpaceSheet();
+          if (pressed) {
+            const nav = document.querySelector('nav.page-nav');
+            if (nav) nav.hidden = true;
+            if (activeSpaceSheet) closeSpaceSheet();
+          }
         };
         if (
           !btn.classList.contains('obs-hud-pill') ||
@@ -1450,13 +1472,35 @@
         adoptingSpaceCustom = false;
       }
     };
+    const watchSpaceDtPanel = () => {
+      const dt = document.getElementById('diagram-tool-panel');
+      if (!dt || dt.dataset.obsSpaceWatched === '1') return;
+      dt.dataset.obsSpaceWatched = '1';
+      new MutationObserver(() => {
+        if (!dt.hidden) {
+          const nav = document.querySelector('nav.page-nav');
+          if (nav) nav.hidden = true;
+          if (activeSpaceSheet) closeSpaceSheet();
+        }
+      }).observe(dt, { attributes: true, attributeFilter: ['hidden'] });
+    };
     adoptSpaceCustom();
+    watchSpaceDtPanel();
     new MutationObserver(adoptSpaceCustom).observe(actions, { childList: true });
-    new MutationObserver(adoptSpaceCustom).observe(document.body, { childList: true });
+    new MutationObserver(() => {
+      adoptSpaceCustom();
+      watchSpaceDtPanel();
+    }).observe(document.body, { childList: true });
     document.addEventListener('skymotion:header-ready', adoptSpaceCustom);
     document.addEventListener('skymotion:language', adoptSpaceCustom);
-    document.addEventListener('skymotion:ready', adoptSpaceCustom);
-    document.addEventListener('skymotion:customization', adoptSpaceCustom);
+    document.addEventListener('skymotion:ready', () => {
+      adoptSpaceCustom();
+      watchSpaceDtPanel();
+    });
+    document.addEventListener('skymotion:customization', () => {
+      adoptSpaceCustom();
+      watchSpaceDtPanel();
+    });
 
     // Sync active planet label into the HUD pill
     const syncBodyLabel = () => {
@@ -1501,6 +1545,7 @@
       activeSpaceSheet = which;
       const nav = document.querySelector('nav.page-nav');
       if (nav) nav.hidden = true;
+      closeSpaceAnnotate();
       window.SkyDiagramTools?.selectSidebar?.('conditions', { open: false });
       clearCollapsedRail(spaceShell, side, sidebarHost);
       const isBodies = which === 'bodies';
@@ -1545,7 +1590,15 @@
       if (activeSpaceSheet) closeSpaceSheet();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && activeSpaceSheet) closeSpaceSheet();
+      if (
+        e.key === 'Escape' &&
+        !e.defaultPrevented &&
+        activeSpaceSheet &&
+        !document.querySelector('dialog[open]:not(#spaceDrawer), [popover]:popover-open') &&
+        ![...document.querySelectorAll('md-outlined-select')].some((s) => s.open)
+      ) {
+        closeSpaceSheet();
+      }
     });
 
     // Sync Play state on 3D Space #play
@@ -1573,6 +1626,56 @@
   }
 
   /* =========================================================================
+     5. PLOT CUSTOMIZATION PANEL (.dt-panel) APPLE CHROME ENHANCEMENT
+     ========================================================================= */
+  function enhanceDtPanel() {
+    const panel = document.getElementById('diagram-tool-panel');
+    if (!panel) return;
+    const head = panel.querySelector(':scope > .dt-head');
+    const tabs = panel.querySelector(':scope > .dt-tabs');
+    const history = panel.querySelector('.dt-history');
+    const fold = head?.querySelector(':scope > .dt-collapse');
+    const objTab = tabs?.querySelector('[data-dt-view="objects"]');
+
+    if (head && history && history.parentElement !== head) {
+      if (fold) head.insertBefore(history, fold);
+      else head.insertBefore(history, head.lastElementChild);
+    }
+    if (tabs && !tabs.classList.contains('obs-dt-segmented')) {
+      tabs.classList.add('obs-dt-segmented');
+    }
+
+    let syncingDt = false;
+    const syncDtTabs = () => {
+      if (syncingDt || !objTab) return;
+      syncingDt = true;
+      try {
+        if (objTab.hidden) objTab.hidden = false;
+        const nextLbl = tr('对象', 'Objects');
+        if (objTab.textContent !== nextLbl) objTab.textContent = nextLbl;
+        if (objTab.title !== nextLbl) objTab.title = nextLbl;
+      } finally {
+        syncingDt = false;
+      }
+    };
+
+    if (panel.dataset.obsEnhanced !== '1') {
+      panel.dataset.obsEnhanced = '1';
+      if (objTab) {
+        new MutationObserver(syncDtTabs).observe(objTab, {
+          attributes: true,
+          attributeFilter: ['hidden', 'aria-expanded', 'aria-current'],
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      }
+      document.addEventListener('skymotion:language', syncDtTabs);
+    }
+    syncDtTabs();
+  }
+
+  /* =========================================================================
      BOOT
      ========================================================================= */
   function boot() {
@@ -1588,7 +1691,10 @@
     const isSpace = page === 'space';
     const isWelcome = page === 'welcome';
 
-    if (!isWelcome) mountTopNav(isLab || isSpace || isSundial);
+    if (!isWelcome) {
+      mountTopNav(isLab || isSpace || isSundial);
+      enhanceDtPanel();
+    }
     if (isWelcome) mountWelcome();
     if (isSundial) mountSundial();
     if (isLab) mountLab();
@@ -1603,5 +1709,6 @@
   }
   document.addEventListener('skymotion:header-ready', boot);
   document.addEventListener('skymotion:ready', boot);
+  document.addEventListener('skymotion:customization', enhanceDtPanel);
   window.addEventListener('load', () => setTimeout(boot, 80));
 })();

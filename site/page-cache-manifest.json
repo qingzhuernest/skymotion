@@ -194,8 +194,8 @@
     "analemma.html": 74203,
     "contact.en.html": 8995,
     "contact.html": 5407,
-    "development-guide.en.html": 184654,
-    "development-guide.html": 78340,
+    "development-guide.en.html": 184667,
+    "development-guide.html": 78353,
     "diagrams.en.html": 122442,
     "diagrams.html": 74202,
     "docs.en.html": 13889,
@@ -217,6 +217,6 @@
     "sundial.en.html": 120672,
     "sundial.html": 72407
   },
-  "totalBytes": 1450584,
-  "assetBytes": 12560376
+  "totalBytes": 1450610,
+  "assetBytes": 12593171
 }
