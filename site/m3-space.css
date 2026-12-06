@@ -11,7 +11,7 @@ html body.obs-hud-space {
 }
 
 html body.obs-hud-space .space-shell > .head.ui-heading,
-html body.obs-hud-space .space-shell .side > .motion-menu-header {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .motion-menu-header {
   display: none !important;
 }
 
@@ -47,7 +47,14 @@ html body.obs-hud-space .space-shell .stage {
   overflow: hidden;
 }
 
-/* Position native 3D canvas hints cleanly below Top HUD & above Bottom UTC Dock */
+/* Position native 3D canvas hints & reset cleanly below Top HUD & above Bottom UTC Dock */
+html body.obs-hud-space .space-shell .stage .stage-note {
+  top: 62px !important;
+  left: 16px !important;
+  opacity: 0.62;
+  font-size: 11.5px !important;
+}
+
 html body.obs-hud-space .space-shell .stage .hint,
 html body.obs-hud-space .space-shell .stage .stage-top,
 html body.obs-hud-space .space-shell .stage .stage-meta {
@@ -57,6 +64,34 @@ html body.obs-hud-space .space-shell .stage .stage-meta {
 html body.obs-hud-space .space-shell .stage .inspection-readout {
   bottom: 126px;
   left: 16px;
+}
+
+html body.obs-hud-space .space-shell .stage #reset.stage-reset {
+  top: auto !important;
+  bottom: 114px !important;
+  right: 16px !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  background: var(--hud-bg) !important;
+  color: var(--hud-ink) !important;
+  border: 1px solid var(--hud-border) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 16px !important;
+}
+
+html body.obs-hud-space .space-shell .stage #reset.stage-reset:hover {
+  background: var(--hud-well-active) !important;
+  color: #ffffff !important;
+}
+
+html body.obs-hud-space:has(.space-sidebar-host.obs-sheet-open) .space-shell .stage #reset.stage-reset {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Floating Glass Top Command HUD — Centered Airy Capsule */
@@ -88,6 +123,10 @@ html body.obs-hud-space .space-shell .viewbar {
 
 html body.obs-hud-space .space-shell .viewbar::-webkit-scrollbar {
   display: none;
+}
+
+html body.obs-hud-space .space-shell .viewbar #spaceParameters {
+  display: none !important;
 }
 
 html body.obs-hud-space .space-shell .viewbar .head-actions {
@@ -153,7 +192,7 @@ html body.obs-hud-space .space-sidebar-host.obs-sheet-open {
   animation: obsSheetIn 180ms var(--m3-ease-exp);
 }
 
-html body.obs-hud-space .space-shell .side {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side {
   width: 100%;
   box-sizing: border-box;
   background: transparent;
@@ -170,7 +209,7 @@ html body.obs-hud-space .m3-space-pane {
   gap: 12px;
 }
 
-html body.obs-hud-space .space-shell .side .obs-sheet-close {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-sheet-close {
   width: 28px !important;
   min-width: 28px !important;
   height: 28px !important;
@@ -183,27 +222,27 @@ html body.obs-hud-space .space-shell .side .obs-sheet-close {
   box-shadow: none !important;
 }
 
-html body.obs-hud-space .space-shell .side .obs-sheet-close:hover {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-sheet-close:hover {
   background: var(--obs-well) !important;
   color: var(--obs-ink) !important;
 }
 
-html body.obs-hud-space .space-shell .side .card {
-  background: transparent;
-  border: 0;
-  border-top: 1px solid var(--obs-border-subtle);
-  border-radius: 0;
-  box-shadow: none;
-  padding: 12px 0 0;
-  margin: 0;
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card {
+  background: transparent !important;
+  border: 0 !important;
+  border-top: 1px solid var(--obs-border-subtle) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 12px 0 0 !important;
+  margin: 0 !important;
 }
 
-html body.obs-hud-space .space-shell .side .card .facts > *,
-html body.obs-hud-space .space-shell .side .card dl > * {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card .facts > *,
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card dl > * {
   border-color: var(--obs-border-subtle) !important;
 }
 
-html body.obs-hud-space .space-shell .side .card button:not(.obs-sheet-close) {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card button:not(.obs-sheet-close) {
   min-height: 32px;
   border-radius: 8px;
   border: 1px solid var(--obs-border);
@@ -213,16 +252,16 @@ html body.obs-hud-space .space-shell .side .card button:not(.obs-sheet-close) {
   font-weight: 500;
 }
 
-html body.obs-hud-space .space-shell .side .card button:not(.obs-sheet-close):hover {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card button:not(.obs-sheet-close):hover {
   background: var(--obs-well);
 }
 
-html body.obs-hud-space .space-shell .side .m3-space-pane > .card:first-child {
-  border-top: 0;
-  padding-top: 0;
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-space-pane > .card:first-child {
+  border-top: 0 !important;
+  padding-top: 0 !important;
 }
 
-html body.obs-hud-space .space-shell .side .bodies button {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .bodies button {
   min-height: 30px;
   border-radius: 7px;
   border: 1px solid var(--obs-border-subtle);
@@ -232,8 +271,8 @@ html body.obs-hud-space .space-shell .side .bodies button {
   font-weight: 500;
 }
 
-html body.obs-hud-space .space-shell .side .bodies button[aria-pressed='true'],
-html body.obs-hud-space .space-shell .side .bodies button.active {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .bodies button[aria-pressed='true'],
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .bodies button.active {
   background: var(--obs-accent) !important;
   border-color: var(--obs-accent) !important;
   color: var(--obs-on-accent) !important;
@@ -272,20 +311,24 @@ html body.obs-hud-space .m3-optics-card .camera-presets {
   background: var(--obs-well);
 }
 
-html body.obs-hud-space .m3-optics-card .camera-presets button {
-  min-height: 28px;
-  border-radius: 7px;
-  border: 0;
-  background: transparent;
-  color: var(--obs-muted);
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .camera-presets button,
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .tools-field .md-choice-buttons > button {
+  min-height: 28px !important;
+  border-radius: 7px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--obs-muted) !important;
   font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: none !important;
 }
 
-html body.obs-hud-space .m3-optics-card .camera-presets button[aria-pressed='true'] {
-  background: var(--obs-well-active);
-  color: var(--obs-ink);
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .camera-presets button[aria-pressed='true'],
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .tools-field .md-choice-buttons > button:is([aria-pressed='true'], .active) {
+  background: var(--obs-well-active) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 html body.obs-hud-space .m3-optics-card .tools-field {
@@ -428,4 +471,70 @@ html body.obs-hud-space .space-shell > .timeline strong {
 /* Immersive mode hides even the floating chrome cleanly */
 html body.obs-hud-space.space-immersive .space-shell > .timeline {
   opacity: 0.92;
+}
+
+/* Mobile (<= 760px) Full-Canvas 3D Space HUD & Dark Glass Drawer */
+@media (max-width: 760px) {
+  html body.obs-hud-space .space-shell {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  html body.obs-hud-space .space-shell .viewbar {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    justify-content: flex-start;
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+
+  html body.obs-hud-space .space-shell .viewbar > *,
+  html body.obs-hud-space .space-shell .viewbar .head-actions > * {
+    flex: none;
+  }
+
+  html body.obs-hud-space .space-shell .stage .stage-note {
+    top: 98px !important;
+    left: 10px !important;
+  }
+
+  html body.obs-hud-space .space-shell > .timeline {
+    bottom: 8px;
+    width: calc(100vw - 16px);
+    padding: 8px 10px;
+  }
+
+  html body.obs-hud-space .space-shell .stage .inspection-readout {
+    bottom: 136px;
+    left: 10px;
+  }
+
+  html body.obs-hud-space .space-shell .stage #reset.stage-reset {
+    bottom: 136px !important;
+    right: 10px !important;
+  }
+
+  html body.obs-hud-space #spaceDrawer {
+    background: var(--obs-surface) !important;
+    border-right: 1px solid var(--obs-border) !important;
+    padding: 0 !important;
+    color: var(--obs-ink) !important;
+  }
+
+  html body.obs-hud-space #spaceDrawer > .drawer-head {
+    display: none !important;
+  }
+
+  html body.obs-hud-space #spaceDrawer .side {
+    padding: 0 14px 16px;
+    background: transparent;
+  }
 }

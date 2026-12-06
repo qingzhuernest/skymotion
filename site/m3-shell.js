@@ -397,8 +397,8 @@
       b.textContent = tr(zh, enLbl);
       b.onclick = () => {
         const real = document.querySelector(`button[data-view="${view}"]`);
-        if (window.skyWorkspacePresentation?.active) {
-          window.SkyWorkbenchMenu?.select('solarCompare', { toggleOverview: true });
+        if (window.skyWorkspacePresentation?.active || (plot.dataset.kind && plot.dataset.kind !== 'skyPanel')) {
+          window.SkyWorkbenchMenu?.select('skyPanel');
         }
         if (real) real.click();
         syncHud();
@@ -710,10 +710,9 @@
     const basisSelect = document.getElementById('workbenchBasis');
     const syncDockBasis = () => {
       if (!timeWb) return;
-      const val = basisSelect?.value || '';
-      const isMoon = timeWb.dataset.observationBody === 'moon';
-      const mode = val === 'date' || (isMoon && val === 'day') ? 'date' : 'clock';
+      const mode = timeWb.dataset.basis === 'date' || basisSelect?.value === 'date' ? 'date' : 'clock';
       if (timeWb.dataset.obsBasis !== mode) timeWb.dataset.obsBasis = mode;
+      document.body.classList.toggle('obs-observer-dock', timeWb.dataset.observer === 'true');
     };
     if (timeWb && wbTop && wbMore) {
       const basisField =
@@ -741,6 +740,10 @@
           basisHost.addEventListener('click', () => setTimeout(syncDockBasis, 30));
         }
       }
+      new MutationObserver(syncDockBasis).observe(timeWb, {
+        attributes: true,
+        attributeFilter: ['data-basis', 'data-observer'],
+      });
       syncDockBasis();
 
       // Add sleek Minimize/Expand toggle button to Time Dock for 100% pure cinema sky mode!
@@ -831,7 +834,7 @@
      ========================================================================= */
   function mountSpace() {
     if (document.body.dataset.page !== 'space') return;
-    const side = document.querySelector('.space-shell .side');
+    const side = document.querySelector('.space-shell .side, #spaceDrawer .side, aside.side');
     const viewbar = document.querySelector('.space-shell .viewbar');
     const sceneTools = document.getElementById('sceneTools');
     if (!side || !viewbar || side.dataset.m3SpaceReady === '1') return;
@@ -943,10 +946,12 @@
     }
 
     const sidebarHost = document.querySelector('.space-sidebar-host');
+    const spaceDrawer = document.getElementById('spaceDrawer');
     let activeSpaceSheet = null;
 
     function openSpaceSheet(which) {
-      if (activeSpaceSheet === which) {
+      const inDrawer = !!side.closest('#spaceDrawer');
+      if (activeSpaceSheet === which && (!inDrawer || spaceDrawer?.open)) {
         closeSpaceSheet();
         return;
       }
@@ -957,7 +962,15 @@
       bodiesPane.hidden = !isBodies;
       opticsPane.hidden = isBodies;
       sheetTitle.textContent = isBodies ? tr('天体与播放设置', 'Bodies & Playback') : tr('视角与深空图层', 'Camera & Deep Sky');
-      sidebarHost?.classList.add('obs-sheet-open');
+      if (inDrawer && spaceDrawer) {
+        if (!spaceDrawer.open) {
+          const spBtn = document.getElementById('spaceParameters');
+          if (spBtn) spBtn.click();
+          else spaceDrawer.showModal();
+        }
+      } else {
+        sidebarHost?.classList.add('obs-sheet-open');
+      }
       bodiesTrigger.classList.toggle('is-open', isBodies);
       opticsTrigger.classList.toggle('is-open', !isBodies);
     }
@@ -965,9 +978,20 @@
     function closeSpaceSheet() {
       activeSpaceSheet = null;
       sidebarHost?.classList.remove('obs-sheet-open');
+      if (spaceDrawer?.open) {
+        const closeBtn = document.getElementById('spaceDrawerClose');
+        if (closeBtn) closeBtn.click();
+        else spaceDrawer.close();
+      }
       bodiesTrigger.classList.remove('is-open');
       opticsTrigger.classList.remove('is-open');
     }
+
+    spaceDrawer?.addEventListener('close', () => {
+      activeSpaceSheet = null;
+      bodiesTrigger.classList.remove('is-open');
+      opticsTrigger.classList.remove('is-open');
+    });
 
     bodiesTrigger.onclick = () => openSpaceSheet('bodies');
     opticsTrigger.onclick = () => openSpaceSheet('optics');
@@ -1019,11 +1043,11 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => requestAnimationFrame(boot));
+    document.addEventListener('DOMContentLoaded', boot);
   } else {
-    requestAnimationFrame(boot);
+    boot();
   }
-  document.addEventListener('skymotion:header-ready', () => requestAnimationFrame(boot));
-  document.addEventListener('skymotion:ready', () => requestAnimationFrame(boot));
+  document.addEventListener('skymotion:header-ready', boot);
+  document.addEventListener('skymotion:ready', boot);
   window.addEventListener('load', () => setTimeout(boot, 80));
 })();

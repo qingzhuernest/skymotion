@@ -40,11 +40,15 @@ body.obs-hud-space {
   --hud-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.22);
 }
 
-/* Adaptive Dark Frosted Glass Sheets over Dark Sky / Cosmos Canvas */
+/* Adaptive Dark Frosted Glass Sheets, Docks & Drawers over Dark Sky / Cosmos Canvas */
 body.obs-full-sky .ui-parameters,
-body.obs-hud-space .space-sidebar-host {
-  --obs-surface: rgba(13, 20, 31, 0.86);
-  --obs-surface-subtle: rgba(255, 255, 255, 0.055);
+body.obs-full-sky .time-workbench,
+body.obs-full-sky dialog.ui-parameter-drawer,
+body.obs-hud-space .space-sidebar-host,
+body.obs-hud-space .space-shell > .timeline,
+body.obs-hud-space #spaceDrawer {
+  --obs-surface: rgba(13, 20, 31, 0.88);
+  --obs-surface-subtle: rgba(255, 255, 255, 0.06);
   --obs-ink: #edf3f9;
   --obs-muted: #8ea3b8;
   --obs-border: rgba(255, 255, 255, 0.12);
@@ -58,9 +62,20 @@ body.obs-hud-space .space-sidebar-host {
   --design-muted: #8ea3b8;
   --design-surface: rgba(255, 255, 255, 0.06);
   --design-outline: rgba(255, 255, 255, 0.14);
+  --design-range-track: rgba(255, 255, 255, 0.18);
+  --design-switch-idle: rgba(255, 255, 255, 0.16);
+  --design-switch-line: rgba(255, 255, 255, 0.18);
+  --design-switch-thumb: rgba(255, 255, 255, 0.9);
+  --design-switch-thumb-on: #061822;
+  color-scheme: dark;
+}
+
+body.obs-full-sky .ui-parameters,
+body.obs-full-sky dialog.ui-parameter-drawer,
+body.obs-hud-space .space-sidebar-host,
+body.obs-hud-space #spaceDrawer {
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  color-scheme: dark;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
@@ -81,8 +96,8 @@ body.obs-hud-space .space-sidebar-host::-webkit-scrollbar-track {
   background: transparent;
 }
 
-body.obs-full-sky .ui-parameters .obs-sheet-header,
-body.obs-hud-space .space-sidebar-host .obs-sheet-header {
+body.obs-full-sky :is(.ui-parameters, dialog.ui-parameter-drawer) .obs-sheet-header,
+body.obs-hud-space :is(.space-sidebar-host, #spaceDrawer) .obs-sheet-header {
   background: rgba(13, 20, 31, 0.94);
   backdrop-filter: blur(18px);
 }
@@ -313,6 +328,12 @@ html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-link[aria-current='page'] {
   font-weight: 600;
 }
 
+html body nav.page-nav :is(a, button)::before,
+html body nav.page-nav :is(a, button)::after {
+  display: none !important;
+  content: none !important;
+}
+
 /* ==========================================================================
    2. SHARED HUD PILLS, SEGMENTED CONTROLS, 4px SLIDERS & 36x20 SWITCHES
    ========================================================================== */
@@ -431,7 +452,7 @@ html body .md-connected-choice.md-compact-choice > :is(button, a):not([hidden]) 
   gap: 4px;
   cursor: pointer;
   box-shadow: none;
-  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+  transition: background-color 80ms ease, color 80ms ease, box-shadow 80ms ease;
 }
 
 html body .md-connected-choice > :is(button, a)::before,
@@ -537,16 +558,18 @@ html body :is(
   box-shadow: none;
 }
 
-html body md-outlined-select {
+html body md-outlined-select,
+html body .md-choice-select {
   width: 100%;
-  --md-outlined-select-text-field-container-shape: 8px;
+  --md-outlined-select-text-field-container-height: 36px;
+  --md-outlined-select-text-field-container-shape: 9px;
   --md-outlined-select-text-field-outline-color: var(--obs-border);
   --md-outlined-select-text-field-focus-outline-color: var(--obs-accent);
   --md-outlined-select-text-field-input-text-font: var(--m3-font-sans);
   --md-outlined-select-text-field-input-text-size: 13px;
   --md-outlined-select-text-field-input-text-color: var(--obs-ink);
-  --md-outlined-select-text-field-top-space: 7px;
-  --md-outlined-select-text-field-bottom-space: 7px;
+  --md-outlined-select-text-field-top-space: 6px;
+  --md-outlined-select-text-field-bottom-space: 6px;
   --md-menu-container-color: var(--obs-surface);
   --md-menu-container-shape: 10px;
 }
@@ -747,6 +770,25 @@ html body dialog.preferences-dialog .preferences-heading h2 {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
+}
+
+html body dialog.preferences-dialog :is(.preferences-heading button, .preferences-reset, button.md-outlined-action),
+html body .sky-assistant .assistant-dialog button.md-outlined-action {
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--obs-border);
+  background: var(--obs-surface);
+  color: var(--obs-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+html body dialog.preferences-dialog :is(.preferences-heading button, .preferences-reset, button.md-outlined-action):hover,
+html body .sky-assistant .assistant-dialog button.md-outlined-action:hover {
+  background: var(--obs-well);
 }
 
 html body dialog.preferences-dialog::backdrop,
