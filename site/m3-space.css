@@ -1277,3 +1277,45 @@ html body[data-page='lunar'] .dt-panel .dt-footer {
   border-top-color: var(--obs-border-subtle) !important;
   border-radius: 0 0 15px 15px;
 }
+
+/* ==========================================================================
+   SPACE & LUNAR MAGNETIC FLOAT CLEARANCE + MOBILE HUD AVOIDANCE
+   ========================================================================== */
+@media (min-width: 761px) {
+  html body.obs-hud-space .space-shell > .timeline {
+    padding-top: 11px;
+  }
+
+  html body.obs-hud-space .space-sidebar-host[data-obs-floated='true'],
+  html body.obs-hud-space .dt-panel[data-obs-floated='true'],
+  html body[data-page='lunar'] .dt-panel[data-obs-floated='true'] {
+    max-height: calc(100dvh - var(--obs-float-top, 62px) - 14px) !important;
+  }
+
+  html body.obs-hud-space .dt-panel[data-obs-floated='true']:not([hidden]):not([data-collapsed='true']):not([data-empty='true']):has(> .dt-scroll[data-view='objects']),
+  html body[data-page='lunar'] .dt-panel[data-obs-floated='true']:not([hidden]):not([data-collapsed='true']):not([data-empty='true']):has(> .dt-scroll[data-view='objects']) {
+    height: min(660px, calc(100dvh - var(--obs-float-top, 62px) - 14px)) !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html body.obs-hud-space .space-shell .stage .stage-note,
+  html body.obs-hud-space .space-shell .stage .hint,
+  html body.obs-hud-space .space-shell .stage .stage-top,
+  html body.obs-hud-space .space-shell .stage .stage-meta {
+    top: calc(var(--space-hud-bottom, 56px) + 8px) !important;
+  }
+
+  html body.obs-hud-space .space-compare {
+    padding-top: calc(var(--space-hud-bottom, 56px) + 6px);
+  }
+
+  html body.obs-hud-space:has(.dt-panel:not([hidden])) .space-shell > .timeline,
+  html body.obs-hud-space:has(.dt-panel:not([hidden])) .space-shell .stage .inspection-readout,
+  html body.obs-hud-space:has(#spaceDrawer[open]) .space-shell > .timeline,
+  html body.obs-hud-space:has(#spaceDrawer[open]) .space-shell .stage .inspection-readout {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+

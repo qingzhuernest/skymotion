@@ -365,13 +365,13 @@
     }
   }
 
-  function observeHudBottom(hud) {
+  function observeHudBottom(hud, varName = '--obs-hud-bottom') {
     if (!hud) return;
     const update = () => {
       const rect = hud.getBoundingClientRect();
       if (rect.height > 0) {
         document.documentElement.style.setProperty(
-          '--obs-hud-bottom',
+          varName,
           Math.ceil(rect.bottom) + 'px',
         );
       }
@@ -383,6 +383,494 @@
     window.addEventListener('resize', update, { passive: true });
     requestAnimationFrame(update);
   }
+
+  function positionPopoverNearTrigger(popover, trigger, fallbackWidth = 232) {
+    if (!popover || !trigger || popover.hidden) return;
+    const rect = trigger.getBoundingClientRect();
+    if (rect.width <= 0 && rect.height <= 0) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const popRect = popover.getBoundingClientRect();
+    const w = popRect.width > 40 ? popRect.width : fallbackWidth;
+    const h = popRect.height > 30 ? popRect.height : 260;
+    const left = Math.max(12, Math.min(vw - w - 12, Math.round(rect.left)));
+    const openUp = rect.bottom + 8 + Math.min(h, 240) > vh - 12 && rect.top > vh * 0.45;
+    const top = openUp
+      ? Math.max(12, Math.round(rect.top - h - 8))
+      : Math.max(12, Math.min(vh - Math.min(h, vh - 24) - 12, Math.round(rect.bottom + 8)));
+    popover.style.left = left + 'px';
+    popover.style.top = top + 'px';
+    popover.style.right = 'auto';
+    popover.style.bottom = 'auto';
+  }
+
+  /* =========================================================================
+     2B. APPLE LIQUID GLASS MAGNETIC FLOATING & SNAP DOCKING ENGINE
+     ========================================================================= */
+  const MagneticFloat = (() => {
+    const MARGIN = 12;
+    const EDGE_SNAP = 28;
+    const CENTER_SNAP = 24;
+    const PEER_SNAP = 20;
+    const PEER_GAP = 8;
+    const DRAG_THRESHOLD = 4;
+    const INTERACTIVE_SEL =
+      'button, a, input, select, textarea, summary, label, output, md-outlined-select, .md-choice-field, [role="button"], [role="option"], [contenteditable]';
+
+    const items = [];
+    const registered = new WeakMap();
+    let snapGuide = null;
+    let resizeBound = false;
+
+    const isDesktop = () => window.matchMedia('(min-width: 761px)').matches;
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    function ensureGuide() {
+      if (snapGuide && snapGuide.isConnected) return snapGuide;
+      snapGuide = document.getElementById('obsSnapGuide');
+      if (!snapGuide && document.body) {
+        snapGuide = document.createElement('div');
+        snapGuide.id = 'obsSnapGuide';
+        snapGuide.setAttribute('aria-hidden', 'true');
+        document.body.append(snapGuide);
+      }
+      return snapGuide;
+    }
+
+    function hideGuide() {
+      if (snapGuide) snapGuide.dataset.visible = 'false';
+    }
+
+    function showGuide(x, y, w, h, radius) {
+      const g = ensureGuide();
+      if (!g) return;
+      g.style.left = Math.round(x) + 'px';
+      g.style.top = Math.round(y) + 'px';
+      g.style.width = Math.round(w) + 'px';
+      g.style.height = Math.round(h) + 'px';
+      if (radius) g.style.borderRadius = radius;
+      g.dataset.visible = 'true';
+    }
+
+    function syncGripTitle(grip) {
+      const tip = tr(
+        '拖动移动 · 靠近边缘自动吸附 · 双击归位',
+        'Drag to move · Snaps to edges · Double-click to reset',
+      );
+      if (grip.title !== tip) grip.title = tip;
+    }
+
+    function ensureGrip(host, subtle, onReset) {
+      if (!host) return null;
+      let grip = host.querySelector(':scope > .obs-drag-grip');
+      if (!grip) {
+        grip = document.createElement('span');
+        grip.className = subtle ? 'obs-drag-grip obs-drag-grip-subtle' : 'obs-drag-grip';
+        grip.setAttribute('aria-hidden', 'true');
+        grip.dataset.i18nSkip = '';
+        host.prepend(grip);
+      }
+      syncGripTitle(grip);
+      if (grip.dataset.obsBound !== '1') {
+        grip.dataset.obsBound = '1';
+        grip.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          onReset();
+        });
+        document.addEventListener('skymotion:language', () => syncGripTitle(grip));
+      }
+      return grip;
+    }
+
+    function isVisibleEl(el) {
+      if (!el || !el.isConnected || el.hidden) return false;
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 20 && r.height > 16;
+    }
+
+    function computeSnap(entry, rawLeft, rawTop, w, h) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const maxLeft = Math.max(MARGIN, vw - w - MARGIN);
+      const maxTop = Math.max(MARGIN, vh - h - MARGIN);
+      const left = clamp(rawLeft, MARGIN, maxLeft);
+      const top = clamp(rawTop, MARGIN, maxTop);
+
+      const xTargets = [
+        { pos: MARGIN, dist: EDGE_SNAP, anchor: 'left' },
+        { pos: Math.round((vw - w) / 2), dist: CENTER_SNAP, anchor: 'center' },
+        { pos: maxLeft, dist: EDGE_SNAP, anchor: 'right' },
+      ];
+      const yTargets = [
+        { pos: MARGIN, dist: EDGE_SNAP, anchor: 'top' },
+        { pos: Math.round((vh - h) / 2), dist: 18, anchor: 'middle' },
+        { pos: maxTop, dist: EDGE_SNAP, anchor: 'bottom' },
+      ];
+
+      // Safe snap line right underneath Top HUD bar for non-HUD floating panels
+      if (!entry.opts.isTopHud) {
+        const hudVal = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--obs-hud-bottom')) || 0;
+        const spaceHudVal = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-hud-bottom')) || 0;
+        const safeHudTop = Math.max(hudVal, spaceHudVal);
+        if (safeHudTop > 24 && safeHudTop + 8 < maxTop) {
+          yTargets.push({ pos: Math.round(safeHudTop + 8), dist: EDGE_SNAP, anchor: 'hud-top' });
+        }
+      }
+
+      // Peer-to-peer magnetic docking & alignment with other visible floating components
+      for (const peerEntry of items) {
+        const peer = peerEntry.el;
+        if (peer === entry.el || peer.contains(entry.el) || entry.el.contains(peer) || !isVisibleEl(peer)) continue;
+        const pr = peer.getBoundingClientRect();
+        const vOverlap = top < pr.bottom - 2 && top + h > pr.top + 2;
+        const hOverlap = left < pr.right - 2 && left + w > pr.left + 2;
+        const vClose = Math.abs(top - pr.bottom) <= 36 || Math.abs(top + h - pr.top) <= 36;
+        const hClose = Math.abs(left - pr.right) <= 36 || Math.abs(left + w - pr.left) <= 36;
+        if (vOverlap && hClose) {
+          if (pr.right + PEER_GAP <= maxLeft) {
+            xTargets.push({ pos: Math.round(pr.right + PEER_GAP), dist: PEER_SNAP, anchor: null });
+          }
+          if (pr.left - w - PEER_GAP >= MARGIN) {
+            xTargets.push({ pos: Math.round(pr.left - w - PEER_GAP), dist: PEER_SNAP, anchor: null });
+          }
+          yTargets.push({ pos: clamp(Math.round(pr.top), MARGIN, maxTop), dist: 16, anchor: null });
+          yTargets.push({ pos: clamp(Math.round(pr.bottom - h), MARGIN, maxTop), dist: 16, anchor: null });
+        }
+        if (hOverlap && vClose) {
+          if (pr.bottom + PEER_GAP <= maxTop) {
+            yTargets.push({ pos: Math.round(pr.bottom + PEER_GAP), dist: PEER_SNAP, anchor: null });
+          }
+          if (pr.top - h - PEER_GAP >= MARGIN) {
+            yTargets.push({ pos: Math.round(pr.top - h - PEER_GAP), dist: PEER_SNAP, anchor: null });
+          }
+          xTargets.push({ pos: clamp(Math.round(pr.left), MARGIN, maxLeft), dist: 16, anchor: null });
+          xTargets.push({ pos: clamp(Math.round(pr.right - w), MARGIN, maxLeft), dist: 16, anchor: null });
+        }
+      }
+
+      let bestX = null;
+      for (const c of xTargets) {
+        const d = Math.abs(left - c.pos);
+        if (d <= c.dist && (!bestX || d < bestX.d)) bestX = { ...c, d };
+      }
+      let bestY = null;
+      for (const c of yTargets) {
+        const d = Math.abs(top - c.pos);
+        if (d <= c.dist && (!bestY || d < bestY.d)) bestY = { ...c, d };
+      }
+
+      const snapLeft = bestX ? clamp(bestX.pos, MARGIN, maxLeft) : left;
+      const snapTop = bestY ? clamp(bestY.pos, MARGIN, maxTop) : top;
+      const engaged = !!(bestX || bestY);
+      return {
+        left,
+        top,
+        snapLeft,
+        snapTop,
+        engaged,
+        anchorX: bestX?.anchor || null,
+        anchorY: bestY?.anchor || null,
+      };
+    }
+
+    function applyStateToDom(entry, st, animate = false) {
+      const { el, opts } = entry;
+      if (!st || !st.floated || !isDesktop()) {
+        if (entry.slotEl) entry.slotEl.remove();
+        entry.slotEl = null;
+        delete el.dataset.obsFloated;
+        delete el.dataset.obsSnapCorner;
+        el.classList.remove('obs-float-snapping');
+        el.style.removeProperty('--obs-float-left');
+        el.style.removeProperty('--obs-float-top');
+        opts.onUpdate?.(null, el);
+        return;
+      }
+
+      if (opts.useFlexSlot && !entry.slotEl && el.parentElement) {
+        const r = el.getBoundingClientRect();
+        const slot = document.createElement('span');
+        slot.className = 'obs-float-slot';
+        slot.setAttribute('aria-hidden', 'true');
+        slot.style.width = Math.max(40, Math.round(st.slotW || r.width)) + 'px';
+        slot.style.height = Math.max(28, Math.round(st.slotH || r.height)) + 'px';
+        el.parentElement.insertBefore(slot, el);
+        entry.slotEl = slot;
+      }
+
+      el.classList.add('obs-floated-el');
+      if (animate) {
+        el.classList.add('obs-float-snapping');
+        clearTimeout(entry.snapTimer);
+        entry.snapTimer = setTimeout(() => el.classList.remove('obs-float-snapping'), 240);
+      } else {
+        el.classList.remove('obs-float-snapping');
+      }
+
+      el.dataset.obsFloated = 'true';
+      el.style.setProperty('--obs-float-left', Math.round(st.left) + 'px');
+      el.style.setProperty('--obs-float-top', Math.round(st.top) + 'px');
+      const isRight = st.anchorX === 'right' || st.left + (st.w || 300) > window.innerWidth - 64;
+      const isTop = st.anchorY === 'top' || st.anchorY === 'hud-top' || st.top < 110;
+      if (isRight && isTop) el.dataset.obsSnapCorner = 'top-right';
+      else delete el.dataset.obsSnapCorner;
+      opts.onUpdate?.(st, el);
+    }
+
+    function reflowAll() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      for (const entry of items) {
+        const key = entry.opts.groupKey ? entry.opts.groupKey() : 'default';
+        const st = entry.states.get(key);
+        if (!isDesktop()) {
+          if (entry.el.dataset.obsFloated === 'true') {
+            delete entry.el.dataset.obsFloated;
+            entry.opts.onUpdate?.(null, entry.el);
+          }
+          continue;
+        }
+        if (!st?.floated) continue;
+        const rect = entry.el.getBoundingClientRect();
+        const w = rect.width > 20 ? rect.width : st.w || 280;
+        const h = rect.height > 16 ? rect.height : st.h || 56;
+        const maxLeft = Math.max(MARGIN, vw - w - MARGIN);
+        const maxTop = Math.max(MARGIN, vh - h - MARGIN);
+
+        if (st.anchorX === 'left') st.left = MARGIN;
+        else if (st.anchorX === 'center') st.left = Math.round((vw - w) / 2);
+        else if (st.anchorX === 'right') st.left = maxLeft;
+        else if (typeof st.rx === 'number') st.left = Math.round(st.rx * maxLeft);
+        st.left = clamp(st.left, MARGIN, maxLeft);
+
+        if (st.anchorY === 'top') st.top = MARGIN;
+        else if (st.anchorY === 'bottom') st.top = maxTop;
+        else if (typeof st.ry === 'number') st.top = Math.round(st.ry * maxTop);
+        st.top = clamp(st.top, MARGIN, maxTop);
+
+        applyStateToDom(entry, st, false);
+      }
+    }
+
+    function bindGlobalResize() {
+      if (resizeBound) return;
+      resizeBound = true;
+      window.addEventListener('resize', reflowAll, { passive: true });
+    }
+
+    function register(el, opts = {}) {
+      if (!el) return null;
+      if (registered.has(el)) return registered.get(el);
+      bindGlobalResize();
+
+      const entry = {
+        el,
+        opts,
+        states: new Map(),
+        slotEl: null,
+        snapTimer: null,
+      };
+      items.push(entry);
+
+      const getKey = () => (opts.groupKey ? opts.groupKey() : 'default');
+      const resetCurrent = () => {
+        const key = getKey();
+        entry.states.delete(key);
+        applyStateToDom(entry, null, false);
+      };
+
+      const gripHost = opts.gripHost || el;
+      ensureGrip(gripHost, !!opts.subtleGrip, resetCurrent);
+
+      if (opts.handleSelector) {
+        el.addEventListener('dblclick', (e) => {
+          if (!isDesktop()) return;
+          if (e.target.closest(INTERACTIVE_SEL)) return;
+          if (e.target.closest(opts.handleSelector)) {
+            e.preventDefault();
+            resetCurrent();
+          }
+        });
+      }
+
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || !isDesktop()) return;
+        if (opts.canDrag && !opts.canDrag()) return;
+
+        const onGrip = !!e.target.closest('.obs-drag-grip') && el.contains(e.target.closest('.obs-drag-grip'));
+        let onHandle = false;
+        if (!onGrip && opts.handleSelector) {
+          const hMatch = e.target.closest(opts.handleSelector);
+          if (hMatch && el.contains(hMatch) && !e.target.closest(INTERACTIVE_SEL)) {
+            onHandle = true;
+          }
+        }
+        let onSurface = false;
+        if (!onGrip && !onHandle && opts.allowSurfaceDrag) {
+          if (!e.target.closest(INTERACTIVE_SEL)) {
+            onSurface = true;
+          }
+        }
+        if (!onGrip && !onHandle && !onSurface) return;
+
+        // Prevent canvas behind floating toolbar (e.g. .sb-toolbar inside #plot) from starting camera/sheet close
+        e.stopPropagation();
+
+        const key = getKey();
+        const prevState = entry.states.get(key) ? { ...entry.states.get(key) } : null;
+        const startRect = el.getBoundingClientRect();
+        if (startRect.width <= 0 || startRect.height <= 0) return;
+        const startX = e.clientX;
+        const startY = e.clientY;
+        const borderRadius = getComputedStyle(el).borderRadius || '16px';
+        const pid = e.pointerId;
+        let moved = false;
+        let latestSnap = null;
+
+        const cleanup = () => {
+          window.removeEventListener('pointermove', onMove, true);
+          window.removeEventListener('pointerup', onUp, true);
+          window.removeEventListener('pointercancel', onCancel, true);
+          window.removeEventListener('keydown', onKey, true);
+          delete el.dataset.obsDragging;
+          delete el.dataset.obsMagnet;
+          hideGuide();
+        };
+
+        const onMove = (ev) => {
+          if (ev.pointerId !== pid) return;
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          if (!moved) {
+            if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+            moved = true;
+            try {
+              el.setPointerCapture?.(pid);
+            } catch {}
+            if (opts.useFlexSlot && !entry.slotEl && el.parentElement) {
+              const slot = document.createElement('span');
+              slot.className = 'obs-float-slot';
+              slot.setAttribute('aria-hidden', 'true');
+              slot.style.width = Math.round(startRect.width) + 'px';
+              slot.style.height = Math.round(startRect.height) + 'px';
+              el.parentElement.insertBefore(slot, el);
+              entry.slotEl = slot;
+            }
+            el.classList.add('obs-floated-el');
+            el.classList.remove('obs-float-snapping');
+            el.dataset.obsFloated = 'true';
+            el.dataset.obsDragging = 'true';
+          }
+          ev.preventDefault();
+
+          const curRect = el.getBoundingClientRect();
+          const w = curRect.width || startRect.width;
+          const h = curRect.height || startRect.height;
+          latestSnap = computeSnap(entry, startRect.left + dx, startRect.top + dy, w, h);
+
+          const liveLeft = latestSnap.engaged
+            ? latestSnap.left + (latestSnap.snapLeft - latestSnap.left) * 0.62
+            : latestSnap.left;
+          const liveTop = latestSnap.engaged
+            ? latestSnap.top + (latestSnap.snapTop - latestSnap.top) * 0.62
+            : latestSnap.top;
+
+          el.style.setProperty('--obs-float-left', Math.round(liveLeft) + 'px');
+          el.style.setProperty('--obs-float-top', Math.round(liveTop) + 'px');
+          if (latestSnap.engaged) {
+            el.dataset.obsMagnet = 'true';
+            showGuide(latestSnap.snapLeft, latestSnap.snapTop, w, h, borderRadius);
+          } else {
+            delete el.dataset.obsMagnet;
+            hideGuide();
+          }
+        };
+
+        const finishCommit = () => {
+          if (!moved || !latestSnap) {
+            cleanup();
+            return;
+          }
+          const curRect = el.getBoundingClientRect();
+          const w = curRect.width || startRect.width;
+          const h = curRect.height || startRect.height;
+          const maxLeft = Math.max(MARGIN, window.innerWidth - w - MARGIN);
+          const maxTop = Math.max(MARGIN, window.innerHeight - h - MARGIN);
+          const nextState = {
+            floated: true,
+            left: latestSnap.snapLeft,
+            top: latestSnap.snapTop,
+            w,
+            h,
+            slotW: prevState?.slotW || startRect.width,
+            slotH: prevState?.slotH || startRect.height,
+            anchorX: latestSnap.anchorX,
+            anchorY: latestSnap.anchorY === 'hud-top' ? null : latestSnap.anchorY,
+            rx: maxLeft > MARGIN ? (latestSnap.snapLeft - MARGIN) / (maxLeft - MARGIN) : 0,
+            ry: maxTop > MARGIN ? (latestSnap.snapTop - MARGIN) / (maxTop - MARGIN) : 0,
+          };
+          entry.states.set(key, nextState);
+          cleanup();
+          applyStateToDom(entry, nextState, true);
+
+          // Suppress accidental click right after dragging a pill
+          const eatClick = (ce) => {
+            ce.preventDefault();
+            ce.stopImmediatePropagation();
+          };
+          window.addEventListener('click', eatClick, true);
+          setTimeout(() => window.removeEventListener('click', eatClick, true), 60);
+        };
+
+        const onUp = (ev) => {
+          if (ev.pointerId !== pid) return;
+          finishCommit();
+        };
+
+        const onCancel = (ev) => {
+          if (ev.pointerId !== pid) return;
+          cleanup();
+          if (moved) applyStateToDom(entry, prevState, true);
+        };
+
+        const onKey = (ke) => {
+          if (ke.key === 'Escape' && moved) {
+            ke.preventDefault();
+            ke.stopImmediatePropagation();
+            cleanup();
+            applyStateToDom(entry, prevState, true);
+          }
+        };
+
+        window.addEventListener('pointermove', onMove, { capture: true, passive: false });
+        window.addEventListener('pointerup', onUp, true);
+        window.addEventListener('pointercancel', onCancel, true);
+        window.addEventListener('keydown', onKey, true);
+      });
+
+      const api = {
+        syncGroup() {
+          const key = getKey();
+          const st = entry.states.get(key) || null;
+          applyStateToDom(entry, st, false);
+          return !!st?.floated;
+        },
+        isFloated() {
+          const st = entry.states.get(getKey());
+          return !!st?.floated && isDesktop();
+        },
+        reset: resetCurrent,
+        ensureGrip: (host, subtle) => ensureGrip(host, subtle, resetCurrent),
+      };
+      registered.set(el, api);
+      return api;
+    }
+
+    return { register, reflowAll, get: (el) => registered.get(el) };
+  })();
 
   /* =========================================================================
      3. UNIFIED LAB — FULL-CANVAS FLOATING HUD OBSERVATORY
@@ -423,7 +911,10 @@
       const nav = document.querySelector('nav.page-nav');
       if (nav) {
         nav.hidden = !nav.hidden;
-        if (!nav.hidden) closeSheet();
+        if (!nav.hidden) {
+          closeSheet();
+          positionPopoverNearTrigger(nav, navTrigger, 228);
+        }
       }
     };
     leftZone.append(navTrigger);
@@ -788,6 +1279,25 @@
           : SHEET_TITLES[mode];
       sheetTitle.textContent = tr(titlePair[0], titlePair[1]);
       rail.scrollTop = 0;
+
+      const manuallyFloated = railFloat?.syncGroup?.() || false;
+      if (!manuallyFloated) {
+        rail.style.left = '';
+        rail.style.top = '';
+        rail.style.right = '';
+        rail.style.bottom = '';
+        const trigIsland =
+          mode === 'location'
+            ? [leftZone, leftFloat]
+            : mode === 'views'
+              ? [centerZone, centerFloat]
+              : [rightZone, rightFloat];
+        if (trigIsland[1]?.isFloated?.()) {
+          requestAnimationFrame(() =>
+            positionPopoverNearTrigger(rail, trigIsland[0], mode === 'annotate' ? 344 : 312),
+          );
+        }
+      }
       syncHud();
       requestAnimationFrame(syncLayersEmpty);
     }
@@ -833,9 +1343,11 @@
       }
     });
 
-    // Click on canvas closes floating sheet
+    // Click on canvas closes transient un-pinned menu popovers; pinned/annotate panels stay open
     plot.addEventListener('pointerdown', () => {
-      if (activeSheet) closeSheet();
+      if (activeSheet && activeSheet !== 'annotate' && !railFloat?.isFloated?.()) {
+        closeSheet();
+      }
     });
     document.addEventListener('keydown', (e) => {
       if (
@@ -863,6 +1375,90 @@
     // C. Relocate Rise/Noon/Set shortcuts & Play Basis into sleek Single-Deck Floating Glass Time Dock
     const syncDockBasis = setupTimeDock();
 
+    // D. Register Magnetic Floating & Snap Docking across Lab capsules & floating panels
+    const leftFloat = MagneticFloat.register(leftZone, {
+      subtleGrip: true,
+      allowSurfaceDrag: true,
+      useFlexSlot: true,
+      isTopHud: true,
+    });
+    const centerFloat = MagneticFloat.register(centerZone, {
+      subtleGrip: true,
+      allowSurfaceDrag: true,
+      useFlexSlot: true,
+      isTopHud: true,
+    });
+    const rightFloat = MagneticFloat.register(rightZone, {
+      subtleGrip: true,
+      allowSurfaceDrag: true,
+      useFlexSlot: true,
+      isTopHud: true,
+    });
+    const railFloat = MagneticFloat.register(rail, {
+      gripHost: sheetHeader,
+      handleSelector: '.obs-sheet-header, .dt-panel.dt-docked > .dt-head',
+      canDrag: () => !rail.closest('dialog.ui-parameter-drawer'),
+      groupKey: () =>
+        activeSheet === 'location'
+          ? 'location'
+          : activeSheet === 'views'
+            ? 'views'
+            : 'right',
+    });
+
+    const timelineHost = document.querySelector('.ui-timeline-host');
+    const timeWbEl = document.getElementById('timeWorkbench');
+    let prevDockAway = null;
+    const syncDockPlacement = (st) => {
+      let dockAway = false;
+      let snapTag = 'bottom-center';
+      if (st?.floated && window.matchMedia('(min-width: 761px)').matches) {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const r = timelineHost?.getBoundingClientRect();
+        const left = r ? r.left : st.left;
+        const right = r ? r.right : st.left + (st.w || 580);
+        const bottom = r ? r.bottom : st.top + (st.h || 110);
+        const nearBottom = bottom > vh - 130;
+        const overlapsCenter = right > vw * 0.34 && left < vw * 0.66;
+        dockAway = !(nearBottom && overlapsCenter);
+        if (nearBottom) {
+          if (st.anchorX === 'left' || left < 48) snapTag = 'bottom-left';
+          else if (st.anchorX === 'right' || right > vw - 48) snapTag = 'bottom-right';
+          else snapTag = 'bottom-center';
+        } else {
+          snapTag = 'away';
+        }
+      }
+      document.body.dataset.obsDockSnap = snapTag;
+      document.body.classList.toggle('obs-dock-away', dockAway);
+      if (prevDockAway !== dockAway) {
+        prevDockAway = dockAway;
+        requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+      }
+    };
+    if (timelineHost) {
+      MagneticFloat.register(timelineHost, {
+        gripHost: timeWbEl || timelineHost,
+        allowSurfaceDrag: true,
+        onUpdate: syncDockPlacement,
+      });
+      syncDockPlacement(null);
+    }
+
+    const bindBuilderToolbarFloat = () => {
+      const sbToolbar = document.querySelector('.sb-toolbar');
+      if (sbToolbar) {
+        MagneticFloat.register(sbToolbar, {
+          gripHost: sbToolbar.querySelector(':scope > div') || sbToolbar,
+          subtleGrip: true,
+          allowSurfaceDrag: true,
+        });
+      }
+    };
+    bindBuilderToolbarFloat();
+    document.addEventListener('skymotion:builder-open', bindBuilderToolbarFloat);
+
     function isEdgeToEdgeStage() {
       if (document.body.classList.contains('scene-builder-active')) return true;
       if (document.querySelector('.ui-linked-scenes.is-linked')) return true;
@@ -875,8 +1471,36 @@
     }
 
     let prevEdgeToEdge = null;
+    let prevSkyView = null;
     let prevBodySb = document.body.classList.contains('scene-builder-active');
     let syncingHud = false;
+
+    const syncObserverGroundTone = () => {
+      if (document.body.dataset.obsSkyView !== 'observer') return;
+      const badgeTxt = (document.getElementById('dayBadge')?.textContent || '').trim();
+      let groundHex = /^(白昼|Day)/i.test(badgeTxt) ? '#203e35' : '#142920';
+      const skyCanvas = document.getElementById('sky');
+      if (skyCanvas && skyCanvas.width > 4 && skyCanvas.height > 4) {
+        try {
+          const ctx2d = skyCanvas.getContext('2d');
+          const px = ctx2d?.getImageData(4, skyCanvas.height - 2, 1, 1)?.data;
+          if (px && px[3] > 200) {
+            groundHex = `rgb(${px[0]}, ${px[1]}, ${px[2]})`;
+          }
+        } catch {}
+      }
+      document.documentElement.style.setProperty('--obs-observer-ground', groundHex);
+    };
+
+    const dayBadgeEl = document.getElementById('dayBadge');
+    if (dayBadgeEl) {
+      new MutationObserver(() => requestAnimationFrame(syncObserverGroundTone)).observe(dayBadgeEl, {
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+    }
+
     function syncHud() {
       if (syncingHud) return;
       syncingHud = true;
@@ -886,17 +1510,24 @@
         document.body.classList.toggle('obs-stage-padded', !edgeToEdge);
         syncDockBasis();
 
+        let activeSkyView = 'orbit';
+        perspButtons.forEach((b) => {
+          const real = document.querySelector(`button[data-view="${b.dataset.m3Persp}"]`);
+          const isRealActive = real?.getAttribute('aria-pressed') === 'true';
+          if (isRealActive) activeSkyView = b.dataset.m3Persp;
+          const on = !multi && isRealActive;
+          b.setAttribute('aria-pressed', String(on));
+          b.classList.toggle('active', on);
+        });
+        document.body.dataset.obsSkyView = activeSkyView;
+        if (activeSkyView === 'observer') {
+          requestAnimationFrame(syncObserverGroundTone);
+        }
+
         singleBtn.setAttribute('aria-pressed', String(!multi));
         singleBtn.classList.toggle('active', !multi);
         multiBtn.setAttribute('aria-pressed', String(multi));
         multiBtn.classList.toggle('active', multi);
-
-        perspButtons.forEach((b) => {
-          const real = document.querySelector(`button[data-view="${b.dataset.m3Persp}"]`);
-          const on = !multi && real?.getAttribute('aria-pressed') === 'true';
-          b.setAttribute('aria-pressed', String(on));
-          b.classList.toggle('active', on);
-        });
 
         hud.querySelectorAll('[data-sheet-trigger]').forEach((btn) => {
           const on = activeSheet === btn.dataset.sheetTrigger;
@@ -906,9 +1537,13 @@
         window.SkyMaterial?.updateChoices?.(hud);
         window.SkyMaterial?.updateChoices?.(viewsQuickBar);
         syncLayersEmpty();
-        if (prevEdgeToEdge !== edgeToEdge) {
+        if (prevEdgeToEdge !== edgeToEdge || prevSkyView !== activeSkyView) {
           prevEdgeToEdge = edgeToEdge;
-          requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+          prevSkyView = activeSkyView;
+          requestAnimationFrame(() => {
+            dispatchEvent(new Event('resize'));
+            if (activeSkyView === 'observer') requestAnimationFrame(syncObserverGroundTone);
+          });
         }
       } finally {
         syncingHud = false;
@@ -1133,7 +1768,10 @@
       const nav = document.querySelector('nav.page-nav');
       if (nav) {
         nav.hidden = !nav.hidden;
-        if (!nav.hidden) closeSheet();
+        if (!nav.hidden) {
+          closeSheet();
+          positionPopoverNearTrigger(nav, navTrigger, 228);
+        }
       }
     };
     leftZone.append(navTrigger);
@@ -1188,6 +1826,7 @@
     sheetHeader.className = 'obs-sheet-header';
     sheetHeader.dataset.i18nSkip = '';
     const sheetTitle = document.createElement('h3');
+    sheetTitle.id = 'obsSheetTitle';
     const sheetClose = document.createElement('button');
     sheetClose.type = 'button';
     sheetClose.className = 'obs-sheet-close';
@@ -1203,6 +1842,37 @@
       telemetry: ['钟表时对照与原理', 'Clocks & Principle'],
     };
     let activeSheet = null;
+
+    const leftFloat = MagneticFloat.register(leftZone, {
+      subtleGrip: true,
+      allowSurfaceDrag: true,
+      useFlexSlot: true,
+      isTopHud: true,
+    });
+    MagneticFloat.register(centerZone, {
+      subtleGrip: true,
+      allowSurfaceDrag: true,
+      useFlexSlot: true,
+      isTopHud: true,
+    });
+    const rightFloat = MagneticFloat.register(rightZone, {
+      subtleGrip: true,
+      allowSurfaceDrag: true,
+      useFlexSlot: true,
+      isTopHud: true,
+    });
+    const railFloat = MagneticFloat.register(rail, {
+      gripHost: sheetHeader,
+      handleSelector: '.obs-sheet-header',
+      canDrag: () => !rail.closest('dialog.ui-parameter-drawer'),
+      groupKey: () => (activeSheet === 'location' ? 'location' : 'right'),
+    });
+    if (camTools) {
+      MagneticFloat.register(camTools, {
+        subtleGrip: true,
+        allowSurfaceDrag: true,
+      });
+    }
 
     function syncSundialHud() {
       const placeSel = document.getElementById('place');
@@ -1251,6 +1921,18 @@
       rail.classList.add('obs-sheet-open');
       sheetTitle.textContent = tr(SHEET_TITLES[mode][0], SHEET_TITLES[mode][1]);
       rail.scrollTop = 0;
+
+      const manuallyFloated = railFloat?.syncGroup?.() || false;
+      if (!manuallyFloated) {
+        rail.style.left = '';
+        rail.style.top = '';
+        rail.style.right = '';
+        rail.style.bottom = '';
+        const trigIsland = mode === 'location' ? [leftZone, leftFloat] : [rightZone, rightFloat];
+        if (trigIsland[1]?.isFloated?.()) {
+          requestAnimationFrame(() => positionPopoverNearTrigger(rail, trigIsland[0], 312));
+        }
+      }
       syncSundialHud();
     }
 
@@ -1268,10 +1950,18 @@
       btn.onclick = () => openSheet(btn.dataset.sheetTrigger);
     });
     plot.addEventListener('pointerdown', () => {
-      if (activeSheet) closeSheet();
+      if (activeSheet && !railFloat?.isFloated?.()) closeSheet();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && activeSheet) closeSheet();
+      if (
+        e.key === 'Escape' &&
+        !e.defaultPrevented &&
+        activeSheet &&
+        !document.querySelector('dialog[open]:not(.ui-parameter-drawer), [popover]:popover-open') &&
+        ![...document.querySelectorAll('md-outlined-select')].some((s) => s.open)
+      ) {
+        closeSheet();
+      }
     });
     document.getElementById('uiParameterDrawer')?.addEventListener('close', () => {
       if (activeSheet) closeSheet();
@@ -1306,6 +1996,13 @@
     });
 
     setupTimeDock();
+    const sdTimelineHost = document.querySelector('.ui-timeline-host');
+    if (sdTimelineHost) {
+      MagneticFloat.register(sdTimelineHost, {
+        gripHost: document.getElementById('timeWorkbench') || sdTimelineHost,
+        allowSurfaceDrag: true,
+      });
+    }
     syncSundialHud();
     observeHudBottom(hud);
     requestAnimationFrame(() => dispatchEvent(new Event('resize')));
@@ -1336,10 +2033,7 @@
     const positionSpaceNav = () => {
       const nav = document.querySelector('nav.page-nav');
       if (!nav || nav.hidden) return;
-      const rect = navTrigger.getBoundingClientRect();
-      const left = Math.max(12, Math.min(window.innerWidth - 240, Math.round(rect.left)));
-      nav.style.left = left + 'px';
-      nav.style.top = Math.round(rect.bottom + 8) + 'px';
+      positionPopoverNearTrigger(nav, navTrigger, 228);
     };
     const closeSpaceAnnotate = () => {
       if (window.SkyCustomization?.active) window.SkyCustomization.exit();
@@ -1560,6 +2254,17 @@
         }
       } else {
         sidebarHost?.classList.add('obs-sheet-open');
+        const manuallyFloated = spaceSheetFloat?.syncGroup?.() || false;
+        if (!manuallyFloated && sidebarHost) {
+          sidebarHost.style.left = '';
+          sidebarHost.style.top = '';
+          sidebarHost.style.right = '';
+          sidebarHost.style.bottom = '';
+          if (viewbarFloat?.isFloated?.()) {
+            const trigBtn = isBodies ? bodiesTrigger : opticsTrigger;
+            requestAnimationFrame(() => positionPopoverNearTrigger(sidebarHost, trigBtn, 316));
+          }
+        }
       }
       bodiesTrigger.classList.toggle('is-open', isBodies);
       opticsTrigger.classList.toggle('is-open', !isBodies);
@@ -1587,7 +2292,7 @@
     opticsTrigger.onclick = () => openSpaceSheet('optics');
 
     document.querySelector('.space-shell .stage')?.addEventListener('pointerdown', () => {
-      if (activeSpaceSheet) closeSpaceSheet();
+      if (activeSpaceSheet && !spaceSheetFloat?.isFloated?.()) closeSpaceSheet();
     });
     document.addEventListener('keydown', (e) => {
       if (
@@ -1621,6 +2326,34 @@
       });
     }
 
+    // Track live viewbar bottom for mobile clearance & register Magnetic Floating across 3D Space
+    observeHudBottom(viewbar, '--space-hud-bottom');
+    const viewbarFloat = MagneticFloat.register(viewbar, {
+      subtleGrip: true,
+      allowSurfaceDrag: true,
+      isTopHud: true,
+    });
+    const spaceSheetFloat = sidebarHost
+      ? MagneticFloat.register(sidebarHost, {
+          gripHost: sheetHeader,
+          handleSelector: '.obs-sheet-header',
+          canDrag: () => !side.closest('#spaceDrawer'),
+        })
+      : null;
+    const spTimeline = document.querySelector('.space-shell > .timeline');
+    if (spTimeline) {
+      MagneticFloat.register(spTimeline, {
+        allowSurfaceDrag: true,
+      });
+    }
+    const spReadout = document.querySelector('.space-shell .stage .inspection-readout');
+    if (spReadout) {
+      MagneticFloat.register(spReadout, {
+        subtleGrip: true,
+        allowSurfaceDrag: true,
+      });
+    }
+
     // Trigger resize so WebGL canvas immediately fills 100% full viewport!
     requestAnimationFrame(() => dispatchEvent(new Event('resize')));
   }
@@ -1643,6 +2376,24 @@
     }
     if (tabs && !tabs.classList.contains('obs-dt-segmented')) {
       tabs.classList.add('obs-dt-segmented');
+    }
+
+    const dtFloat = MagneticFloat.register(panel, {
+      gripHost: head || panel,
+      handleSelector: '.dt-head',
+      canDrag: () => !panel.classList.contains('dt-docked'),
+    });
+    if (head && head.dataset.obsDockResetBound !== '1') {
+      head.dataset.obsDockResetBound = '1';
+      head.addEventListener('dblclick', (e) => {
+        if (e.target.closest('button, a, input, select')) return;
+        if (panel.classList.contains('dt-docked')) {
+          const hostRail = panel.closest('.ui-parameters');
+          if (hostRail) MagneticFloat.get(hostRail)?.reset?.();
+        } else {
+          dtFloat?.reset?.();
+        }
+      });
     }
 
     let syncingDt = false;

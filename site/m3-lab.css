@@ -2222,3 +2222,121 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
     padding-bottom: var(--time-workbench-space, 180px);
   }
 }
+
+/* ==========================================================================
+   SKY / OBSERVER / TOP-VIEW DOCK CLEARANCE & FLOATING PANEL AVOIDANCE
+   Eliminates bottom Time Capsule occlusion over 仰望 ground compass, 俯视 '南',
+   and 地平 azimuths while preserving seamless edge-to-edge backdrop.
+   ========================================================================== */
+html body.obs-hud-lab .obs-hud-island,
+html body.obs-hud-lab .time-workbench,
+html body.obs-hud-sundial #sundialCameraTools,
+html body.obs-hud-lab.scene-builder-active .sb-toolbar > div {
+  position: relative;
+}
+
+@media (min-width: 761px) {
+  html body.obs-hud-lab .time-workbench {
+    padding-top: 10px;
+  }
+
+  html body.obs-hud-lab .ui-parameters[data-obs-floated='true'] {
+    max-height: calc(100dvh - var(--obs-float-top, 60px) - 14px) !important;
+  }
+
+  html body.obs-hud-lab .ui-parameters[data-obs-floated='true'][data-obs-sheet='annotate']:has(
+    > .dt-panel.dt-docked:not([hidden]):not([data-collapsed='true']):not([data-empty='true']) > .dt-scroll[data-view='objects']
+  ) {
+    height: min(680px, calc(100dvh - var(--obs-float-top, 60px) - 14px)) !important;
+  }
+}
+
+/* Single-pane #stage reserves bottom space for the Time Capsule when docked at bottom-center */
+html body.obs-hud-lab #stage.dt-host > .diagram-tool-launch,
+html body.obs-hud-lab #stage > .diagram-tool-launch {
+  display: none !important;
+}
+
+html body.obs-hud-lab:not(.scene-builder-active):not(.obs-dock-away):not(.workspace-active):not(:has(.workspace-active)):not(:has(.ui-linked-scenes.is-linked))
+  .ui-plot:not([data-kind='lunarOrbit'])
+  #stage {
+  display: block;
+  background: var(--design-plot);
+}
+
+html body.obs-hud-lab[data-obs-sky-view='observer']:not(.scene-builder-active):not(.obs-dock-away):not(.workspace-active):not(:has(.workspace-active)):not(:has(.ui-linked-scenes.is-linked))
+  .ui-plot:not([data-kind='lunarOrbit'])
+  #stage {
+  background: var(--obs-observer-ground, #203e35) !important;
+}
+
+html body.obs-hud-lab:not(.scene-builder-active):not(.obs-dock-away):not(.workspace-active):not(:has(.workspace-active)):not(:has(.ui-linked-scenes.is-linked))
+  .ui-plot:not([data-kind='lunarOrbit'])
+  #stage
+  > #sky {
+  height: calc(100% - var(--obs-sky-bottom-pad, var(--time-workbench-space, 138px))) !important;
+  flex: 0 0 auto !important;
+}
+
+/* Keep 俯视 ('top') radius proportional to cleared height so '南' (180°) never clips */
+html body.obs-hud-lab[data-obs-sky-view='top']:not(.scene-builder-active):not(.obs-dock-away):not(.workspace-active):not(:has(.workspace-active)):not(:has(.ui-linked-scenes.is-linked))
+  .ui-plot:not([data-kind='lunarOrbit'])
+  #stage
+  > #sky {
+  max-width: calc((100dvh - var(--obs-sky-bottom-pad, var(--time-workbench-space, 138px))) * 1.04) !important;
+  margin-inline: auto !important;
+}
+
+/* Dynamic badge / key / reset avoidance when sheets or dock snap to corners */
+html body.obs-hud-lab:has(.ui-parameters.obs-sheet-open[data-obs-sheet='location']:not([data-obs-floated='true']))
+  .ui-plot
+  .stage-top {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html body.obs-hud-lab:has(.ui-parameters.obs-sheet-open[data-obs-floated='true']:not([data-obs-snap-corner='top-right']))
+  .ui-plot
+  :is(#viewReset, #resetView, .view-reset) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+html body.obs-hud-lab[data-obs-dock-snap='bottom-left'] .ui-plot .stage-key {
+  bottom: var(--time-workbench-space, 138px) !important;
+  max-width: calc(100vw - 36px);
+}
+
+html body.obs-hud-lab .ui-plot #stage > .observer-explanation-button:not([hidden]) {
+  position: absolute;
+  left: 16px;
+  bottom: 18px;
+  z-index: 9;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  background: var(--hud-bg) !important;
+  color: var(--hud-ink) !important;
+  border: 1px solid var(--hud-border) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--hud-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html body.obs-hud-lab[data-obs-dock-snap='bottom-left'] .ui-plot #stage > .observer-explanation-button:not([hidden]) {
+  bottom: calc(var(--time-workbench-space, 138px) + 4px) !important;
+}
+
+@media (max-width: 1023px) {
+  html body.obs-hud-lab .ui-plot #stage > .observer-explanation-button:not([hidden]) {
+    bottom: calc(var(--time-workbench-space, 138px) + 4px);
+  }
+}
+
+
