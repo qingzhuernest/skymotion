@@ -1,9 +1,15 @@
 /* ==========================================================================
-   SkyMotion 4.0 — Lab Full-Canvas Floating HUD Observatory (m3-lab.css)
-   100% full-bleed edge-to-edge canvas, 3 floating glass top HUD islands,
-   intent-filtered floating glass sheets (Location / Views / Layers / Telemetry
-   / Annotate), and collapsible floating bottom glass Time Dock.
+   SkyMotion Round 3 — Unified Lab & Sundial Apple Dark Observatory (m3-lab.css)
+   Unified dark canvas across all single & 2-6 pane diagrams, Apple Liquid Glass
+   HUD/sheets/timebar, Pro multi-viewport 3x2 desktop grid, Interactive Sundial
+   Apple Photos/FCP dark gallery pedestal + framed #f5efdf exhibit plate,
+   zero double-nested boxes, and fixes for Bugs #1, #2, #3, #4, #6, and #8.
    ========================================================================== */
+
+:root {
+  --time-workbench-space: 138px;
+  --obs-hud-bottom: 58px;
+}
 
 html body.obs-hud-lab {
   overflow: hidden;
@@ -23,21 +29,17 @@ html body.obs-hud-lab .ui-shell {
   background: var(--design-plot);
 }
 
-html body.obs-hud-lab.obs-framed-view #labShell,
-html body.obs-hud-lab.obs-framed-view .ui-shell {
-  background: var(--obs-bg);
-}
-
 html body.obs-hud-lab .ui-heading,
 html body.obs-hud-lab .ui-viewbar,
 html body.obs-hud-lab .ui-parameters > h2,
 html body.obs-hud-lab .ui-parameters > .motion-menu-header,
 html body.obs-hud-lab .ui-parameters .motion-menu-toggle,
+html body.obs-hud-lab .motion-menu-edge,
 html body.obs-hud-lab #stage > .diagram-tool-launch {
   display: none !important;
 }
 
-/* 100% Full-Viewport Edge-to-Edge Canvas Stage */
+/* 100% Full-Viewport Edge-to-Edge Dark Canvas Stage */
 html body.obs-hud-lab .ui-grid {
   position: relative;
   width: 100%;
@@ -69,39 +71,207 @@ html body.obs-hud-lab .ui-plot {
   box-sizing: border-box;
 }
 
-/* Framed diagrams & Multi-pane cleanly clear the floating top HUD & bottom Time Dock */
-html body.obs-hud-lab.obs-framed-view .ui-plot,
-html body.obs-hud-lab.obs-framed-view .workspace-active .ui-plot {
-  background: var(--obs-bg);
-  padding: 62px 14px 128px !important;
+/* Padded single diagrams keep deep-dark scientific canvas while clearing HUD & Time Dock */
+html body.obs-hud-lab.obs-stage-padded .ui-plot {
+  background: var(--design-plot);
+  padding: 62px 14px var(--time-workbench-space, 138px) !important;
   gap: 10px !important;
   overflow: auto;
 }
 
-html body.obs-hud-lab.obs-framed-view.obs-dock-minimized .ui-plot,
-html body.obs-hud-lab.obs-framed-view.obs-dock-minimized .workspace-active .ui-plot {
-  padding-bottom: 64px !important;
+/* Prevent white slab behind Earth globe/world map even in Light fallback */
+html body.obs-hud-lab .ui-plot #sunContextContent {
+  background: var(--design-plot) !important;
+}
+
+html body.obs-hud-lab .ui-plot .map-key {
+  color: var(--design-night-muted);
+}
+
+/* High-contrast legend dots on dark scientific canvases & glass sheets (U14) */
+html body.obs-hud-lab .observer-dot {
+  background: var(--obs-accent);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.72);
+}
+
+html body.obs-hud-lab[data-body='moon'] .stage .dot.sun-dot,
+html body.obs-hud-lab[data-body='moon'] .chart-panel .dot.sun-dot {
+  background: #b8ceff;
+}
+
+html body.obs-hud-lab .winter-dot {
+  background: #8ab4f8;
+}
+
+html body.obs-hud-lab .ui-plot > .solar-study-panel {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+html body.obs-hud-lab .ui-lunar-orbit .ui-plot {
+  padding: 0 !important;
+}
+
+/* ==========================================================================
+   APPLE PRO MULTI-VIEWPORT CHROME & DESKTOP/IPAD 5-6 PANE 3x2 GRID (U6)
+   ========================================================================== */
+html body.obs-hud-lab .workspace-active .ui-plot {
+  background: #050608;
+  padding: 62px 12px var(--time-workbench-space, 138px) !important;
+  gap: 10px !important;
+  overflow-y: auto;
+}
+
+:root[data-theme='light'] body.obs-hud-lab .workspace-active .ui-plot {
+  background: #ebedf0;
 }
 
 html body.obs-hud-lab .ui-diagram-card {
   border-radius: 12px;
-  border: 1px solid var(--obs-border);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--design-plot);
   overflow: hidden;
+  outline: none !important;
 }
 
-html body.obs-hud-lab .workspace-active .ui-diagram-card-head {
-  min-height: 30px !important;
-  padding: 4px 10px !important;
-  background: var(--obs-surface) !important;
-  border-bottom: 1px solid var(--obs-border-subtle) !important;
+:root[data-theme='light'] body.obs-hud-lab .ui-diagram-card {
+  border-color: rgba(15, 23, 34, 0.12);
 }
 
-html body.obs-hud-lab .workspace-active .ui-diagram-card-head > h2 {
-  font-size: 12px !important;
+html body.obs-hud-lab .workspace-active .ui-diagram-card[data-workspace-current='true'] {
+  outline: none !important;
+  border-color: color-mix(in srgb, var(--obs-accent) 60%, rgba(255, 255, 255, 0.18)) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--obs-accent) 28%, transparent);
+}
+
+:root[data-theme='light'] body.obs-hud-lab .workspace-active .ui-diagram-card[data-workspace-current='true'] {
+  border-color: var(--obs-accent) !important;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--obs-accent) 42%, transparent);
+}
+
+html body.obs-hud-lab .workspace-active .ui-diagram-card-head,
+html body.obs-hud-lab .ui-geometry-card .ui-diagram-card-head {
+  min-height: 28px !important;
+  height: auto;
+  padding: 2px 10px !important;
+  background: rgba(20, 21, 26, 0.86) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: #f5f5f7 !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+:root[data-theme='light'] body.obs-hud-lab .workspace-active .ui-diagram-card-head,
+:root[data-theme='light'] body.obs-hud-lab .ui-geometry-card .ui-diagram-card-head {
+  background: rgba(245, 245, 247, 0.9) !important;
+  border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+  color: #1d1d1f !important;
+}
+
+html body.obs-hud-lab .workspace-active .ui-diagram-card-head > h2,
+html body.obs-hud-lab .ui-geometry-card .ui-diagram-card-head > h2 {
+  font-size: 11.5px !important;
   font-weight: 600 !important;
+  color: inherit !important;
 }
 
-/* Quiet native canvas overlays so the celestial sphere stays the undisputed hero */
+html body.obs-hud-lab .workspace-active .ui-diagram-card-head > button,
+html body.obs-hud-lab .workspace-active .ui-diagram-card-head > .diagram-tool-launch,
+html body.obs-hud-lab .ui-geometry-card .ui-diagram-card-head > #resetGeometryView {
+  min-height: 22px !important;
+  height: 22px !important;
+  padding: 0 8px !important;
+  border-radius: 6px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #f5f5f7 !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme='light'] body.obs-hud-lab .workspace-active .ui-diagram-card-head > button,
+:root[data-theme='light'] body.obs-hud-lab .workspace-active .ui-diagram-card-head > .diagram-tool-launch,
+:root[data-theme='light'] body.obs-hud-lab .ui-geometry-card .ui-diagram-card-head > #resetGeometryView {
+  border-color: rgba(0, 0, 0, 0.1) !important;
+  background: rgba(0, 0, 0, 0.05) !important;
+  color: #1d1d1f !important;
+}
+
+html body.obs-hud-lab .workspace-active .ui-diagram-card-head > button:hover,
+html body.obs-hud-lab .workspace-active .ui-diagram-card-head > .diagram-tool-launch:hover,
+html body.obs-hud-lab .ui-geometry-card .ui-diagram-card-head > #resetGeometryView:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+
+:root[data-theme='light'] body.obs-hud-lab .workspace-active .ui-diagram-card-head > button:hover,
+:root[data-theme='light'] body.obs-hud-lab .workspace-active .ui-diagram-card-head > .diagram-tool-launch:hover,
+:root[data-theme='light'] body.obs-hud-lab .ui-geometry-card .ui-diagram-card-head > #resetGeometryView:hover {
+  background: rgba(0, 0, 0, 0.1) !important;
+}
+
+html body.obs-hud-lab .workspace-pane-tools > button {
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  border-radius: 7px !important;
+}
+
+html body.obs-hud-lab .workspace-pane-tools select {
+  height: 28px !important;
+  min-height: 28px !important;
+  border-radius: 7px !important;
+}
+
+@media (min-width: 900px) {
+  html body.obs-hud-lab .workspace-active .ui-plot[data-workspace-many='true']:not([data-workspace-focus='true']) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(150px, 1fr)) !important;
+    grid-auto-rows: minmax(150px, 1fr) !important;
+  }
+
+  html body.obs-hud-lab .workspace-active .ui-plot[data-workspace-many='true'] .workspace-divider {
+    display: none !important;
+  }
+}
+
+/* Lab 3D Compare Split (.ui-linked-scenes.is-linked) */
+html body.obs-hud-lab .ui-linked-scenes.is-linked {
+  grid-template-rows: minmax(0, 1fr) !important;
+  background: var(--design-plot);
+}
+
+html body.obs-hud-lab .ui-linked-scenes.is-linked > .ui-linked-note {
+  position: fixed;
+  top: 60px;
+  left: 14px;
+  z-index: 38;
+  max-width: calc(50vw - 28px);
+  border: 1px solid var(--hud-border) !important;
+  border-radius: 10px;
+  background: var(--hud-bg) !important;
+  color: var(--hud-muted) !important;
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
+  box-shadow: var(--hud-shadow);
+  padding: 4px 10px !important;
+}
+
+html body.obs-hud-lab .ui-linked-scenes.is-linked > .ui-plot {
+  grid-row: 1 !important;
+  background: var(--design-plot) !important;
+  padding: 94px 12px var(--time-workbench-space, 138px) !important;
+}
+
+html body.obs-hud-lab .ui-linked-scenes.is-linked > .ui-linked-space {
+  grid-row: 1 !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ==========================================================================
+   CANVAS OVERLAYS, #viewReset DARK GLASS FIX & PANE-LOCAL INSETS (U15)
+   ========================================================================== */
 html body.obs-hud-lab .ui-plot .stage-top {
   top: 62px !important;
   left: 16px !important;
@@ -114,58 +284,86 @@ html body.obs-hud-lab .ui-plot .stage-top #viewHint {
 }
 
 html body.obs-hud-lab .ui-plot .stage-top .scene-badge {
-  opacity: 0.56;
+  opacity: 0.62;
   font-size: 11px;
   padding: 2px 9px;
 }
 
 html body.obs-hud-lab .ui-plot .stage-key {
-  bottom: 126px !important;
+  bottom: var(--time-workbench-space, 138px) !important;
   left: 16px !important;
-  opacity: 0.55;
+  opacity: 0.62;
   font-size: 11px;
 }
 
+@media (min-width: 1024px) {
+  html body.obs-hud-lab .ui-plot .stage-key {
+    bottom: 18px !important;
+    left: 16px !important;
+    max-width: calc((100vw - min(610px, 100vw - 24px)) / 2 - 28px);
+  }
+}
+
+html body.obs-hud-lab .ui-plot #viewReset,
 html body.obs-hud-lab .ui-plot #resetView,
 html body.obs-hud-lab .ui-plot .view-reset {
-  bottom: 126px !important;
+  top: 62px !important;
   right: 16px !important;
-  border-radius: 8px;
-  min-height: 28px;
-  padding: 3px 10px;
-  font-size: 11.5px;
-  font-weight: 500;
+  bottom: auto !important;
+  border-radius: 8px !important;
+  min-height: 28px !important;
+  padding: 3px 10px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
   background: var(--hud-bg) !important;
   color: var(--hud-ink) !important;
   border: 1px solid var(--hud-border) !important;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 
-html body.obs-hud-lab.obs-observer-dock .ui-plot .stage-key,
-html body.obs-hud-lab.obs-observer-dock .ui-plot #resetView,
-html body.obs-hud-lab.obs-observer-dock .ui-plot .view-reset {
-  bottom: 174px !important;
-}
-
-html body.obs-hud-lab.obs-dock-minimized .ui-plot .stage-key,
-html body.obs-hud-lab.obs-dock-minimized .ui-plot #resetView,
-html body.obs-hud-lab.obs-dock-minimized .ui-plot .view-reset {
-  bottom: 62px !important;
-}
-
+html body.obs-hud-lab .ui-plot #viewReset:hover,
 html body.obs-hud-lab .ui-plot #resetView:hover,
 html body.obs-hud-lab .ui-plot .view-reset:hover {
   background: var(--hud-well-active) !important;
-  color: #ffffff !important;
+  color: var(--hud-well-active-ink) !important;
 }
 
-html body.obs-hud-lab:has(.ui-parameters.obs-sheet-open:not([data-obs-sheet='location']):not([data-obs-sheet='views'])) .ui-plot :is(#resetView, .view-reset) {
+html body.obs-hud-lab:has(.ui-parameters.obs-sheet-open:not([data-obs-sheet='location']):not([data-obs-sheet='views'])) .ui-plot :is(#viewReset, #resetView, .view-reset) {
   opacity: 0;
   pointer-events: none;
 }
 
+/* Pane-local compact insets inside multi-pane & 3D compare (eliminates 白昼 / 太阳轨迹 overlap) */
+html body.obs-hud-lab .workspace-active .ui-plot .stage-top,
+html body.obs-hud-lab .ui-linked-scenes.is-linked .ui-plot .stage-top {
+  top: 8px !important;
+  left: 10px !important;
+  right: 10px !important;
+}
+
+html body.obs-hud-lab .workspace-active .ui-plot .stage-key,
+html body.obs-hud-lab .ui-linked-scenes.is-linked .ui-plot .stage-key {
+  bottom: 8px !important;
+  left: 10px !important;
+  max-width: calc(100% - 106px);
+  font-size: 10.5px;
+  gap: 6px;
+}
+
+html body.obs-hud-lab .workspace-active .ui-plot :is(#viewReset, #resetView, .view-reset),
+html body.obs-hud-lab .ui-linked-scenes.is-linked .ui-plot :is(#viewReset, #resetView, .view-reset) {
+  top: auto !important;
+  bottom: 8px !important;
+  right: 10px !important;
+  min-height: 24px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+}
+
 /* ==========================================================================
-   FLOATING TOP GLASS HUD (3 Airy Floating Islands)
+   FLOATING APPLE LIQUID GLASS TOP HUD (3 Airy Islands)
    ========================================================================== */
 html body.obs-hud-lab header#m3StageToolbar.obs-top-hud,
 .obs-top-hud {
@@ -195,11 +393,11 @@ html body.obs-hud-lab header#m3StageToolbar.obs-top-hud,
   align-items: center;
   gap: 3px;
   padding: 4px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--hud-bg);
   border: 1px solid var(--hud-border);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
   box-shadow: var(--hud-shadow);
   color: var(--hud-ink);
   min-width: 0;
@@ -212,48 +410,8 @@ html body .obs-hud-icon-btn {
   justify-content: center;
 }
 
-html body.m3-annotating .m3-stage-annotate-btn,
-html body .m3-stage-annotate-btn[aria-pressed='true'] {
-  background: var(--design-tertiary-container) !important;
-  color: var(--design-on-tertiary-container) !important;
-  border-color: color-mix(in srgb, var(--design-tertiary) 45%, transparent) !important;
-  font-weight: 600 !important;
-}
-
-.obs-annotate-pill {
-  position: fixed;
-  top: 62px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 41;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 5px 8px 5px 14px;
-  border-radius: 999px;
-  background: var(--design-tertiary-container);
-  border: 1px solid color-mix(in srgb, var(--design-tertiary) 35%, transparent);
-  color: var(--design-on-tertiary-container);
-  font-size: 12px;
-  font-weight: 600;
-  box-shadow: var(--hud-shadow);
-}
-
-.m3-annotate-done {
-  min-height: 24px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 0;
-  background: var(--obs-accent);
-  color: var(--obs-on-accent);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 /* ==========================================================================
-   INTENT-FILTERED FLOATING GLASS SHEET (.ui-parameters)
-   Dark frosted glass over dark sky; light frosted glass over light diagrams!
+   INTENT-FILTERED APPLE LIQUID GLASS SHEET (.ui-parameters)
    ========================================================================== */
 html body.obs-hud-lab .ui-parameters {
   position: fixed;
@@ -261,13 +419,16 @@ html body.obs-hud-lab .ui-parameters {
   right: 12px;
   width: 308px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 208px);
+  max-height: calc(100dvh - var(--time-workbench-space, 138px) - 72px);
   padding: 0 14px 16px;
   margin: 0;
   box-sizing: border-box;
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--obs-surface);
-  border: 1px solid var(--obs-border);
+  color: var(--obs-ink);
+  border: 1px solid var(--hud-border);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
   box-shadow: var(--hud-shadow);
   overflow-y: auto;
   z-index: 48;
@@ -277,13 +438,29 @@ html body.obs-hud-lab .ui-parameters {
 }
 
 html body.obs-hud-lab.obs-dock-minimized .ui-parameters {
-  max-height: calc(100dvh - 134px);
+  max-height: calc(100dvh - var(--time-workbench-space, 76px) - 72px);
 }
 
+html body.obs-hud-lab .ui-shell.motion-rail-collapsed .ui-parameters.obs-sheet-open,
 html body.obs-hud-lab .ui-parameters.obs-sheet-open,
 html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-editor-view='views'] {
   display: flex !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
   animation: obsSheetIn 180ms var(--m3-ease-exp);
+}
+
+html body.obs-hud-lab .ui-shell.motion-rail-collapsed .ui-parameters.obs-sheet-open {
+  overflow-y: auto;
+  border: 1px solid var(--hud-border);
+}
+
+html body.obs-hud-lab .ui-shell.motion-rail-collapsed .ui-parameters.obs-sheet-open:not([data-obs-sheet='views']) {
+  transform: none;
+}
+
+html body.obs-hud-lab .ui-shell.motion-rail-collapsed .ui-parameters.obs-sheet-open:not([data-obs-sheet='annotate']:has(> .dt-panel.dt-docked:not([hidden]))) {
+  padding: 0 14px 16px;
 }
 
 /* Left-anchor Location sheet right underneath city pill */
@@ -323,13 +500,13 @@ html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='views'] {
   }
 }
 
-/* Remove redundant top accordion header when sheet title already names the section! */
+/* Remove redundant top accordion header when sheet title already names the section */
 html body.obs-hud-lab .ui-parameters[data-obs-sheet='location'] #conditionsMenu > summary,
 html body.obs-hud-lab .ui-parameters[data-obs-sheet='layers'] #displayMenu > summary {
   display: none !important;
 }
 
-/* Intent Filtering — Show ONLY the exact controls relevant to the tapped HUD pill! */
+/* Intent Filtering — Show ONLY the exact controls relevant to the tapped HUD pill */
 .obs-views-quickbar {
   display: none;
 }
@@ -363,6 +540,16 @@ html body.obs-hud-lab .ui-parameters :is(.workbench-content-row, .workbench-sett
   box-shadow: none !important;
 }
 
+html body.obs-hud-lab .ui-parameters .workbench-content-row > button.workbench-add-view {
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 !important;
+  align-self: center;
+  justify-self: center;
+}
+
 html body.obs-hud-lab .ui-parameters :is(.workbench-content-row, .workbench-setting-row, .workbench-viewpoints) > button:hover {
   background: var(--obs-well) !important;
 }
@@ -373,6 +560,11 @@ html body.obs-hud-lab .ui-parameters :is(.workbench-content-row, .workbench-sett
   font-weight: 600 !important;
 }
 
+/* Keep 搭建实验 (Scene Builder) directly visible & 1-click reachable in Views sheet (U17) */
+html body.obs-hud-lab[data-page='diagrams']:not(.customization-active) #workbenchViews [data-diagram='sceneBuilder'] {
+  display: inline-flex !important;
+}
+
 .ui-parameters:not([data-obs-sheet='telemetry']) #m3HeroGaugeCard,
 .ui-parameters:not([data-obs-sheet='telemetry']) .ui-readout,
 .ui-parameters:not([data-obs-sheet='telemetry']) .ui-model-details,
@@ -380,18 +572,54 @@ html body.obs-hud-lab .ui-parameters :is(.workbench-content-row, .workbench-sett
   display: none !important;
 }
 
+.ui-parameters:not([data-obs-sheet='layers']) .obs-layers-empty {
+  display: none !important;
+}
+
 .ui-parameters[data-obs-sheet='location'] > .ui-diagram-details,
-.ui-parameters[data-obs-sheet='layers'] > .ui-diagram-details,
 .ui-parameters[data-obs-sheet='location'] .controls > :not(#conditionsMenu):not(#modelMenu) {
   display: none !important;
 }
 
-.ui-parameters[data-obs-sheet='layers'] .controls > :not(#displayMenu) {
+/* Layers sheet shows display switches AND active diagram-specific interactive controls */
+.ui-parameters[data-obs-sheet='layers'] .controls > :not(#displayMenu),
+.ui-parameters[data-obs-sheet='layers'] > .ui-diagram-details[data-for='skyPanel'] > :not(.model-explanation),
+.ui-parameters[data-obs-sheet='layers'] > .ui-diagram-details[data-for='skyPanel'] .model-explanation > :not(#observerControls),
+.ui-parameters[data-obs-sheet='layers'] > .ui-diagram-details[data-for='contextPanel'] .globe-notes > details {
   display: none !important;
 }
 
-.ui-parameters[data-obs-sheet='telemetry'] .controls {
+/* Telemetry sheet stays focused on live hero telemetry & calculation/explanation notes across ALL views (U26) */
+.ui-parameters[data-obs-sheet='telemetry'] .controls,
+.ui-parameters[data-obs-sheet='telemetry'] > .ui-diagram-details:not([data-for='skyPanel']),
+.ui-parameters[data-obs-sheet='telemetry'] > .ui-diagram-details[data-for='skyPanel'] #observerControls {
   display: none !important;
+}
+
+html body.obs-hud-lab .ui-parameters[data-obs-sheet='telemetry'] > .ui-diagram-details[data-for='skyPanel'][hidden] {
+  display: block !important;
+}
+
+html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='telemetry'] {
+  width: 336px;
+}
+
+/* Bug #8 Fix — Annotate sheet flush docking when .dt-panel.dt-docked is visible (eliminates 16px bottom gap) */
+html body.obs-hud-lab .ui-parameters[data-obs-sheet='annotate']:has(> .dt-panel.dt-docked:not([hidden])) {
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden;
+}
+
+html body.obs-hud-lab .ui-parameters[data-obs-sheet='annotate']:has(> .dt-panel.dt-docked:not([hidden])) > .obs-sheet-header {
+  display: none !important;
+}
+
+/* Restore .obs-sheet-header (title & close) in Scene Builder & empty-annotate sheets (beats diagram-tools.css:596 (0,9,1)) */
+html body.obs-hud-lab.m3-lab-reboot .ui-parameters.obs-sheet-open.dt-navigation-ready[data-editor-view='references']:not(:has(> .dt-panel.dt-docked:not([hidden]))) > .obs-sheet-header,
+html body.obs-hud-lab dialog.ui-parameter-drawer[open] .ui-parameters.dt-navigation-ready[data-editor-view='references']:not(:has(> .dt-panel.dt-docked:not([hidden]))) > .obs-sheet-header,
+html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='annotate']:not(:has(> .dt-panel.dt-docked:not([hidden]))) > .obs-sheet-header {
+  display: flex !important;
 }
 
 .ui-parameters[data-obs-sheet='location'] .workbench-more,
@@ -401,22 +629,166 @@ html body.obs-hud-lab .ui-parameters :is(.workbench-content-row, .workbench-sett
   display: none !important;
 }
 
-html body.obs-hud-lab.obs-full-sky .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.active):not([aria-pressed='true']) {
+/* Clean flattened Sundial playback speed/loop extra block inside #workbenchMore (U13) */
+html body.obs-hud-lab .ui-parameters .workbench-extra {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 2px 0 8px;
+  border-bottom: 1px solid var(--obs-border-subtle);
+}
+
+html body.obs-hud-lab .ui-parameters .workbench-extra > label {
+  white-space: nowrap;
+  gap: 8px;
+}
+
+html body.obs-hud-lab .ui-parameters .workbench-extra > label:has(.md-choice-field) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+html body.obs-hud-lab .ui-parameters .workbench-more > p {
+  margin: 0;
+  padding: 6px 0 8px;
+  font-size: 12px;
+  color: var(--obs-muted);
+}
+
+.obs-layers-empty {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--obs-border);
+  background: var(--obs-surface-subtle);
+  color: var(--obs-muted);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+/* ==========================================================================
+   ZERO DOUBLE-NESTED BOXES & APPLE UISegmentedControl SWITCHES
+   ========================================================================== */
+html body.obs-hud-lab .ui-parameters > .ui-diagram-details,
+html body.obs-hud-lab .ui-parameters .ui-diagram-details .panel {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 2px 0 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Consistent muted label hierarchy inside floating sheets (U20) */
+html body.obs-hud-lab .ui-parameters label.field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--obs-muted);
+  margin: 4px 0 2px;
+}
+
+/* Prevent Rise/Set azimuth direction split (58.8° · 东北) inside narrow sheet cards (U24) */
+html body.obs-hud-lab .ui-parameters .ui-diagram-details .event-values button strong {
+  font-size: 14.5px !important;
+  line-height: 1.35 !important;
+  white-space: nowrap;
+}
+
+/* Crisp 8px Buttons inside Observatory Sheets (excludes segmented control groups) */
+html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button) {
   background: var(--obs-surface-subtle) !important;
   color: var(--obs-ink) !important;
   border: 1px solid var(--obs-border) !important;
-  border-radius: 9px !important;
-  min-height: 34px !important;
-  padding: 5px 12px !important;
+  border-radius: 8px !important;
+  min-height: 32px !important;
+  padding: 5px 11px !important;
   font-size: 12.5px !important;
   font-weight: 500 !important;
+  box-shadow: none !important;
 }
 
-html body.obs-hud-lab.obs-full-sky .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.active):not([aria-pressed='true']):hover {
+html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):hover {
   background: var(--obs-well) !important;
 }
 
-html body.obs-hud-lab.obs-full-sky .ui-parameters .md-connected-choice > button:not([aria-pressed='true']):not(.active) {
+html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:is(.active, [aria-pressed='true']):not(.m3-choice-pill):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button) {
+  background: var(--obs-accent-soft) !important;
+  color: var(--obs-accent) !important;
+  border-color: color-mix(in srgb, var(--obs-accent) 45%, var(--obs-border)) !important;
+  font-weight: 600 !important;
+}
+
+/* Apple UISegmentedControl groove for .context-view-switch / .globe-drag-options / .model-switch (beats #uiEarthSettings) */
+html body.obs-hud-lab .ui-parameters #uiEarthSettings .context-view-switch,
+html body.obs-hud-lab .ui-parameters :is(.context-view-switch, .globe-drag-options, .model-switch) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100% !important;
+  gap: 2px !important;
+  padding: 3px !important;
+  margin: 0 0 10px !important;
+  border-radius: 10px !important;
+  background: var(--obs-well) !important;
+  border: 1px solid var(--obs-border-subtle) !important;
+  box-sizing: border-box;
+}
+
+html body.obs-hud-lab .ui-parameters #uiEarthSettings .context-view-switch > button,
+html body.obs-hud-lab .ui-parameters :is(.context-view-switch, .globe-drag-options, .model-switch) > button {
+  min-height: 28px !important;
+  padding: 4px 8px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--obs-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  white-space: nowrap !important;
+}
+
+html body.obs-hud-lab .ui-parameters #uiEarthSettings .context-view-switch > button:is(.active, [aria-pressed='true']),
+html body.obs-hud-lab .ui-parameters :is(.context-view-switch, .globe-drag-options, .model-switch) > button:is(.active, [aria-pressed='true']) {
+  background: var(--obs-well-active) !important;
+  color: var(--obs-ink) !important;
+  font-weight: 600 !important;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.28),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+html[data-theme='dark']:not([data-custom-surface='true']) body.obs-hud-lab .ui-parameters #uiEarthSettings .context-view-switch > button:is(.active, [aria-pressed='true']),
+html[data-theme='dark']:not([data-custom-surface='true']) body.obs-hud-lab .ui-parameters :is(.context-view-switch, .globe-drag-options, .model-switch) > button:is(.active, [aria-pressed='true']) {
+  color: #ffffff !important;
+}
+
+:root[data-theme='dark'][data-contrast='high']:not([data-custom-surface='true']) body.obs-hud-lab .ui-parameters #uiEarthSettings .context-view-switch > button:is(.active, [aria-pressed='true']),
+:root[data-theme='dark'][data-contrast='high']:not([data-custom-surface='true']) body.obs-hud-lab .ui-parameters :is(.context-view-switch, .globe-drag-options, .model-switch) > button:is(.active, [aria-pressed='true']) {
+  background: #3a3a44 !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 0 0 1.5px var(--obs-accent),
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+:root[data-theme='light'][data-contrast='high']:not([data-custom-surface='true']) body.obs-hud-lab .ui-parameters #uiEarthSettings .context-view-switch > button:is(.active, [aria-pressed='true']),
+:root[data-theme='light'][data-contrast='high']:not([data-custom-surface='true']) body.obs-hud-lab .ui-parameters :is(.context-view-switch, .globe-drag-options, .model-switch) > button:is(.active, [aria-pressed='true']) {
+  background: #ffffff !important;
+  color: #000000 !important;
+  box-shadow:
+    0 0 0 1.5px var(--obs-accent),
+    0 1px 2px rgba(0, 0, 0, 0.14) !important;
+}
+
+:root[data-custom-surface='true'][data-contrast='high'] body.obs-hud-lab .ui-parameters #uiEarthSettings .context-view-switch > button:is(.active, [aria-pressed='true']),
+:root[data-custom-surface='true'][data-contrast='high'] body.obs-hud-lab .ui-parameters :is(.context-view-switch, .globe-drag-options, .model-switch) > button:is(.active, [aria-pressed='true']) {
+  box-shadow:
+    0 0 0 1.5px var(--obs-accent),
+    0 1px 3px rgba(0, 0, 0, 0.22) !important;
+}
+
+html body.obs-hud-lab .ui-parameters .md-connected-choice > button:not([aria-pressed='true']):not(.active) {
   background: transparent !important;
   border: 0 !important;
   color: var(--obs-muted) !important;
@@ -424,21 +796,207 @@ html body.obs-hud-lab.obs-full-sky .ui-parameters .md-connected-choice > button:
   padding: 3px 10px !important;
 }
 
-html body.obs-hud-lab.obs-full-sky .ui-parameters .ui-diagram-details :is(details, .model-explanation, .observer-controls),
-html body.obs-hud-lab.obs-full-sky .ui-parameters :is(.ui-model-details, .ui-information) {
-  background: transparent !important;
-  border-color: var(--obs-border-subtle) !important;
-  color: var(--obs-muted) !important;
-  padding-inline: 0 !important;
+/* Prevent horizontal clipping on long Chinese segmented labels inside narrow sheets */
+html body.obs-hud-lab .ui-parameters .ui-diagram-details .md-choice-field .md-choice-buttons {
+  display: grid !important;
+  grid-auto-flow: row !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 2px;
 }
 
-html body.obs-hud-lab.obs-full-sky .ui-parameters .ui-diagram-details details > summary,
-html body.obs-hud-lab.obs-full-sky .ui-parameters :is(.ui-model-details, .ui-information) > summary {
+html body.obs-hud-lab .ui-parameters .ui-diagram-details .md-choice-field .md-choice-buttons > button.m3-choice-pill {
+  white-space: normal !important;
+  text-align: left !important;
+  justify-content: flex-start !important;
+  padding: 6px 10px !important;
+  line-height: 1.35 !important;
+  min-height: 30px !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+html body.obs-hud-lab .ui-parameters .solar-study-controls {
+  margin: 0 !important;
+  padding: 8px 0 4px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+html body.obs-hud-lab .ui-parameters .solar-study-controls > h2 {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  margin: 0 0 10px !important;
+}
+
+/* Multi-Pane Layout Options & Share Block */
+html body.obs-hud-lab .ui-parameters .workspace-options {
+  padding: 8px 0 4px !important;
+}
+
+html body.obs-hud-lab .ui-parameters .workspace-layout-history {
+  width: 100%;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px !important;
+}
+
+html body.obs-hud-lab .ui-parameters .workspace-layout-history button {
+  flex-direction: row !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+
+html body.obs-hud-lab .ui-parameters .workspace-share {
+  padding: 8px 0 6px !important;
+}
+
+/* Docked Annotation Tools (.dt-panel.dt-docked — Bug #8 Concentric Flush Bottom) */
+html body.obs-hud-lab .ui-parameters .dt-panel.dt-docked {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  width: 100% !important;
+  overflow: hidden;
+}
+
+html body.obs-hud-lab .ui-parameters .dt-docked .dt-head {
+  padding: 10px 10px 10px 14px !important;
+  border-bottom: 1px solid var(--obs-border-subtle);
+}
+
+html body.obs-hud-lab .ui-parameters .dt-docked .dt-scroll {
+  background: transparent !important;
+  padding: 10px 14px !important;
+  border-top: 0 !important;
+}
+
+html body.obs-hud-lab .ui-parameters .dt-docked .dt-footer {
+  background: var(--obs-surface-subtle) !important;
+  border-top: 1px solid var(--obs-border-subtle) !important;
+  border-radius: 0 0 15px 15px;
+  padding: 10px 14px !important;
+  margin: 0 !important;
+}
+
+/* ==========================================================================
+   SCENE BUILDER SURFACE HUD & .sb-controls READABILITY FIX (Bug #1)
+   ========================================================================== */
+html body.obs-hud-lab.scene-builder-active .sb-toolbar {
+  inset: 62px auto auto 16px !important;
+  gap: 6px !important;
+}
+
+html body.obs-hud-lab.scene-builder-active .sb-toolbar > div {
+  background: var(--hud-bg) !important;
+  border: 1px solid var(--hud-border) !important;
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
+  border-radius: 12px !important;
+  padding: 3px !important;
+  gap: 2px !important;
+  box-shadow: var(--hud-shadow);
+}
+
+html body.obs-hud-lab.scene-builder-active .sb-toolbar button {
+  min-height: 28px !important;
+  padding: 3px 10px !important;
+  border-radius: 8px !important;
+  border: 0 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--hud-ink) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+html body.obs-hud-lab.scene-builder-active .sb-toolbar button:hover {
+  background: var(--hud-well) !important;
+}
+
+html body.obs-hud-lab.scene-builder-active .sb-toolbar button[aria-pressed='true'] {
+  background: var(--hud-well-active) !important;
+  color: var(--hud-well-active-ink) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+html body.obs-hud-lab.scene-builder-active .sb-hud {
+  inset: 108px 16px auto !important;
+}
+
+html body.obs-hud-lab.scene-builder-active .sb-footer {
+  inset: auto auto var(--time-workbench-space, 138px) 16px !important;
+  max-width: calc(100vw - 360px);
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls {
+  padding: 8px 0 18px !important;
+  color: var(--obs-ink) !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls > h2:first-of-type {
+  display: none !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls :is(
+  h2,
+  h3,
+  .sb-inline,
+  .sb-options label,
+  .sb-lock,
+  .sb-examples summary,
+  .sb-tool-section summary
+) {
+  color: var(--obs-ink) !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls h3 {
+  font-size: 13px !important;
+  margin: 16px 0 8px !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls :is(
+  .sb-intro,
+  .sb-fields label,
+  .sb-records,
+  .sb-model-note,
+  .sb-status,
+  .sb-object small
+) {
+  color: var(--obs-muted) !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls input:not([type='checkbox']):not([type='range']):not([type='radio']),
+html body.obs-hud-lab .ui-parameters .sb-controls select {
+  background: var(--obs-surface-subtle) !important;
+  color: var(--obs-ink) !important;
+  border-color: var(--obs-border) !important;
+}
+
+html body.obs-hud-lab .ui-parameters .sb-controls input[type='checkbox'] {
+  accent-color: var(--obs-accent);
+}
+
+/* Unconditionally flatten nested disclosures/explanations & .analemma-controls across ALL diagram views (U23) */
+html body.obs-hud-lab .ui-parameters .ui-diagram-details :is(details, .model-explanation, .observer-controls, .analemma-controls, .analemma-advanced),
+html body.obs-hud-lab .ui-parameters :is(.ui-model-details, .ui-information) {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--obs-muted) !important;
+  padding: 0 !important;
+}
+
+html body.obs-hud-lab .ui-parameters .ui-diagram-details details > summary,
+html body.obs-hud-lab .ui-parameters :is(.ui-model-details, .ui-information) > summary {
   background: var(--obs-surface-subtle) !important;
   color: var(--obs-ink) !important;
   border: 1px solid var(--obs-border-subtle) !important;
   border-radius: 9px !important;
-  padding: 8px 12px !important;
+  padding: 7px 11px !important;
   font-size: 12.5px !important;
   font-weight: 500 !important;
 }
@@ -450,18 +1008,21 @@ html body.obs-hud-lab.obs-full-sky .ui-parameters :is(.ui-model-details, .ui-inf
   gap: 8px;
 }
 
-.ui-parameters .toggle-row,
-.ui-parameters .overlay-toggle {
-  display: flex;
+html body.obs-hud-lab .ui-parameters .toggle-row,
+html body.obs-hud-lab .ui-parameters .overlay-toggle {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 28px;
+  gap: 10px !important;
+  min-height: 30px !important;
+  padding: 4px 0 !important;
   font-size: 13px;
   color: var(--obs-ink);
 }
 
-/* Telemetry Horizon Arc Card inside Telemetry Sheet */
+/* ==========================================================================
+   TELEMETRY HORIZON ARC CARD & BUG #6 / U24 3-COLUMN LABEL HYGIENE
+   ========================================================================== */
 .m3-hero-gauge-card {
   background: var(--obs-surface-subtle);
   color: var(--obs-ink);
@@ -505,37 +1066,54 @@ html body .m3-hero-value-host #altMetric {
 
 .m3-hero-stats {
   display: grid;
-  grid-template-columns: 1.28fr 1.05fr 0.92fr;
-  gap: 5px;
-  padding-top: 9px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 10px;
   border-top: 1px solid var(--obs-border-subtle);
 }
 
 .m3-hero-stat {
-  border-radius: 8px;
-  background: var(--obs-surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9px;
+  background: var(--obs-surface-subtle);
   border: 1px solid var(--obs-border-subtle);
-  padding: 6px 3px;
+  padding: 8px 4px;
   text-align: center;
   min-width: 0;
 }
 
 .m3-hero-stat-lbl {
   display: block;
+  width: 100%;
   font-size: 10.5px;
+  line-height: 1.3;
   color: var(--obs-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+html body .m3-hero-stat-val {
+  width: 100%;
+  min-width: 0;
 }
 
 html body .m3-hero-stat-val strong {
   display: block;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
+  line-height: 1.25;
   color: var(--obs-ink);
-  margin-top: 2px;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 html body .m3-readout-adopted,
@@ -544,7 +1122,7 @@ html body .ui-readout.m3-readout-adopted {
 }
 
 /* ==========================================================================
-   FLOATING BOTTOM GLASS TIME DOCK (Ultra-Compact Single-Deck Capsule)
+   FLOATING BOTTOM APPLE LIQUID GLASS TIME DOCK
    ========================================================================== */
 html body.obs-hud-lab .ui-timeline-host {
   position: fixed;
@@ -558,15 +1136,20 @@ html body.obs-hud-lab .ui-timeline-host {
 }
 
 html body.obs-hud-lab .time-workbench {
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--hud-bg);
   border: 1px solid var(--hud-border);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
   box-shadow: var(--hud-shadow);
   color: var(--hud-ink);
   padding: 7px 11px;
   gap: 5px;
+}
+
+html body.obs-hud-lab .time-workbench input[type='range'] {
+  height: 24px;
+  min-height: 24px;
 }
 
 html body.obs-hud-lab .time-workbench .workbench-top {
@@ -591,7 +1174,7 @@ html body.obs-hud-lab .time-workbench .workbench-calendar button {
   min-width: 26px !important;
   height: 26px !important;
   min-height: 26px !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   border: 1px solid var(--hud-border) !important;
   background: var(--hud-well) !important;
   color: var(--hud-ink) !important;
@@ -602,7 +1185,7 @@ html body.obs-hud-lab .time-workbench #workbenchClockInput {
   height: 26px !important;
   min-height: 26px !important;
   padding: 1px 7px !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   border: 1px solid var(--hud-border) !important;
   background: var(--hud-well) !important;
   color: var(--hud-ink) !important;
@@ -610,8 +1193,7 @@ html body.obs-hud-lab .time-workbench #workbenchClockInput {
   font-weight: 600 !important;
 }
 
-body.obs-full-sky .time-workbench input[type='date'],
-body.obs-full-sky .time-workbench input[type='time'] {
+:root[data-theme='dark']:not([data-custom-surface='true']) body.obs-hud-lab .time-workbench input:is([type='date'], [type='time']) {
   color-scheme: dark;
 }
 
@@ -625,14 +1207,18 @@ html body.obs-hud-lab .time-workbench #workbenchClockInput {
 }
 
 html body.obs-hud-lab .time-workbench #workbenchPlay {
+  width: auto !important;
+  min-width: 0 !important;
   min-height: 26px;
   padding: 2px 11px;
-  border-radius: 7px;
+  border-radius: 8px;
   background: var(--obs-accent);
   color: var(--obs-on-accent);
   font-size: 11.5px;
   font-weight: 600;
-  box-shadow: none;
+  white-space: nowrap;
+  flex: none;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
 }
 
 html body.obs-hud-lab .time-workbench #workbenchPlay[data-playing='true'] {
@@ -646,7 +1232,7 @@ html body.obs-hud-lab .time-workbench #obsDockToggle.obs-dock-toggle {
   height: 26px !important;
   min-height: 26px !important;
   padding: 0 !important;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   border: 1px solid var(--hud-border) !important;
   background: transparent !important;
   color: var(--hud-muted) !important;
@@ -668,10 +1254,6 @@ html body.obs-hud-lab .time-workbench #obsDockToggle.obs-dock-toggle:hover {
   transform: rotate(180deg);
 }
 
-.time-workbench.obs-dock-mini .workbench-main {
-  display: none !important;
-}
-
 .m3-dock-basis label {
   display: inline-flex;
   align-items: center;
@@ -683,11 +1265,16 @@ html body.obs-hud-lab .time-workbench #obsDockToggle.obs-dock-toggle:hover {
   min-width: 148px;
 }
 
-/* Single-Deck Smart Slider: Show ONLY active mode's slider (Clock vs Date)! */
+/* Single-Deck Smart Slider: Show ONLY active mode's slider (Clock vs Date) */
 html body.obs-hud-lab .time-workbench .workbench-main {
   display: block !important;
   grid-template-columns: minmax(0, 1fr) !important;
   padding-top: 2px;
+}
+
+/* Global #obsDockToggle collapse rule — placed AFTER .workbench-main with higher specificity (U7) */
+html body.obs-hud-lab .time-workbench.obs-dock-mini .workbench-main {
+  display: none !important;
 }
 
 html body.obs-hud-lab .time-workbench[data-obs-basis='clock'] #workbenchDatePanel {
@@ -718,15 +1305,18 @@ html body.obs-hud-lab .time-workbench #workbenchClockPanel .workbench-panel-head
   order: 2;
 }
 
+/* Auto-sized -5 min / +5 min stepper columns so EN labels never collide under slider track (U4) */
 html body.obs-hud-lab .time-workbench #workbenchClockPanel .workbench-clock-tools {
   order: 1;
-  grid-template-columns: 30px minmax(0, 1fr) 30px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 5px;
 }
 
 html body.obs-hud-lab .time-workbench .workbench-clock-tools button {
-  width: 30px;
-  min-width: 30px;
+  width: auto;
+  min-width: 32px;
+  padding: 0 6px;
+  white-space: nowrap;
   height: 22px;
   min-height: 22px;
   border-radius: 6px;
@@ -734,13 +1324,15 @@ html body.obs-hud-lab .time-workbench .workbench-clock-tools button {
   color: var(--hud-muted);
 }
 
-/* Observer Bearing Panel (仰望天空 面向方位) */
+/* Observer Bearing Panel (仰望天空 面向方位 — compact height & bottom divider, U15) */
 html body.obs-hud-lab .time-workbench #workbenchBearingPanel {
-  margin-top: 4px;
-  padding-top: 5px;
+  margin: 2px 0 4px;
+  padding: 4px 0 6px;
   border-top: 1px solid var(--hud-border);
+  border-bottom: 1px solid var(--hud-border);
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto !important;
   gap: 2px 8px;
   align-items: center;
 }
@@ -792,7 +1384,7 @@ html body.obs-hud-lab .time-workbench #workbenchBearingPanel .workbench-look-but
 
 html body.obs-hud-lab .time-workbench #workbenchBearingPanel .workbench-look-buttons button:hover {
   background: var(--hud-well-active) !important;
-  color: #ffffff !important;
+  color: var(--hud-well-active-ink) !important;
 }
 
 html body.obs-hud-lab .m3-dock-shortcuts {
@@ -831,6 +1423,166 @@ html body.obs-hud-lab .time-workbench .workbench-date-scale {
   position: static;
 }
 
+/* ==========================================================================
+   INTERACTIVE SUNDIAL — APPLE PHOTOS / FCP DARK GALLERY PEDESTAL (U1, U22)
+   Preserves warm parchment/bronze canvas untouched (#f5efdf plate backing
+   keeps 2D 盘面与安装 dark-brown text 100% legible over dark gallery).
+   ========================================================================== */
+html body.obs-hud-sundial #labShell,
+html body.obs-hud-sundial .ui-shell,
+html body.obs-hud-sundial .ui-plot {
+  background: radial-gradient(ellipse at 50% 48%, #16171c 0%, #0a0b0e 60%, #000000 100%) !important;
+}
+
+:root[data-theme='light'] body.obs-hud-sundial #labShell,
+:root[data-theme='light'] body.obs-hud-sundial .ui-shell,
+:root[data-theme='light'] body.obs-hud-sundial .ui-plot {
+  background: #f2f2f7 !important;
+}
+
+html body.obs-hud-sundial .ui-plot {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 66px 24px calc(var(--time-workbench-space, 138px) + 12px) !important;
+}
+
+html body.obs-hud-sundial .ui-plot > canvas {
+  background: #f5efdf;
+  width: min(100%, 980px) !important;
+  max-width: 980px !important;
+  height: 100% !important;
+  flex: 0 1 auto !important;
+  align-self: center !important;
+  margin-inline: auto !important;
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme='light'] body.obs-hud-sundial .ui-plot > canvas {
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+html body.obs-hud-sundial .ui-sundial-readout {
+  display: none !important;
+}
+
+html body.obs-hud-sundial #sundialCameraTools {
+  position: fixed;
+  bottom: var(--time-workbench-space, 138px);
+  right: 16px;
+  z-index: 40;
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
+  box-shadow: var(--hud-shadow);
+  transition: opacity 140ms ease;
+}
+
+/* Hide #sundialCameraTools cleanly when right-anchored Sundial sheet opens (U22) */
+html body.obs-hud-sundial:has(.ui-parameters.obs-sheet-open:not([data-obs-sheet='location'])) #sundialCameraTools {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html body.obs-hud-sundial #sundialCameraTools > div {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+html body.obs-hud-sundial #sundialCameraTools button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  min-height: 26px !important;
+  height: 26px !important;
+  padding: 0 9px !important;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--hud-muted) !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+html body.obs-hud-sundial #sundialCameraTools button:hover {
+  background: var(--hud-well) !important;
+  color: var(--hud-ink) !important;
+}
+
+html body.obs-hud-sundial #sundialCameraTools button[aria-pressed='true'] {
+  background: var(--hud-well-active) !important;
+  color: var(--hud-well-active-ink) !important;
+  border-color: var(--hud-border) !important;
+  font-weight: 600 !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Tuck .ui-sundial-hint into bottom-left dock margin so it NEVER covers warm plate or 南 label (U1) */
+html body.obs-hud-sundial .ui-sundial-hint {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 38;
+  max-width: calc((100vw - min(610px, 100vw - 24px)) / 2 - 24px);
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--hud-bg);
+  color: var(--hud-muted);
+  border: 1px solid var(--hud-border);
+  font-size: 11px;
+  line-height: 1.4;
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
+  box-shadow: var(--hud-shadow);
+  pointer-events: none;
+}
+
+.ui-parameters[data-obs-sheet='location'] > details[data-obs-sundial-sec]:not([data-obs-sundial-sec='location']),
+.ui-parameters[data-obs-sheet='device'] > details[data-obs-sundial-sec]:not([data-obs-sundial-sec='device']),
+.ui-parameters[data-obs-sheet='telemetry'] > details[data-obs-sundial-sec]:not([data-obs-sundial-sec='clocks']):not([data-obs-sundial-sec='info']) {
+  display: none !important;
+}
+
+html body.obs-hud-sundial .ui-parameters[data-obs-sheet='location'] > details[data-obs-sundial-sec='location'] > summary,
+html body.obs-hud-sundial .ui-parameters[data-obs-sheet='device'] > details[data-obs-sundial-sec='device'] > summary {
+  display: none !important;
+}
+
+html body.obs-hud-sundial .ui-parameters .sundial-clock {
+  background: var(--obs-surface-subtle);
+  border: 1px solid var(--obs-border-subtle);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+/* Guarantee >= 4.5:1 WCAG AA muted readability on Dark Sundial frosted sheets over warm #f5efdf plate */
+:root[data-theme='dark']:not([data-contrast='high']):not([data-custom-surface='true']) body.obs-hud-sundial :is(.ui-parameters, dialog.ui-parameter-drawer) {
+  --obs-surface: rgba(22, 22, 26, 0.93);
+  --obs-muted: #b0b0b6;
+  --design-muted: #b0b0b6;
+}
+
+:root[data-theme='dark']:not([data-contrast='high']):not([data-custom-surface='true']) body.obs-hud-sundial :is(.ui-parameters, dialog.ui-parameter-drawer) .obs-sheet-header {
+  background: rgba(22, 22, 26, 0.94);
+}
+
 /* Tablet (<= 1120px) — keep floating islands crisp on iPad */
 @media (max-width: 1120px) {
   .obs-hide-sm {
@@ -848,20 +1600,93 @@ html body.obs-hud-lab .time-workbench .workbench-date-scale {
   }
 }
 
-/* Mobile (<= 760px) */
+/* Hide .ui-sundial-hint below 1020px where side gutter beside 610px timebar is too narrow (U50) */
+@media (max-width: 1020px) {
+  html body.obs-hud-sundial .ui-sundial-hint {
+    display: none !important;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1020px) {
+  html body.obs-hud-sundial:has(#sundialCameraTools:not([hidden])) .ui-plot {
+    padding-bottom: calc(var(--time-workbench-space, 138px) + 52px) !important;
+  }
+
+  html body.obs-hud-sundial.obs-dock-minimized:has(#sundialCameraTools:not([hidden])) .ui-plot {
+    padding-bottom: calc(var(--time-workbench-space, 76px) + 52px) !important;
+  }
+
+  html body.obs-hud-sundial #sundialCameraTools {
+    bottom: calc(var(--time-workbench-space, 138px) + 6px);
+    right: 24px;
+  }
+
+  html body.obs-hud-sundial.obs-dock-minimized #sundialCameraTools {
+    bottom: calc(var(--time-workbench-space, 76px) + 6px);
+  }
+}
+
+/* EN Tablet Portrait (761px–900px) — prevent .obs-hud-center inner overflow at 768×1024 */
+@media (min-width: 761px) and (max-width: 900px) {
+  html:lang(en) body.obs-hud-lab header#m3StageToolbar.obs-top-hud {
+    left: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  html:lang(en) body.obs-hud-lab .obs-hud-island {
+    padding: 3px;
+    gap: 2px;
+  }
+
+  html:lang(en) body.obs-hud-lab .obs-top-hud .md-connected-choice > :is(button, a):not([hidden]) {
+    flex: 0 0 auto;
+    padding: 3px 6px;
+    font-size: 11.5px;
+  }
+
+  html:lang(en) body.obs-hud-lab .obs-top-hud .obs-hud-pill {
+    padding: 0 6px;
+    font-size: 11.5px;
+    gap: 3px;
+  }
+}
+
+/* Mobile (<= 760px) — Live --obs-hud-bottom Clearance, EN Compactness & Dock Collapse (U2, U4, U7) */
 @media (max-width: 760px) {
+  :root {
+    --time-workbench-space: 180px;
+    --obs-hud-bottom: 112px;
+  }
+
+  html body.obs-hud-lab header#m3StageToolbar.obs-top-hud,
   .obs-top-hud {
     top: 8px;
     left: 8px;
     right: 8px;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
   }
 
   .obs-hud-island {
     max-width: 100%;
+    padding: 3px;
+    border-radius: 12px;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  .obs-top-hud .obs-hud-brand-btn {
+    width: 30px !important;
+    min-width: 30px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+  }
+
+  .obs-top-hud .obs-hud-pill,
+  .obs-top-hud .m3-stage-annotate-btn {
+    height: 30px !important;
+    min-height: 30px !important;
   }
 
   .obs-hud-center {
@@ -870,15 +1695,197 @@ html body.obs-hud-lab .time-workbench .workbench-date-scale {
     justify-content: space-between;
   }
 
+  html:lang(en) body.obs-hud-lab .obs-hud-center {
+    gap: 2px;
+    padding: 3px;
+  }
+
+  html:lang(en) body.obs-hud-lab .obs-hud-center .md-connected-choice {
+    gap: 1px;
+    padding: 2px;
+  }
+
+  html:lang(en) body.obs-hud-lab .obs-hud-center .md-connected-choice > :is(button, a):not([hidden]) {
+    flex: 0 0 auto;
+    padding: 2px 5px;
+    font-size: 10.5px;
+    min-height: 26px;
+  }
+
+  html:lang(en) body.obs-hud-lab .obs-hud-center .obs-hud-pill {
+    padding: 0 5px;
+    font-size: 10.5px;
+    gap: 2px;
+    height: 28px !important;
+    min-height: 28px !important;
+  }
+
+  html body.obs-hud-sundial .obs-hud-center .sundial-view-controls {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  html:lang(en) body.obs-hud-lab.obs-hud-sundial .obs-hud-center .md-connected-choice > :is(button, a):not([hidden]) {
+    flex: 0 0 auto;
+    padding: 2px 5px;
+    font-size: 10px;
+  }
+
   html body.obs-hud-lab .ui-plot .stage-top {
-    top: 104px !important;
+    top: calc(var(--obs-hud-bottom, 112px) + 6px) !important;
     left: 10px !important;
     right: 10px !important;
   }
 
-  html body.obs-hud-lab.obs-framed-view .ui-plot,
-  html body.obs-hud-lab.obs-framed-view .workspace-active .ui-plot {
-    padding: 104px 8px 154px !important;
+  html body.obs-hud-lab .ui-plot #viewReset,
+  html body.obs-hud-lab .ui-plot #resetView,
+  html body.obs-hud-lab .ui-plot .view-reset {
+    top: calc(var(--obs-hud-bottom, 112px) + 6px) !important;
+    right: 10px !important;
+    bottom: auto !important;
+  }
+
+  html body.obs-hud-lab .workspace-active .ui-plot .stage-top,
+  html body.obs-hud-lab .ui-linked-scenes.is-linked .ui-plot .stage-top {
+    top: 8px !important;
+  }
+
+  html body.obs-hud-lab .workspace-active .ui-plot :is(#viewReset, #resetView, .view-reset),
+  html body.obs-hud-lab .ui-linked-scenes.is-linked .ui-plot :is(#viewReset, #resetView, .view-reset) {
+    top: auto !important;
+    bottom: 8px !important;
+    right: 10px !important;
+  }
+
+  /* Bug #3 & U2 Fix — Hide empty .workspace-navigation and anchor sibling .workspace-tabs below live 2-row Top HUD */
+  html body.obs-hud-lab .workspace-active .workspace-navigation {
+    display: none !important;
+  }
+
+  html body.obs-hud-lab .workspace-active .workspace-tabs {
+    position: fixed !important;
+    top: calc(var(--obs-hud-bottom, 112px) + 6px) !important;
+    left: 8px !important;
+    right: 8px !important;
+    z-index: 40;
+    display: flex !important;
+    width: auto !important;
+    padding: 3px !important;
+    gap: 3px !important;
+    border-radius: 12px;
+    background: var(--hud-bg);
+    border: 1px solid var(--hud-border);
+    backdrop-filter: var(--hud-blur);
+    -webkit-backdrop-filter: var(--hud-blur);
+    box-shadow: var(--hud-shadow);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  html body.obs-hud-lab .workspace-active .workspace-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  html body.obs-hud-lab .workspace-active .workspace-tabs button {
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 2px 10px !important;
+    border-radius: 8px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--hud-muted) !important;
+    font-size: 11.5px !important;
+    font-weight: 500;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  html body.obs-hud-lab .workspace-active .workspace-tabs button[aria-selected='true'] {
+    background: var(--hud-well-active) !important;
+    color: var(--hud-well-active-ink) !important;
+    border-color: var(--hud-border) !important;
+    font-weight: 600;
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  :root[data-contrast='high'] body.obs-hud-lab .workspace-active .workspace-tabs button[aria-selected='true'] {
+    box-shadow: 0 0 0 1.5px var(--obs-accent) !important;
+  }
+
+  html body.obs-hud-lab.obs-stage-padded .ui-plot {
+    padding: calc(var(--obs-hud-bottom, 112px) + 6px) 8px var(--time-workbench-space, 180px) !important;
+  }
+
+  html body.obs-hud-lab .workspace-active .ui-plot[data-workspace-count][data-workspace-axis][data-workspace-featured] {
+    padding: calc(var(--obs-hud-bottom, 112px) + 48px) 8px var(--time-workbench-space, 180px) !important;
+  }
+
+  html body.obs-hud-lab .ui-linked-scenes.is-linked > .ui-linked-note {
+    top: calc(var(--obs-hud-bottom, 112px) + 6px);
+    left: 8px;
+    right: 8px;
+    max-width: calc(100vw - 16px);
+  }
+
+  html body.obs-hud-lab .ui-linked-scenes.is-linked > .ui-plot {
+    padding: calc(var(--obs-hud-bottom, 112px) + 6px) 8px var(--time-workbench-space, 180px) !important;
+  }
+
+  /* Bug #4 & U2 Fix — Raise mobile #sundialCameraTools & frame sundial plate cleanly between live HUD & 2-row timebar */
+  html body.obs-hud-sundial .ui-sundial-hint {
+    display: none !important;
+  }
+
+  html body.obs-hud-sundial .ui-plot {
+    padding: calc(var(--obs-hud-bottom, 112px) + 6px) 10px max(180px, var(--time-workbench-space, 180px)) !important;
+  }
+
+  html body.obs-hud-sundial:has(#sundialCameraTools:not([hidden])) .ui-plot {
+    padding-bottom: max(222px, calc(var(--time-workbench-space, 180px) + 42px)) !important;
+  }
+
+  html body.obs-hud-sundial.obs-dock-minimized .ui-plot {
+    padding-bottom: calc(var(--time-workbench-space, 76px) + 8px) !important;
+  }
+
+  html body.obs-hud-sundial.obs-dock-minimized:has(#sundialCameraTools:not([hidden])) .ui-plot {
+    padding-bottom: calc(var(--time-workbench-space, 76px) + 42px) !important;
+  }
+
+  html body.obs-hud-sundial #sundialCameraTools {
+    bottom: max(176px, calc(var(--time-workbench-space, 180px) - 4px)) !important;
+    right: 8px;
+    max-width: calc(100vw - 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 3px;
+    padding: 3px;
+  }
+
+  html body.obs-hud-sundial #sundialCameraTools::-webkit-scrollbar {
+    display: none;
+  }
+
+  html:lang(en) body.obs-hud-sundial #sundialCameraTools button {
+    font-size: 10.5px !important;
+    padding: 0 6px !important;
+  }
+
+  html body.obs-hud-sundial.obs-dock-minimized #sundialCameraTools {
+    bottom: calc(var(--time-workbench-space, 76px) - 4px) !important;
+  }
+
+  html body.obs-hud-lab.scene-builder-active .sb-toolbar {
+    inset: calc(var(--obs-hud-bottom, 112px) + 6px) 8px auto 8px !important;
+  }
+
+  html body.obs-hud-lab.scene-builder-active .sb-hud {
+    inset: calc(var(--obs-hud-bottom, 112px) + 48px) 8px auto !important;
+  }
+
+  html body.obs-hud-lab.scene-builder-active .sb-footer {
+    inset: auto 8px max(176px, calc(var(--time-workbench-space, 180px) - 4px)) !important;
+    max-width: none;
   }
 
   html body.obs-hud-lab .ui-timeline-host {
@@ -888,7 +1895,7 @@ html body.obs-hud-lab .time-workbench .workbench-date-scale {
 
   html body.obs-hud-lab .time-workbench .workbench-top {
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 4px;
   }
 
   html body.obs-hud-lab .time-workbench .m3-dock-basis {
@@ -898,15 +1905,37 @@ html body.obs-hud-lab .time-workbench .workbench-date-scale {
 
   html body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-field {
     min-width: 0;
+    width: auto;
+  }
+
+  html body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons {
+    display: inline-flex;
+    width: auto;
+    max-width: 100%;
   }
 
   html body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons > button.m3-choice-pill {
+    flex: 0 1 auto;
     padding: 2px 6px;
     font-size: 11.5px;
   }
 
+  html:lang(en) body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons > button.m3-choice-pill {
+    padding: 2px 5px;
+    font-size: 10.5px;
+  }
+
   html body.obs-hud-lab .time-workbench #workbenchPlay {
     order: 2;
+    width: auto !important;
+    min-width: 0 !important;
+    white-space: nowrap;
+    flex: none;
+  }
+
+  html:lang(en) body.obs-hud-lab .time-workbench #workbenchPlay {
+    padding: 2px 7px;
+    font-size: 10.5px;
   }
 
   html body.obs-hud-lab .time-workbench #obsDockToggle.obs-dock-toggle {
@@ -920,12 +1949,17 @@ html body.obs-hud-lab .time-workbench .workbench-date-scale {
     justify-content: flex-start;
   }
 
+  html body.obs-hud-lab .time-workbench.obs-dock-mini .workbench-calendar {
+    display: none !important;
+  }
+
   html body.obs-hud-lab .time-workbench .workbench-calendar input {
     width: 116px !important;
     flex: none !important;
   }
 
-  html body.obs-hud-lab dialog.ui-parameter-drawer {
+  html body.obs-hud-lab dialog.ui-parameter-drawer,
+  html body.obs-hud-lab.scene-builder-active dialog.ui-parameter-drawer {
     background: var(--obs-surface) !important;
     border-right: 1px solid var(--obs-border) !important;
     padding: 0 !important;
@@ -936,7 +1970,8 @@ html body.obs-hud-lab .time-workbench .workbench-date-scale {
     display: none !important;
   }
 
-  html body.obs-hud-lab dialog.ui-parameter-drawer .ui-parameters {
+  html body.obs-hud-lab dialog.ui-parameter-drawer .ui-parameters,
+  html body.obs-hud-lab.scene-builder-active dialog.ui-parameter-drawer .ui-parameters {
     position: static !important;
     transform: none !important;
     left: auto !important;
@@ -949,6 +1984,70 @@ html body.obs-hud-lab .time-workbench .workbench-date-scale {
     box-shadow: none;
     background: transparent !important;
     backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     display: flex;
+  }
+
+  html body.obs-hud-lab dialog.ui-parameter-drawer .ui-parameters[data-obs-sheet='annotate']:has(> .dt-panel.dt-docked:not([hidden])) {
+    height: 100%;
+  }
+
+  html body.obs-hud-lab dialog.ui-parameter-drawer .dt-docked .dt-footer {
+    border-radius: 0;
+  }
+}
+
+/* Small Phones (<= 430px: 390px, 375px, 360px) — Zero Dock Row-1 Wrap & EN Sundial HUD Fit */
+@media (max-width: 430px) {
+  html body.obs-hud-lab .time-workbench {
+    padding: 6px 8px;
+  }
+
+  html body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons > button.m3-choice-pill {
+    padding: 2px 5px;
+    font-size: 11px;
+  }
+
+  html body.obs-hud-lab .time-workbench #workbenchPlay {
+    padding: 2px 7px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  html:lang(en) body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons > button.m3-choice-pill {
+    padding: 2px 5px;
+    font-size: 10px;
+  }
+
+  html:lang(en) body.obs-hud-lab .time-workbench #workbenchPlay {
+    padding: 2px 6px;
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  html:lang(en) body.obs-hud-lab.obs-hud-sundial .obs-hud-center .md-connected-choice > :is(button, a):not([hidden]) {
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 620px) and (min-height: 640px) and (orientation: portrait) {
+  html body.obs-hud-lab .ui-linked-scenes.is-linked {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+
+  html body.obs-hud-lab .ui-linked-scenes.is-linked > .ui-plot {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    padding: calc(var(--obs-hud-bottom, 112px) + 6px) 8px 8px !important;
+  }
+
+  html body.obs-hud-lab .ui-linked-scenes.is-linked > .ui-linked-space {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    border-left: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+    padding-bottom: var(--time-workbench-space, 180px);
   }
 }

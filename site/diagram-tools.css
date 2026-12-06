@@ -831,9 +831,9 @@ body[data-page='space'] #reset.stage-reset {
   body .dt-host .diagram-tool-launch:hover,
   body .ui-plot #viewReset:hover,
   body[data-page='space'] #reset.stage-reset:hover {
-    background: rgba(20, 34, 52, 0.88);
-    border-color: rgba(255, 255, 255, 0.28);
-    color: #ffffff;
+    background: var(--design-night-label-surface);
+    border-color: var(--design-night-tool-selected);
+    color: var(--design-canvas-action-ink);
   }
 }
 body .dt-host .diagram-tool-launch:focus-visible,

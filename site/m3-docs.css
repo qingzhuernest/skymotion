@@ -1,6 +1,7 @@
 /* ==========================================================================
-   SkyMotion 4.0 — Editorial Docs, Contact & 404 Reading Studio (m3-docs.css)
-   Airy centered reading canvas below crisp 54px sticky topbar (zero side rail).
+   SkyMotion Round 3 — Apple Dark Observatory Reading Studio (m3-docs.css)
+   Centered #16161a dark / #ffffff light reading card below sticky 54px
+   Apple Glass topbar, SF Pro / SF Mono typography, sticky TOC clearance.
    ========================================================================== */
 
 html body.obs-doc-mode main.document-page,
@@ -11,31 +12,85 @@ html body.obs-doc-mode main.reading-page {
   box-shadow: var(--m3-elev-1);
   margin: 24px auto;
   padding: 34px 40px;
-}
-
-html body.obs-doc-mode main.document-page .document-title {
-  position: static;
-  inset: auto;
-  transform: none;
-  font-size: calc(28px * var(--ui-font-scale, 1));
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  margin: 0 0 10px;
-  padding: 0;
-  height: auto;
-  line-height: 1.28;
   color: var(--obs-ink);
 }
 
-html body main.document-page .document-content {
-  font-family: var(--m3-font-serif);
+html[data-theme='dark']:not([data-custom-surface='true']) body.obs-doc-mode main:is(.document-page, .reading-page),
+html[data-custom-surface='true'][data-custom-surface-polarity='dark'] body.obs-doc-mode main:is(.document-page, .reading-page) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 42px rgba(0, 0, 0, 0.45);
 }
 
+html body.obs-doc-mode main.document-page .document-title,
+html body.obs-doc-mode main.reading-page h1,
+html body.obs-doc-mode main.reading-page > .dialog-head h2 {
+  position: static;
+  inset: auto;
+  transform: none;
+  font-family: var(--m3-font-sans);
+  font-size: calc(28px * var(--ui-font-scale, 1));
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin: 0 0 10px;
+  padding: 0;
+  height: auto;
+  line-height: 1.26;
+  color: var(--obs-ink);
+}
+
+html body main.document-page .document-content,
+html body main.reading-page {
+  font-family: var(--m3-font-sans);
+  -webkit-font-smoothing: antialiased;
+  color: var(--obs-ink);
+}
+
+html body main.document-page .document-content h2 {
+  letter-spacing: -0.02em;
+  color: var(--obs-ink);
+  scroll-margin-top: 72px;
+}
+
+html body main.document-page .document-content h3 {
+  letter-spacing: -0.015em;
+  color: var(--obs-ink);
+  scroll-margin-top: 72px;
+}
+
+html body main.document-page .document-content section {
+  scroll-margin-top: 72px;
+}
+
+html body main.document-page .document-content p,
+html body main.document-page .document-content li,
+html body main.reading-page p,
+html body main.reading-page li {
+  color: var(--obs-ink);
+}
+
+html body main:is(.document-page, .reading-page) a:where(:not(.page-action):not(.page-link):not(.author-mail-button):not(.document-download):not(.md-outlined-action):not(.document-manual-list a):not(.document-toc a):not(.document-links a)) {
+  color: var(--obs-accent);
+  text-decoration-color: color-mix(in srgb, var(--obs-accent) 45%, transparent);
+}
+
+html body main:is(.document-page, .reading-page) a:where(:not(.page-action):not(.page-link):not(.author-mail-button):not(.document-download):not(.md-outlined-action):not(.document-manual-list a):not(.document-toc a):not(.document-links a)):hover {
+  text-decoration-color: var(--obs-accent);
+}
+
+/* Sticky Table of Contents — clears 54px sticky .obs-nav-topbar */
 html body main.document-page .document-toc {
   background: var(--obs-surface-subtle);
   border: 1px solid var(--obs-border);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 14px 16px;
+}
+
+@media (min-width: 1280px) {
+  html body.obs-doc-mode main.document-page .document-reading-grid .document-toc {
+    top: 70px;
+    max-height: calc(100dvh - 86px);
+  }
 }
 
 html body main.document-page .document-toc h2 {
@@ -44,12 +99,30 @@ html body main.document-page .document-toc h2 {
   font-size: 11.5px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   padding: 0 0 8px;
   margin: 0 0 8px;
   border-bottom: 1px solid var(--obs-border-subtle);
 }
 
+html body main.document-page .document-toc a {
+  color: var(--obs-muted);
+  text-decoration: none;
+  border-radius: 7px;
+  transition: color var(--m3-dur-fast) ease, background-color var(--m3-dur-fast) ease;
+}
+
+html body main.document-page .document-toc a:hover {
+  color: var(--obs-ink);
+}
+
+html body main.document-page .document-toc a[aria-current='location'] {
+  color: var(--obs-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Docs Center Manual Cards — Uniform 14px Radii (beats documents.css:417-424) */
 html body main.document-page .document-manual-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -65,7 +138,7 @@ html body main.document-page .document-manual-list > li > a {
   height: 100%;
   box-sizing: border-box;
   padding: 18px;
-  border-radius: 12px;
+  border-radius: 14px !important;
   background: var(--obs-surface-subtle);
   color: var(--obs-ink);
   text-decoration: none;
@@ -79,15 +152,269 @@ html body main.document-page .document-manual-list > li > a:hover {
   transform: translateY(-1px);
 }
 
+html body main.document-page .document-manual-list strong {
+  color: var(--obs-ink);
+  font-size: calc(17px * var(--ui-font-scale, 1));
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+html body main.document-page .document-manual-list .document-audience {
+  color: var(--obs-muted);
+  font-size: calc(13px * var(--ui-font-scale, 1));
+  line-height: 1.45;
+}
+
+html body main.document-page .document-manual-list > li > a > span:not(.document-audience):not(.document-list-action) {
+  color: var(--obs-ink);
+  font-size: calc(14px * var(--ui-font-scale, 1));
+  line-height: 1.55;
+}
+
+html body main.document-page .document-manual-list .document-list-action {
+  color: var(--obs-accent);
+  font-size: calc(13.5px * var(--ui-font-scale, 1));
+  font-weight: 600;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
 html body main.document-page .document-download {
-  border-radius: 8px;
+  border-radius: 9px;
   border: 1px solid var(--obs-border);
-  background: var(--obs-surface);
+  background: var(--obs-surface-subtle);
   color: var(--obs-ink);
   font-size: 12.5px;
   font-weight: 500;
   padding: 5px 12px;
   min-height: 32px;
+}
+
+html body main.document-page .document-download:hover {
+  background: var(--obs-well);
+}
+
+/* SF Mono Inline Code & Code Blocks */
+html body main:is(.document-page, .reading-page) code {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--obs-well);
+  border: 1px solid var(--obs-border-subtle);
+  color: var(--obs-ink);
+}
+
+html body main:is(.document-page, .reading-page) pre {
+  font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--obs-surface-subtle);
+  border: 1px solid var(--obs-border);
+  color: var(--obs-ink);
+  overflow-x: auto;
+}
+
+html body main:is(.document-page, .reading-page) pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: inherit;
+}
+
+/* Neutral Graphite / Light Tables */
+html body main.document-page .document-table {
+  border-radius: 12px;
+  border: 1px solid var(--obs-border);
+  overflow-x: auto;
+}
+
+html body main.document-page table {
+  border-color: var(--obs-border);
+}
+
+html body main.document-page .document-table > table {
+  border: 0;
+  border-radius: 0;
+}
+
+html body main.document-page .document-table > table thead tr:first-child > :first-child,
+html body main.document-page .document-table > table thead tr:first-child > :last-child,
+html body main.document-page .document-table > table tbody tr:last-child > :first-child,
+html body main.document-page .document-table > table tbody tr:last-child > :last-child {
+  border-radius: 0;
+}
+
+html body main.document-page th {
+  background: var(--obs-surface-subtle);
+  color: var(--obs-ink);
+  font-weight: 600;
+  border-color: var(--obs-border);
+}
+
+html body main.document-page td {
+  color: var(--obs-ink);
+  border-color: var(--obs-border-subtle);
+}
+
+html body main.document-page tbody tr:hover td {
+  background: color-mix(in srgb, var(--obs-ink) 3%, transparent);
+}
+
+/* Callouts, Blockquotes & Development Flow */
+html body main:is(.document-page, .reading-page) blockquote,
+html body main.document-page .document-note {
+  margin: 18px 0;
+  padding: 13px 16px;
+  border: 1px solid var(--obs-border-subtle);
+  border-left: 3px solid var(--obs-accent);
+  border-radius: 10px;
+  background: var(--obs-surface-subtle);
+  color: var(--obs-muted);
+}
+
+html body main.document-page .development-flow {
+  background: var(--obs-surface-subtle);
+  border: 1px solid var(--obs-border);
+  border-radius: 14px;
+}
+
+html body main.document-page .development-flow li {
+  background: var(--obs-surface);
+  border: 1px solid var(--obs-border-subtle);
+  border-radius: 10px;
+}
+
+/* Section Action Buttons */
+html body main.document-page .document-section-actions a.md-outlined-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--obs-border);
+  background: var(--obs-surface-subtle);
+  color: var(--obs-accent);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--m3-dur-fast) ease, border-color var(--m3-dur-fast) ease;
+}
+
+html body main.document-page .document-section-actions a.md-outlined-action:hover {
+  background: var(--obs-accent-soft);
+  border-color: var(--obs-accent);
+}
+
+/* Document Footer & Apple Liquid Glass Back-to-Top */
+html body main.document-page .document-footer {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--obs-border-subtle);
+  color: var(--obs-muted);
+  font-size: 13px;
+}
+
+html body .document-back-top {
+  background: var(--hud-bg);
+  color: var(--hud-ink);
+  border: 1px solid var(--hud-border);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
+  border-radius: 12px;
+  box-shadow: var(--hud-shadow);
+}
+
+html body .document-back-top:hover {
+  background: var(--hud-well-active);
+  color: var(--hud-well-active-ink);
+}
+
+/* Contact & 404 Surfaces + Primary Filled / Secondary Hairline Hierarchy */
+html body .author-email-box {
+  background: var(--obs-surface-subtle);
+  border: 1px solid var(--obs-border);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+html body .author-email-box > a {
+  color: var(--obs-accent);
+  font-weight: 600;
+}
+
+html body .author-feedback-note {
+  border-top-color: var(--obs-border-subtle);
+  color: var(--obs-muted);
+}
+
+html body[data-page='not-found'] .article-kicker {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--obs-muted);
+}
+
+html body .author-email-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+html body .author-email-actions a.author-mail-button,
+html body[data-page='not-found'] .reading-page a.page-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: var(--obs-accent);
+  color: var(--obs-on-accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: none;
+  transition: background-color var(--m3-dur-fast) ease;
+}
+
+html body .author-email-actions a.author-mail-button:hover,
+html body[data-page='not-found'] .reading-page a.page-action:hover {
+  background: var(--design-primary-hover);
+  color: var(--obs-on-accent) !important;
+}
+
+html body .author-email-actions button#copyAuthorEmail,
+html body[data-page='not-found'] .reading-page a.page-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--obs-border);
+  background: var(--obs-surface-subtle);
+  color: var(--obs-ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: none;
+  transition: background-color var(--m3-dur-fast) ease, border-color var(--m3-dur-fast) ease;
+}
+
+html body .author-email-actions button#copyAuthorEmail:hover,
+html body[data-page='not-found'] .reading-page a.page-link:hover {
+  background: var(--obs-well);
+  color: var(--obs-ink) !important;
+}
+
+html body[data-page='not-found'] .reading-page .page-action + .page-link {
+  margin-left: 8px;
 }
 
 @media (max-width: 760px) {
@@ -96,5 +423,16 @@ html body main.document-page .document-download {
     margin: 12px;
     padding: 20px 18px;
     border-radius: 14px;
+  }
+
+  html body.obs-doc-mode main.document-page .document-tools > .document-links {
+    flex-wrap: wrap;
+    width: 100%;
+    overflow-x: visible;
+  }
+
+  html body.obs-doc-mode main.document-page .document-tools > .document-links > a {
+    padding: 3px 8px;
+    font-size: 12px;
   }
 }

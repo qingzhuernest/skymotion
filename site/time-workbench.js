@@ -142,9 +142,28 @@ function renderTimeWorkbench() {
   $('workbenchDay').setAttribute('aria-valuetext', state.date);
   $('workbenchDayLabel').textContent = moon ? '日期 · 本月' : '日期 · 本年';
   $('workbenchDayText').textContent = state.date.slice(5).replace('-', '月') + '日';
-  $('workbenchDayStart').textContent = moon ? '1日' : '1月';
-  $('workbenchDayMiddle').textContent = moon ? Math.ceil(span / 2) + '日' : '7月';
-  $('workbenchDayEnd').textContent = moon ? span + '日' : '12月';
+  const isEnScale = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+  $('workbenchDayStart').textContent = moon
+    ? isEnScale
+      ? 'Day 1'
+      : '1日'
+    : isEnScale
+      ? 'Jan'
+      : '1月';
+  $('workbenchDayMiddle').textContent = moon
+    ? isEnScale
+      ? 'Day ' + Math.ceil(span / 2)
+      : Math.ceil(span / 2) + '日'
+    : isEnScale
+      ? 'Jul'
+      : '7月';
+  $('workbenchDayEnd').textContent = moon
+    ? isEnScale
+      ? 'Day ' + span
+      : span + '日'
+    : isEnScale
+      ? 'Dec'
+      : '12月';
   const rate = $('workbenchSpeed'),
     rateKey = basis + ':' + state.body,
     choices =

@@ -88,6 +88,8 @@
     });
   }
 
+  let themePrefsSubscribed = false;
+
   function restoreDocumentTitle() {
     const legacyTopBar = document.querySelector('.language-nav');
     const docHeader = document.querySelector('.document-header');
@@ -108,12 +110,21 @@
 
   /* =========================================================================
      1. UNIFIED TOP NAV / POPOVER MENU (Zero Left Rail!)
-        - On Lab & 3D Space: nav.page-nav becomes a sleek Popover Menu triggered
-          by the Top-Left Brand button, freeing 100% of screen width for the sky!
+        - On Lab, Sundial & 3D Space: nav.page-nav becomes a sleek Popover Menu
+          triggered by Top-Left Brand button, freeing 100% width for the canvas!
         - On Docs / Contact / 404: nav.page-nav becomes a crisp 54px sticky top bar.
      ========================================================================= */
   function mountTopNav(isImmersiveCanvas) {
-    const nav = document.querySelector('nav.page-nav');
+    let nav = document.querySelector('nav.page-nav');
+    if (!nav && document.body.dataset.page === 'not-found') {
+      nav = document.createElement('nav');
+      nav.className = 'page-nav';
+      nav.setAttribute('aria-label', tr('页面导航', 'Site navigation'));
+      nav.innerHTML = en()
+        ? '<a href="/index.en.html">Welcome</a><a href="/lab.en.html">Lab</a><a href="/space/index.en.html">3D Sky</a><a href="/docs.en.html">Docs</a>'
+        : '<a href="/">欢迎页</a><a href="/lab.html">实验台</a><a href="/space/">三维天空</a><a href="/docs.html">文档中心</a>';
+      document.body.prepend(nav);
+    }
     if (!nav) return;
     if (nav.dataset.m3NavReady === '1') {
       detachNavIfWrapped(nav);
@@ -142,7 +153,7 @@
         match: (href) => /(?:^|\/)(?:lab|diagrams|analemma|sundial)(?:\.en)?\.html$/.test(href),
         key: 'lab',
         zh: '统一实验台',
-        en: 'Observatory Lab',
+        en: 'Lab',
       },
       {
         match: (href) =>
@@ -244,8 +255,13 @@
     new MutationObserver(adoptLaunchers).observe(nav, { childList: true });
     new MutationObserver(adoptLaunchers).observe(utilGroup, { childList: true });
 
-    // Close popover when clicking outside or pressing Esc
+    // Close popover when clicking outside, launching Settings/Search, or pressing Esc
     if (isImmersiveCanvas) {
+      utilGroup.addEventListener('click', (e) => {
+        if (e.target.closest?.('.assistant-launch, .preferences-launch')) {
+          nav.hidden = true;
+        }
+      });
       document.addEventListener('click', (e) => {
         if (nav.hidden) return;
         if (nav.contains(e.target) || e.target.closest?.('#obsNavTrigger')) return;
@@ -322,6 +338,52 @@
     if (toy) toy.classList.remove('md-connected-choice');
   }
 
+  const disarmedRailContainers = new WeakSet();
+  function clearCollapsedRail(container, ...rails) {
+    try {
+      localStorage.removeItem('sky-menu-collapsed');
+    } catch {}
+    const reset = () => {
+      if (container?.classList.contains('motion-rail-collapsed')) {
+        container.classList.remove('motion-rail-collapsed');
+      }
+      const edge = container?.querySelector('.motion-menu-edge');
+      if (edge && !edge.hidden) edge.hidden = true;
+      for (const el of rails) {
+        if (!el) continue;
+        if (el.inert) el.inert = false;
+        if (el.hasAttribute('aria-hidden')) el.removeAttribute('aria-hidden');
+      }
+    };
+    reset();
+    if (container && !disarmedRailContainers.has(container)) {
+      disarmedRailContainers.add(container);
+      new MutationObserver(reset).observe(container, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    }
+  }
+
+  function observeHudBottom(hud) {
+    if (!hud) return;
+    const update = () => {
+      const rect = hud.getBoundingClientRect();
+      if (rect.height > 0) {
+        document.documentElement.style.setProperty(
+          '--obs-hud-bottom',
+          Math.ceil(rect.bottom) + 'px',
+        );
+      }
+    };
+    update();
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(update).observe(hud);
+    }
+    window.addEventListener('resize', update, { passive: true });
+    requestAnimationFrame(update);
+  }
+
   /* =========================================================================
      3. UNIFIED LAB — FULL-CANVAS FLOATING HUD OBSERVATORY
      ========================================================================= */
@@ -334,19 +396,21 @@
     if (!visual || !rail || !plot) return;
     shell.dataset.m3LabReady = '1';
     document.body.classList.add('m3-lab-reboot', 'obs-hud-lab');
+    clearCollapsedRail(shell, rail);
 
     // A. Build Floating Glass Top HUD Bar (3 clean zones over 100% full-bleed canvas)
     const hud = document.createElement('header');
     hud.className = 'obs-top-hud';
     hud.id = 'm3StageToolbar';
-    hud.dataset.i18nSkip = '';
 
     const leftZone = document.createElement('div');
     leftZone.className = 'obs-hud-island obs-hud-left';
+    leftZone.dataset.i18nSkip = '';
     const centerZone = document.createElement('div');
     centerZone.className = 'obs-hud-island obs-hud-center';
     const rightZone = document.createElement('div');
     rightZone.className = 'obs-hud-island obs-hud-right';
+    rightZone.dataset.i18nSkip = '';
 
     // Brand Nav Popover Trigger
     const navTrigger = document.createElement('button');
@@ -387,6 +451,7 @@
     perspGroup.className = 'md-connected-choice m3-stage-persp';
     perspGroup.setAttribute('role', 'group');
     perspGroup.setAttribute('aria-label', tr('天空视角', 'Sky perspective'));
+    perspGroup.dataset.i18nSkip = '';
 
     const perspButtons = perspDefs.map(([view, zh, enLbl]) => {
       const b = document.createElement('button');
@@ -415,6 +480,7 @@
     viewsTrigger.type = 'button';
     viewsTrigger.className = 'obs-hud-pill';
     viewsTrigger.dataset.sheetTrigger = 'views';
+    viewsTrigger.dataset.i18nSkip = '';
     viewsTrigger.title = tr('全部图解与多图组合', 'All views & multi-pane');
     viewsTrigger.innerHTML = `${ICONS.grid}<span>${tr('图解', 'Views')}</span>${ICONS.chevDown}`;
     centerZone.append(viewsTrigger);
@@ -437,22 +503,50 @@
     layersTrigger.innerHTML = `${ICONS.layers}<span>${tr('显示', 'Layers')}</span>${ICONS.chevDown}`;
     rightZone.append(layersTrigger);
 
-    // Adopt real Annotate button (.layout-launch) as sleek icon-only trigger
+    // Adopt real Annotate button (.layout-launch) idempotently & race-free
+    let adoptingLabCustom = false;
     const adoptCustomBtn = () => {
+      if (adoptingLabCustom) return;
       const customBtn =
         document.querySelector('.layout-launch') ||
         document.querySelector('.customization-launch');
-      if (customBtn && customBtn.parentElement !== rightZone) {
-        const lbl = (customBtn.textContent || tr('图内标注', 'Annotate')).trim();
-        customBtn.classList.add('obs-hud-pill', 'obs-hud-icon-btn', 'm3-stage-annotate-btn');
-        customBtn.setAttribute('aria-label', lbl);
-        customBtn.title = lbl;
-        customBtn.innerHTML = ICONS.pen;
-        rightZone.append(customBtn);
+      if (!customBtn) return;
+      adoptingLabCustom = true;
+      try {
+        const syncCustomTitle = () => {
+          const txt = (customBtn.textContent || tr('图内标注', 'Annotate')).trim();
+          if (customBtn.getAttribute('aria-label') !== txt) customBtn.setAttribute('aria-label', txt);
+          if (customBtn.title !== txt) customBtn.title = txt;
+        };
+        if (
+          !customBtn.classList.contains('obs-hud-pill') ||
+          !customBtn.classList.contains('obs-hud-icon-btn') ||
+          !customBtn.classList.contains('m3-stage-annotate-btn')
+        ) {
+          customBtn.classList.add('obs-hud-pill', 'obs-hud-icon-btn', 'm3-stage-annotate-btn');
+        }
+        if (customBtn.parentElement !== rightZone) {
+          rightZone.append(customBtn);
+        }
+        if (customBtn.dataset.m3Adopted !== '1') {
+          customBtn.dataset.m3Adopted = '1';
+          new MutationObserver(syncCustomTitle).observe(customBtn, {
+            characterData: true,
+            childList: true,
+            subtree: true,
+          });
+        }
+        syncCustomTitle();
+      } finally {
+        adoptingLabCustom = false;
       }
     };
     adoptCustomBtn();
-    setTimeout(adoptCustomBtn, 150);
+    new MutationObserver(adoptCustomBtn).observe(rightZone, { childList: true });
+    new MutationObserver(adoptCustomBtn).observe(document.body, { childList: true });
+    document.addEventListener('skymotion:header-ready', adoptCustomBtn);
+    document.addEventListener('skymotion:language', adoptCustomBtn);
+    document.addEventListener('skymotion:ready', adoptCustomBtn);
 
     hud.append(leftZone, centerZone, rightZone);
     document.body.append(hud);
@@ -521,6 +615,18 @@
       if (mc && !mc.contains(solarOverlayBar)) mc.prepend(solarOverlayBar);
     }
 
+    for (const sel of ['.context-view-switch', '.model-switch']) {
+      const grp = document.querySelector(sel);
+      if (grp) grp.classList.add('md-connected-choice');
+    }
+
+    // Helpful empty-state message when a diagram has no extra toggle/layer controls
+    const obsLayersEmpty = document.createElement('div');
+    obsLayersEmpty.className = 'obs-layers-empty';
+    obsLayersEmpty.dataset.i18nSkip = '';
+    obsLayersEmpty.hidden = true;
+    rail.append(obsLayersEmpty);
+
     // Build Live Expressive Altitude Arc Telemetry Card (shown cleanly inside 'telemetry' sheet!)
     const altMetric = document.getElementById('altMetric');
     const altLabel = document.getElementById('altLabel');
@@ -565,14 +671,8 @@
           if (src) el.textContent = src.textContent;
         });
         const altStr = (altMetric.textContent || '').trim();
-        const azStr = (azMetric.textContent || '').trim().replace(/\s*·\s*/g, '');
-        const shStr = (shadowMetric.textContent || '').trim();
         const tAlt = document.getElementById('obsTeleAlt');
-        const tAz = document.getElementById('obsTeleAz');
-        const tSh = document.getElementById('obsTeleSh');
         if (tAlt) tAlt.textContent = altStr || '—';
-        if (tAz) tAz.textContent = azStr || '—';
-        if (tSh) tSh.textContent = shStr || '—';
 
         const locSummary =
           document.querySelector('#conditionsMenu .menu-summary')?.textContent?.trim() ||
@@ -609,7 +709,7 @@
     const SHEET_TITLES = {
       location: ['地点与日期', 'Location & Date'],
       views: ['全部图解与多图', 'Views & Multi-pane'],
-      layers: ['日影与显示图层', 'Shadow & Display'],
+      layers: ['显示与图解选项', 'Display & Controls'],
       telemetry: ['实时遥测与说明', 'Telemetry & Notes'],
       annotate: ['图内标注对象', 'Plot Annotations'],
     };
@@ -618,6 +718,36 @@
     function clickRailNavTab(idx) {
       const btns = [...rail.querySelectorAll('.dt-rail-navigation > button')];
       if (btns[idx] && !btns[idx].hidden) btns[idx].click();
+    }
+
+    function syncLayersEmpty() {
+      if (activeSheet !== 'layers') {
+        obsLayersEmpty.hidden = true;
+        return;
+      }
+      const displayVisible = [...rail.querySelectorAll('#displayMenu .menu-content > *')].some((el) => {
+        if (el.hidden || getComputedStyle(el).display === 'none') return false;
+        return [...el.querySelectorAll('input, select, button')].some(
+          (ctrl) => !ctrl.hidden && getComputedStyle(ctrl).display !== 'none',
+        );
+      });
+      const detailVisible = [...rail.querySelectorAll(':scope > .ui-diagram-details')].some((det) => {
+        if (det.hidden || getComputedStyle(det).display === 'none') return false;
+        return [...det.querySelectorAll('button, input, select')].some((ctrl) => {
+          if (ctrl.hidden) return false;
+          const cs = getComputedStyle(ctrl);
+          return cs.display !== 'none' && ctrl.offsetParent !== null;
+        });
+      });
+      if (!displayVisible && !detailVisible) {
+        obsLayersEmpty.textContent = tr(
+          '当前图解暂无额外显示开关。可使用顶部「图解 ▾」切换视图或调整多图组合。',
+          'No extra display controls for this diagram. Use Views to switch perspectives or customize multi-pane layout.',
+        );
+        obsLayersEmpty.hidden = false;
+      } else {
+        obsLayersEmpty.hidden = true;
+      }
     }
 
     function openSheet(mode) {
@@ -648,12 +778,18 @@
         if (shadowMenu) shadowMenu.open = true;
       }
 
+      clearCollapsedRail(shell, rail);
       document.body.dataset.obsSheet = mode;
       rail.dataset.obsSheet = mode;
       rail.classList.add('obs-sheet-open');
-      sheetTitle.textContent = tr(SHEET_TITLES[mode][0], SHEET_TITLES[mode][1]);
+      const titlePair =
+        mode === 'annotate' && document.body.classList.contains('scene-builder-active')
+          ? ['搭建自己的实验', 'Scene Builder']
+          : SHEET_TITLES[mode];
+      sheetTitle.textContent = tr(titlePair[0], titlePair[1]);
       rail.scrollTop = 0;
       syncHud();
+      requestAnimationFrame(syncLayersEmpty);
     }
 
     function closeSheet() {
@@ -661,6 +797,7 @@
       delete document.body.dataset.obsSheet;
       delete rail.dataset.obsSheet;
       rail.classList.remove('obs-sheet-open');
+      obsLayersEmpty.hidden = true;
       const drawer = rail.closest('dialog.ui-parameter-drawer');
       if (drawer?.open) document.getElementById('uiDrawerClose')?.click();
       syncHud();
@@ -670,6 +807,32 @@
       btn.onclick = () => openSheet(btn.dataset.sheetTrigger);
     });
 
+    rail.addEventListener(
+      'click',
+      (e) => {
+        const sbBtn = e.target.closest?.('button[data-workbench-view="sceneBuilder"]');
+        if (!sbBtn || window.SkyCustomization?.active === true) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (window.SkyCustomization?.enter) {
+          window.SkyCustomization.enter();
+        } else {
+          document.querySelector('.layout-launch')?.click();
+        }
+        window.SkyWorkbenchMenu?.select('sceneBuilder', { toggleOverview: true });
+      },
+      true,
+    );
+
+    rail.addEventListener('click', (e) => {
+      if (
+        activeSheet === 'annotate' &&
+        e.target.closest?.('.dt-panel.dt-docked .dt-head > button:not(.dt-collapse)')
+      ) {
+        closeSheet();
+      }
+    });
+
     // Click on canvas closes floating sheet
     plot.addEventListener('pointerdown', () => {
       if (activeSheet) closeSheet();
@@ -677,25 +840,12 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && activeSheet) closeSheet();
     });
-
-    // Sync Annotation banner & auto-open annotate sheet when entering annotation mode
-    const annoBanner = document.createElement('div');
-    annoBanner.className = 'obs-annotate-pill';
-    annoBanner.hidden = true;
-    annoBanner.dataset.i18nSkip = '';
-    const annoMsg = document.createElement('span');
-    const annoDone = document.createElement('button');
-    annoDone.type = 'button';
-    annoDone.className = 'm3-annotate-done';
-    annoDone.onclick = () => window.SkyCustomization?.exit?.();
-    annoBanner.append(annoMsg, annoDone);
-    document.body.append(annoBanner);
+    document.getElementById('uiParameterDrawer')?.addEventListener('close', () => {
+      if (activeSheet) closeSheet();
+    });
 
     document.addEventListener('skymotion:customization', () => {
       const on = window.SkyCustomization?.active === true;
-      annoBanner.hidden = !on;
-      annoMsg.textContent = tr('图内标注模式已开启', 'Annotation mode active');
-      annoDone.textContent = tr('完成标注', 'Done');
       document.body.classList.toggle('m3-annotating', on);
       if (on) openSheet('annotate');
       else if (activeSheet === 'annotate') closeSheet();
@@ -703,6 +853,164 @@
     });
 
     // C. Relocate Rise/Noon/Set shortcuts & Play Basis into sleek Single-Deck Floating Glass Time Dock
+    const syncDockBasis = setupTimeDock();
+
+    function isEdgeToEdgeStage() {
+      if (document.body.classList.contains('scene-builder-active')) return true;
+      if (document.querySelector('.ui-linked-scenes.is-linked')) return true;
+      const multi = !!window.skyWorkspacePresentation?.active;
+      if (multi) return false;
+      const kind = plot.dataset.kind || '';
+      if (kind === 'lunarOrbit') return true;
+      const stageVisible = !!document.getElementById('stage') && !document.getElementById('stage').hidden;
+      return stageVisible && (!kind || kind === 'skyPanel' || kind === 'skyTopPanel' || kind === 'skyHorizonPanel' || kind === 'skyObserverPanel');
+    }
+
+    let prevEdgeToEdge = null;
+    let prevBodySb = document.body.classList.contains('scene-builder-active');
+    let syncingHud = false;
+    function syncHud() {
+      if (syncingHud) return;
+      syncingHud = true;
+      try {
+        const multi = !!window.skyWorkspacePresentation?.active;
+        const edgeToEdge = isEdgeToEdgeStage();
+        document.body.classList.toggle('obs-stage-padded', !edgeToEdge);
+        syncDockBasis();
+
+        singleBtn.setAttribute('aria-pressed', String(!multi));
+        singleBtn.classList.toggle('active', !multi);
+        multiBtn.setAttribute('aria-pressed', String(multi));
+        multiBtn.classList.toggle('active', multi);
+
+        perspButtons.forEach((b) => {
+          const real = document.querySelector(`button[data-view="${b.dataset.m3Persp}"]`);
+          const on = !multi && real?.getAttribute('aria-pressed') === 'true';
+          b.setAttribute('aria-pressed', String(on));
+          b.classList.toggle('active', on);
+        });
+
+        hud.querySelectorAll('[data-sheet-trigger]').forEach((btn) => {
+          const on = activeSheet === btn.dataset.sheetTrigger;
+          btn.classList.toggle('is-open', on);
+          btn.setAttribute('aria-expanded', String(on));
+        });
+        window.SkyMaterial?.updateChoices?.(hud);
+        window.SkyMaterial?.updateChoices?.(viewsQuickBar);
+        syncLayersEmpty();
+        if (prevEdgeToEdge !== edgeToEdge) {
+          prevEdgeToEdge = edgeToEdge;
+          requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+        }
+      } finally {
+        syncingHud = false;
+      }
+    }
+
+    syncHud();
+    observeHudBottom(hud);
+
+    document.addEventListener('skymotion:language', () => {
+      navTrigger.setAttribute('aria-label', tr('导航与设置菜单', 'Navigation & settings'));
+      locTrigger.title = tr('地点与日期', 'Location & Date');
+      viewsTrigger.title = tr('全部图解与多图组合', 'All views & multi-pane');
+      const vSpan = viewsTrigger.querySelector('span');
+      if (vSpan) vSpan.textContent = tr('图解', 'Views');
+      teleTrigger.title = tr('实时遥测与说明', 'Live telemetry & notes');
+      layersTrigger.title = tr('日影、影迹与显示图层', 'Shadow trace & display layers');
+      const lSpan = layersTrigger.querySelector('span');
+      if (lSpan) lSpan.textContent = tr('显示', 'Layers');
+      perspGroup.setAttribute('aria-label', tr('天空视角', 'Sky perspective'));
+      perspButtons.forEach((b) => {
+        b.textContent = tr(b.dataset.zh, b.dataset.en);
+      });
+      singleBtn.textContent = tr('单图聚焦', 'Single view');
+      multiBtn.textContent = tr('多图组合', 'Multi-pane');
+      sheetClose.setAttribute('aria-label', tr('关闭面板', 'Close panel'));
+      if (activeSheet) {
+        const titlePair =
+          activeSheet === 'annotate' && document.body.classList.contains('scene-builder-active')
+            ? ['搭建自己的实验', 'Scene Builder']
+            : SHEET_TITLES[activeSheet];
+        sheetTitle.textContent = tr(titlePair[0], titlePair[1]);
+      }
+      syncTelemetry();
+      syncHud();
+    });
+
+    const viewTabs = document.querySelector('.view-tabs');
+    if (viewTabs) {
+      new MutationObserver(syncHud).observe(viewTabs, {
+        attributes: true,
+        subtree: true,
+        attributeFilter: ['aria-pressed'],
+      });
+    }
+    new MutationObserver(syncHud).observe(plot, {
+      attributes: true,
+      attributeFilter: ['data-kind'],
+    });
+    new MutationObserver(syncHud).observe(shell, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    const linkedScenes = document.querySelector('.ui-linked-scenes');
+    if (linkedScenes) {
+      new MutationObserver(syncHud).observe(linkedScenes, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    }
+    const syncBuilderSheet = (forceBuilder = false) => {
+      const curSb = forceBuilder || document.body.classList.contains('scene-builder-active');
+      if (curSb && activeSheet) {
+        activeSheet = 'annotate';
+        document.body.dataset.obsSheet = 'annotate';
+        rail.dataset.obsSheet = 'annotate';
+        sheetTitle.textContent = tr('搭建自己的实验', 'Scene Builder');
+        rail.scrollTop = 0;
+        syncHud();
+      } else if (activeSheet === 'annotate') {
+        sheetTitle.textContent = curSb
+          ? tr('搭建自己的实验', 'Scene Builder')
+          : tr(SHEET_TITLES.annotate[0], SHEET_TITLES.annotate[1]);
+      }
+    };
+    document.addEventListener('skymotion:builder-open', () => {
+      syncBuilderSheet(true);
+    });
+    new MutationObserver(() => {
+      const curSb = document.body.classList.contains('scene-builder-active');
+      if (curSb !== prevBodySb) {
+        prevBodySb = curSb;
+        syncBuilderSheet();
+        syncHud();
+      }
+    }).observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+    const paramDrawer = document.getElementById('uiParameterDrawer');
+    if (paramDrawer) {
+      new MutationObserver(() => {
+        if (paramDrawer.open && !activeSheet) {
+          openSheet(
+            document.body.classList.contains('scene-builder-active') ||
+              rail.dataset.editorView === 'references'
+              ? 'annotate'
+              : rail.dataset.editorView === 'views'
+                ? 'views'
+                : 'location',
+          );
+        }
+      }).observe(paramDrawer, {
+        attributes: true,
+        attributeFilter: ['open'],
+      });
+    }
+  }
+
+  function setupTimeDock() {
     const timeWb = document.getElementById('timeWorkbench');
     const wbTop = timeWb?.querySelector('.workbench-top');
     const wbClockPanel = document.getElementById('workbenchClockPanel');
@@ -718,7 +1026,7 @@
       const basisField =
         basisSelect?.closest('label, .workbench-basis-row') ||
         basisSelect?.parentElement;
-      const shortcuts = wbMore.querySelector('.workbench-events, .workbench-shortcuts');
+      const shortcuts = wbMore.querySelector('.workbench-events, .workbench-shortcuts, .ui-sundial-presets');
       if (basisField && !document.getElementById('m3BasisDockSlot')) {
         const slot = document.createElement('div');
         slot.id = 'm3BasisDockSlot';
@@ -746,13 +1054,21 @@
       });
       syncDockBasis();
 
-      // Add sleek Minimize/Expand toggle button to Time Dock for 100% pure cinema sky mode!
+      // Add sleek Minimize/Expand toggle button to Time Dock for 100% pure cinema mode
       if (!document.getElementById('obsDockToggle')) {
         const dockToggle = document.createElement('button');
         dockToggle.type = 'button';
         dockToggle.id = 'obsDockToggle';
         dockToggle.className = 'obs-dock-toggle';
-        dockToggle.title = tr('收起 / 展开时间控制台', 'Collapse / expand time dock');
+        dockToggle.dataset.i18nSkip = '';
+        dockToggle.setAttribute('aria-expanded', 'true');
+        const syncDockToggleLabel = () => {
+          const label = tr('收起 / 展开时间控制台', 'Collapse / expand time dock');
+          dockToggle.title = label;
+          dockToggle.setAttribute('aria-label', label);
+        };
+        syncDockToggleLabel();
+        document.addEventListener('skymotion:language', syncDockToggleLabel);
         dockToggle.innerHTML = ICONS.chevDown;
         dockToggle.onclick = () => {
           const mini = timeWb.classList.toggle('obs-dock-mini');
@@ -762,71 +1078,229 @@
         wbTop.append(dockToggle);
       }
     }
+    return syncDockBasis;
+  }
 
-    function isDarkSkyCanvas() {
-      const multi = !!window.skyWorkspacePresentation?.active;
-      const kind = plot.dataset.kind || '';
-      const stageVisible = !!document.getElementById('stage') && !document.getElementById('stage').hidden;
-      return !multi && stageVisible && (!kind || kind === 'skyPanel' || kind === 'skyTopPanel' || kind === 'skyHorizonPanel' || kind === 'skyObserverPanel');
+  /* =========================================================================
+     3B. DEDICATED SUNDIAL OBSERVATORY HUD (sundial.html)
+     ========================================================================= */
+  function mountSundial() {
+    const shell = document.querySelector('.ui-shell');
+    const visual = shell?.querySelector('.ui-visual');
+    const rail = document.querySelector('.ui-parameters');
+    const plot = shell?.querySelector('.ui-plot');
+    if (!shell || !visual || !rail || !plot || shell.dataset.m3LabReady === '1') return;
+    shell.dataset.m3LabReady = '1';
+    document.body.classList.add('m3-lab-reboot', 'obs-hud-lab', 'obs-hud-sundial');
+    clearCollapsedRail(shell, rail);
+
+    // Tag the 4 accordion groups inside .ui-parameters for crisp intent sheets
+    const secKeys = ['location', 'device', 'clocks', 'info'];
+    const sections = [...rail.querySelectorAll(':scope > details.menu-section')];
+    sections.forEach((sec, idx) => {
+      sec.dataset.obsSundialSec = secKeys[idx] || 'info';
+      sec.open = true;
+    });
+
+    const hud = document.createElement('header');
+    hud.className = 'obs-top-hud';
+    hud.id = 'm3StageToolbar';
+
+    const leftZone = document.createElement('div');
+    leftZone.className = 'obs-hud-island obs-hud-left';
+    leftZone.dataset.i18nSkip = '';
+    const centerZone = document.createElement('div');
+    centerZone.className = 'obs-hud-island obs-hud-center';
+    const rightZone = document.createElement('div');
+    rightZone.className = 'obs-hud-island obs-hud-right';
+    rightZone.dataset.i18nSkip = '';
+
+    const navTrigger = document.createElement('button');
+    navTrigger.type = 'button';
+    navTrigger.id = 'obsNavTrigger';
+    navTrigger.className = 'obs-hud-brand-btn';
+    navTrigger.setAttribute('aria-label', tr('导航与设置菜单', 'Navigation & settings'));
+    navTrigger.innerHTML = ICONS.brand;
+    navTrigger.onclick = () => {
+      const nav = document.querySelector('nav.page-nav');
+      if (nav) {
+        nav.hidden = !nav.hidden;
+        if (!nav.hidden) closeSheet();
+      }
+    };
+    leftZone.append(navTrigger);
+
+    const locTrigger = document.createElement('button');
+    locTrigger.type = 'button';
+    locTrigger.className = 'obs-hud-pill';
+    locTrigger.dataset.sheetTrigger = 'location';
+    locTrigger.title = tr('观测地点', 'Location');
+    locTrigger.innerHTML = `<span id="obsLocText">北京</span>${ICONS.chevDown}`;
+    leftZone.append(locTrigger);
+
+    // Adopt real dial-type and view-mode segmented switches into Center HUD island
+    const dialTypes = document.querySelector('.ui-sundial-types');
+    const dialViews = document.querySelector('.sundial-view-controls');
+    if (dialTypes) {
+      dialTypes.classList.add('md-connected-choice');
+      centerZone.append(dialTypes);
+    }
+    if (dialViews) {
+      dialViews.classList.add('md-connected-choice');
+      centerZone.append(dialViews);
     }
 
-    let prevFullSky = null;
-    let syncingHud = false;
-    function syncHud() {
-      if (syncingHud) return;
-      syncingHud = true;
-      try {
-        const multi = !!window.skyWorkspacePresentation?.active;
-        const fullSky = isDarkSkyCanvas();
-        document.body.classList.toggle('obs-full-sky', fullSky);
-        document.body.classList.toggle('obs-framed-view', !fullSky);
-        syncDockBasis();
+    const teleTrigger = document.createElement('button');
+    teleTrigger.type = 'button';
+    teleTrigger.className = 'obs-hud-pill obs-hud-telemetry';
+    teleTrigger.dataset.sheetTrigger = 'telemetry';
+    teleTrigger.title = tr('钟表时对照与制作原理', 'Clock comparison & notes');
+    teleTrigger.innerHTML = `<strong id="obsSundialRead">12:00</strong>`;
+    rightZone.append(teleTrigger);
 
-        singleBtn.setAttribute('aria-pressed', String(!multi));
-        singleBtn.classList.toggle('active', !multi);
-        multiBtn.setAttribute('aria-pressed', String(multi));
-        multiBtn.classList.toggle('active', multi);
+    const deviceTrigger = document.createElement('button');
+    deviceTrigger.type = 'button';
+    deviceTrigger.className = 'obs-hud-pill';
+    deviceTrigger.dataset.sheetTrigger = 'device';
+    deviceTrigger.title = tr('装置参数与晷针长度', 'Device parameters');
+    deviceTrigger.innerHTML = `${ICONS.layers}<span>${tr('装置', 'Dial')}</span>${ICONS.chevDown}`;
+    rightZone.append(deviceTrigger);
 
-        perspButtons.forEach((b) => {
-          const real = document.querySelector(`button[data-view="${b.dataset.m3Persp}"]`);
-          const on = !multi && real?.getAttribute('aria-pressed') === 'true';
-          b.setAttribute('aria-pressed', String(on));
-          b.classList.toggle('active', on);
-        });
+    hud.append(leftZone, centerZone, rightZone);
+    document.body.append(hud);
 
-        hud.querySelectorAll('[data-sheet-trigger]').forEach((btn) => {
-          const on = activeSheet === btn.dataset.sheetTrigger;
-          btn.classList.toggle('is-open', on);
-          btn.setAttribute('aria-expanded', String(on));
-        });
-        window.SkyMaterial?.updateChoices?.(hud);
-        window.SkyMaterial?.updateChoices?.(viewsQuickBar);
-        if (prevFullSky !== fullSky) {
-          prevFullSky = fullSky;
-          requestAnimationFrame(() => dispatchEvent(new Event('resize')));
+    // Relocate floating 3D camera controls above Time Dock
+    const camTools = document.getElementById('sundialCameraTools');
+    if (camTools && camTools.parentElement !== visual) {
+      visual.append(camTools);
+    }
+
+    // Floating Sheet Header inside .ui-parameters
+    const sheetHeader = document.createElement('div');
+    sheetHeader.className = 'obs-sheet-header';
+    sheetHeader.dataset.i18nSkip = '';
+    const sheetTitle = document.createElement('h3');
+    const sheetClose = document.createElement('button');
+    sheetClose.type = 'button';
+    sheetClose.className = 'obs-sheet-close';
+    sheetClose.setAttribute('aria-label', tr('关闭面板', 'Close panel'));
+    sheetClose.innerHTML = ICONS.close;
+    sheetClose.onclick = () => closeSheet();
+    sheetHeader.append(sheetTitle, sheetClose);
+    rail.prepend(sheetHeader);
+
+    const SHEET_TITLES = {
+      location: ['观测地点', 'Location'],
+      device: ['装置参数', 'Dial Setup'],
+      telemetry: ['钟表时对照与原理', 'Clocks & Principle'],
+    };
+    let activeSheet = null;
+
+    function syncSundialHud() {
+      const placeSel = document.getElementById('place');
+      const optTxt = placeSel?.selectedOptions?.[0]?.textContent?.trim();
+      const locEl = document.getElementById('obsLocText');
+      if (locEl && optTxt) locEl.textContent = optTxt.split(/\s*[·•]\s*/)[0].trim() || optTxt;
+
+      const activeKind = shell.dataset.sundialKind || 'horizontal';
+      const isEq = activeKind === 'equatorial';
+      const readEl = document.getElementById(isEq ? 'equatorialDialReading' : 'horizontalDialReading');
+      const pillRead = document.getElementById('obsSundialRead');
+      if (pillRead && readEl) pillRead.textContent = (readEl.textContent || '').trim() || '—';
+
+      dialTypes?.querySelectorAll('[data-kind]').forEach((b) => {
+        const on = b.dataset.kind === activeKind;
+        b.setAttribute('aria-selected', String(on));
+        b.classList.toggle('active', on);
+      });
+
+      hud.querySelectorAll('[data-sheet-trigger]').forEach((btn) => {
+        const on = activeSheet === btn.dataset.sheetTrigger;
+        btn.classList.toggle('is-open', on);
+        btn.setAttribute('aria-expanded', String(on));
+      });
+      window.SkyMaterial?.updateChoices?.(hud);
+    }
+
+    function openSheet(mode) {
+      if (activeSheet === mode) {
+        closeSheet();
+        return;
+      }
+      activeSheet = mode;
+      const nav = document.querySelector('nav.page-nav');
+      if (nav) nav.hidden = true;
+      const drawer = rail.closest('dialog.ui-parameter-drawer');
+      if (drawer && !drawer.open) document.getElementById('uiParametersButton')?.click();
+      sections.forEach((sec) => {
+        if (sec.dataset.obsSundialSec === mode || (mode === 'telemetry' && sec.dataset.obsSundialSec === 'clocks')) {
+          sec.open = true;
         }
-      } finally {
-        syncingHud = false;
+      });
+      clearCollapsedRail(shell, rail);
+      document.body.dataset.obsSheet = mode;
+      rail.dataset.obsSheet = mode;
+      rail.classList.add('obs-sheet-open');
+      sheetTitle.textContent = tr(SHEET_TITLES[mode][0], SHEET_TITLES[mode][1]);
+      rail.scrollTop = 0;
+      syncSundialHud();
+    }
+
+    function closeSheet() {
+      activeSheet = null;
+      delete document.body.dataset.obsSheet;
+      delete rail.dataset.obsSheet;
+      rail.classList.remove('obs-sheet-open');
+      const drawer = rail.closest('dialog.ui-parameter-drawer');
+      if (drawer?.open) document.getElementById('uiDrawerClose')?.click();
+      syncSundialHud();
+    }
+
+    hud.querySelectorAll('[data-sheet-trigger]').forEach((btn) => {
+      btn.onclick = () => openSheet(btn.dataset.sheetTrigger);
+    });
+    plot.addEventListener('pointerdown', () => {
+      if (activeSheet) closeSheet();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeSheet) closeSheet();
+    });
+    document.getElementById('uiParameterDrawer')?.addEventListener('close', () => {
+      if (activeSheet) closeSheet();
+    });
+
+    for (const id of ['horizontalDialReading', 'equatorialDialReading', 'place']) {
+      const node = document.getElementById(id);
+      if (node) {
+        node.addEventListener('change', syncSundialHud);
+        new MutationObserver(syncSundialHud).observe(node, {
+          characterData: true,
+          childList: true,
+          subtree: true,
+        });
       }
     }
+    new MutationObserver(syncSundialHud).observe(shell, {
+      attributes: true,
+      attributeFilter: ['data-sundial-kind'],
+    });
+    hud.addEventListener('click', () => setTimeout(syncSundialHud, 20));
+    document.addEventListener('skymotion:language', () => {
+      navTrigger.setAttribute('aria-label', tr('导航与设置菜单', 'Navigation & settings'));
+      locTrigger.title = tr('观测地点', 'Location');
+      teleTrigger.title = tr('钟表时对照与制作原理', 'Clock comparison & notes');
+      deviceTrigger.title = tr('装置参数与晷针长度', 'Device parameters');
+      const dSpan = deviceTrigger.querySelector('span');
+      if (dSpan) dSpan.textContent = tr('装置', 'Dial');
+      sheetClose.setAttribute('aria-label', tr('关闭面板', 'Close panel'));
+      if (activeSheet) sheetTitle.textContent = tr(SHEET_TITLES[activeSheet][0], SHEET_TITLES[activeSheet][1]);
+      syncSundialHud();
+    });
 
-    syncHud();
-    const viewTabs = document.querySelector('.view-tabs');
-    if (viewTabs) {
-      new MutationObserver(syncHud).observe(viewTabs, {
-        attributes: true,
-        subtree: true,
-        attributeFilter: ['aria-pressed'],
-      });
-    }
-    new MutationObserver(syncHud).observe(plot, {
-      attributes: true,
-      attributeFilter: ['data-kind'],
-    });
-    new MutationObserver(syncHud).observe(visual, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
+    setupTimeDock();
+    syncSundialHud();
+    observeHudBottom(hud);
+    requestAnimationFrame(() => dispatchEvent(new Event('resize')));
   }
 
   /* =========================================================================
@@ -840,6 +1314,9 @@
     if (!side || !viewbar || side.dataset.m3SpaceReady === '1') return;
     side.dataset.m3SpaceReady = '1';
     document.body.classList.add('m3-space-reboot', 'obs-hud-space');
+    const spaceShell = document.querySelector('.space-shell');
+    const initSidebarHost = document.querySelector('.space-sidebar-host');
+    clearCollapsedRail(spaceShell, side, initSidebarHost);
 
     // Add Brand Nav trigger to floating viewbar left
     const navTrigger = document.createElement('button');
@@ -848,13 +1325,25 @@
     navTrigger.className = 'obs-hud-brand-btn';
     navTrigger.setAttribute('aria-label', tr('导航与设置菜单', 'Navigation & settings'));
     navTrigger.innerHTML = ICONS.brand;
+    const positionSpaceNav = () => {
+      const nav = document.querySelector('nav.page-nav');
+      if (!nav || nav.hidden) return;
+      const rect = navTrigger.getBoundingClientRect();
+      const left = Math.max(12, Math.min(window.innerWidth - 240, Math.round(rect.left)));
+      nav.style.left = left + 'px';
+      nav.style.top = Math.round(rect.bottom + 8) + 'px';
+    };
     navTrigger.onclick = () => {
       const nav = document.querySelector('nav.page-nav');
       if (nav) {
         nav.hidden = !nav.hidden;
-        if (!nav.hidden) closeSpaceSheet();
+        if (!nav.hidden) {
+          closeSpaceSheet();
+          positionSpaceNav();
+        }
       }
     };
+    window.addEventListener('resize', positionSpaceNav, { passive: true });
     viewbar.prepend(navTrigger);
 
     // Organize side into 2 clean contextual panes: Bodies & Optics
@@ -910,30 +1399,70 @@
     opticsTrigger.id = 'm3SpaceTabOptics';
     opticsTrigger.className = 'obs-hud-pill';
     opticsTrigger.title = tr('视角与深空图层', 'Camera & Deep Sky');
-    opticsTrigger.innerHTML = `${ICONS.layers}<span>${tr('视角', 'Camera')}</span>${ICONS.chevDown}`;
+    opticsTrigger.innerHTML = `${ICONS.layers}<span id="obsSpaceOpticsLbl">${tr('视角', 'Camera')}</span>${ICONS.chevDown}`;
 
     actions.prepend(bodiesTrigger, opticsTrigger);
 
-    // Adopt .layout-launch into floating viewbar as sleek icon-only trigger
+    const sidebarHost = document.querySelector('.space-sidebar-host');
+    const spaceDrawer = document.getElementById('spaceDrawer');
+    let activeSpaceSheet = null;
+
+    // Adopt .layout-launch into floating viewbar idempotently & race-free
+    let adoptingSpaceCustom = false;
     const adoptSpaceCustom = () => {
+      if (adoptingSpaceCustom) return;
       const btn = document.querySelector('.layout-launch');
-      if (btn && btn.parentElement !== actions) {
-        const lbl = (btn.textContent || tr('图内标注', 'Annotate')).trim();
-        btn.classList.add('obs-hud-pill', 'obs-hud-icon-btn', 'm3-stage-annotate-btn');
-        btn.setAttribute('aria-label', lbl);
-        btn.title = lbl;
-        btn.innerHTML = ICONS.pen;
-        actions.append(btn);
+      if (!btn) return;
+      adoptingSpaceCustom = true;
+      try {
+        const syncSpaceCustomTitle = () => {
+          const txt = (btn.textContent || tr('图内标注', 'Annotate')).trim();
+          if (btn.getAttribute('aria-label') !== txt) btn.setAttribute('aria-label', txt);
+          if (btn.title !== txt) btn.title = txt;
+          const pressed = btn.getAttribute('aria-pressed') === 'true';
+          if (document.body.classList.contains('m3-annotating') !== pressed) {
+            document.body.classList.toggle('m3-annotating', pressed);
+          }
+          if (pressed && activeSpaceSheet) closeSpaceSheet();
+        };
+        if (
+          !btn.classList.contains('obs-hud-pill') ||
+          !btn.classList.contains('obs-hud-icon-btn') ||
+          !btn.classList.contains('m3-stage-annotate-btn')
+        ) {
+          btn.classList.add('obs-hud-pill', 'obs-hud-icon-btn', 'm3-stage-annotate-btn');
+        }
+        if (btn.parentElement !== actions) {
+          actions.append(btn);
+        }
+        if (btn.dataset.m3Adopted !== '1') {
+          btn.dataset.m3Adopted = '1';
+          new MutationObserver(syncSpaceCustomTitle).observe(btn, {
+            attributes: true,
+            attributeFilter: ['aria-pressed'],
+            characterData: true,
+            childList: true,
+            subtree: true,
+          });
+        }
+        syncSpaceCustomTitle();
+      } finally {
+        adoptingSpaceCustom = false;
       }
     };
     adoptSpaceCustom();
-    setTimeout(adoptSpaceCustom, 150);
+    new MutationObserver(adoptSpaceCustom).observe(actions, { childList: true });
+    new MutationObserver(adoptSpaceCustom).observe(document.body, { childList: true });
+    document.addEventListener('skymotion:header-ready', adoptSpaceCustom);
+    document.addEventListener('skymotion:language', adoptSpaceCustom);
+    document.addEventListener('skymotion:ready', adoptSpaceCustom);
+    document.addEventListener('skymotion:customization', adoptSpaceCustom);
 
     // Sync active planet label into the HUD pill
     const syncBodyLabel = () => {
-      const name = document.getElementById('inspectTitle')?.textContent?.trim();
+      const name = document.getElementById('inspectTitle')?.textContent?.trim() || tr('天体', 'Bodies');
       const lbl = document.getElementById('obsSpaceBodyLbl');
-      if (lbl && name) lbl.textContent = name;
+      if (lbl && lbl.textContent !== name) lbl.textContent = name;
     };
     syncBodyLabel();
     const inspectTitle = document.getElementById('inspectTitle');
@@ -945,9 +1474,23 @@
       });
     }
 
-    const sidebarHost = document.querySelector('.space-sidebar-host');
-    const spaceDrawer = document.getElementById('spaceDrawer');
-    let activeSpaceSheet = null;
+    const syncSpaceLang = () => {
+      navTrigger.setAttribute('aria-label', tr('导航与设置菜单', 'Navigation & settings'));
+      sheetClose.setAttribute('aria-label', tr('关闭面板', 'Close panel'));
+      bodiesTrigger.title = tr('天体与播放设置', 'Bodies & Playback');
+      opticsTrigger.title = tr('视角与深空图层', 'Camera & Deep Sky');
+      const opticsLbl = document.getElementById('obsSpaceOpticsLbl');
+      const nextOptics = tr('视角', 'Camera');
+      if (opticsLbl && opticsLbl.textContent !== nextOptics) opticsLbl.textContent = nextOptics;
+      syncBodyLabel();
+      if (activeSpaceSheet) {
+        const nextTitle = activeSpaceSheet === 'bodies'
+          ? tr('天体与播放设置', 'Bodies & Playback')
+          : tr('视角与深空图层', 'Camera & Deep Sky');
+        if (sheetTitle.textContent !== nextTitle) sheetTitle.textContent = nextTitle;
+      }
+    };
+    document.addEventListener('skymotion:language', syncSpaceLang);
 
     function openSpaceSheet(which) {
       const inDrawer = !!side.closest('#spaceDrawer');
@@ -958,6 +1501,8 @@
       activeSpaceSheet = which;
       const nav = document.querySelector('nav.page-nav');
       if (nav) nav.hidden = true;
+      window.SkyDiagramTools?.selectSidebar?.('conditions', { open: false });
+      clearCollapsedRail(spaceShell, side, sidebarHost);
       const isBodies = which === 'bodies';
       bodiesPane.hidden = !isBodies;
       opticsPane.hidden = isBodies;
@@ -1007,14 +1552,16 @@
     const playBtn = document.getElementById('play');
     if (playBtn) {
       const syncSpPlay = () => {
-        const playing =
+        const next = String(
           playBtn.getAttribute('aria-pressed') === 'true' ||
-          /暂停|Pause/i.test(playBtn.textContent || '');
-        playBtn.dataset.playing = String(playing);
+          /暂停|Pause/i.test(playBtn.textContent || '')
+        );
+        if (playBtn.dataset.playing !== next) playBtn.dataset.playing = next;
       };
       syncSpPlay();
       new MutationObserver(syncSpPlay).observe(playBtn, {
         attributes: true,
+        attributeFilter: ['aria-pressed'],
         childList: true,
         characterData: true,
         subtree: true,
@@ -1030,13 +1577,20 @@
      ========================================================================= */
   function boot() {
     if (!document.body) return;
+    if (!themePrefsSubscribed && window.SkyPreferences?.subscribe) {
+      themePrefsSubscribed = true;
+      window.SkyPreferences.subscribe(syncThemeIcons);
+    }
+
     const page = document.body.dataset.page || '';
-    const isLab = !!document.querySelector('.ui-shell');
+    const isSundial = page === 'sundial';
+    const isLab = !isSundial && !!document.querySelector('.ui-shell');
     const isSpace = page === 'space';
     const isWelcome = page === 'welcome';
 
-    if (!isWelcome) mountTopNav(isLab || isSpace);
+    if (!isWelcome) mountTopNav(isLab || isSpace || isSundial);
     if (isWelcome) mountWelcome();
+    if (isSundial) mountSundial();
     if (isLab) mountLab();
     if (isSpace) mountSpace();
     syncThemeIcons();

@@ -207,7 +207,7 @@ function renderUIWorkspace() {
       .pop()
       .replace(/(?:\.en)?\.html$/, '')
       .replace(/\.en$/, '');
-    if (target === (page === 'diagrams' ? 'lab' : page))
+    if (target === (['diagrams', 'analemma', 'sundial'].includes(page) ? 'lab' : page))
       a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
@@ -336,8 +336,11 @@ function renderUIWorkspace() {
     panel.open = true;
     panel.close = () => (location.href = 'lab.html');
     bar.classList.add('ui-tabs');
-    bar.innerHTML =
-      '<div class="ui-sundial-types" role="tablist" aria-label="日晷类型"><button type="button" role="tab" data-kind="horizontal" aria-controls="horizontalDial" aria-selected="true">水平日晷</button><button type="button" role="tab" data-kind="equatorial" aria-controls="equatorialDial" aria-selected="false">赤道日晷</button></div>';
+    const isEnSundial = () =>
+      (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    bar.innerHTML = isEnSundial()
+      ? '<div class="ui-sundial-types" role="tablist" aria-label="Sundial type"><button type="button" role="tab" data-kind="horizontal" aria-controls="horizontalDial" aria-selected="true">Horizontal dial</button><button type="button" role="tab" data-kind="equatorial" aria-controls="equatorialDial" aria-selected="false">Equatorial dial</button></div>'
+      : '<div class="ui-sundial-types" role="tablist" aria-label="日晷类型"><button type="button" role="tab" data-kind="horizontal" aria-controls="horizontalDial" aria-selected="true">水平日晷</button><button type="button" role="tab" data-kind="equatorial" aria-controls="equatorialDial" aria-selected="false">赤道日晷</button></div>';
     plot.append($('horizontalDial'), $('equatorialDial'));
     $('equatorialDial').hidden = true;
     const readings = {
@@ -359,8 +362,23 @@ function renderUIWorkspace() {
     $('workbenchMore').querySelector('.workbench-extra').append(presets);
     plot.before(readout);
     const views = document.querySelector('.sundial-view-controls');
-    views.querySelector('[data-dial-view=device]').textContent = '立体装置';
-    views.querySelector('[data-dial-view=plate]').textContent = '盘面与安装';
+    const syncSundialTopLabels = () => {
+      const english = isEnSundial();
+      const typesEl = document.querySelector('.ui-sundial-types');
+      if (typesEl) {
+        typesEl.setAttribute('aria-label', english ? 'Sundial type' : '日晷类型');
+        const hBtn = typesEl.querySelector('[data-kind="horizontal"]');
+        const eBtn = typesEl.querySelector('[data-kind="equatorial"]');
+        if (hBtn) hBtn.textContent = english ? 'Horizontal dial' : '水平日晷';
+        if (eBtn) eBtn.textContent = english ? 'Equatorial dial' : '赤道日晷';
+      }
+      const devBtn = views.querySelector('[data-dial-view=device]');
+      const plateBtn = views.querySelector('[data-dial-view=plate]');
+      if (devBtn) devBtn.textContent = english ? '3D instrument' : '立体装置';
+      if (plateBtn) plateBtn.textContent = english ? 'Dial & setup' : '盘面与安装';
+    };
+    syncSundialTopLabels();
+    document.addEventListener('skymotion:language', syncSundialTopLabels);
     bar.append(views);
     const cameraTools = document.createElement('div');
     cameraTools.className = 'ui-sundial-camera-tools';
@@ -381,21 +399,22 @@ function renderUIWorkspace() {
     const hint = $('sundialInteractionHint');
     hint.classList.add('ui-sundial-hint');
     plot.after(hint);
+    const dialTypeTabs = [...bar.querySelectorAll('[data-kind]')];
     function selectDial(kind) {
       for (const k of ['horizontal', 'equatorial']) {
         $(k + 'Dial').hidden = k !== kind;
         readings[k].hidden = k !== kind;
         $(k + 'DialNote').hidden = k !== kind;
       }
-      bar
-        .querySelectorAll('[data-kind]')
-        .forEach((b) => b.setAttribute('aria-selected', String(b.dataset.kind === kind)));
+      dialTypeTabs.forEach((b) => {
+        const active = b.dataset.kind === kind;
+        b.setAttribute('aria-selected', String(active));
+        b.classList.toggle('active', active);
+      });
       shell.dataset.sundialKind = kind;
       schedule();
     }
-    bar
-      .querySelectorAll('[data-kind]')
-      .forEach((b) => (b.onclick = () => selectDial(b.dataset.kind)));
+    dialTypeTabs.forEach((b) => (b.onclick = () => selectDial(b.dataset.kind)));
     selectDial('horizontal');
     function sundialGroup(name, open = false) {
       const group = document.createElement('details');

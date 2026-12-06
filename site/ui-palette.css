@@ -1,15 +1,15 @@
-/* SkyMotion 3.0 — Precision Observatory Studio Token System
- * ("Observatory Daylight" Light / "Deep Observatory Night" Dark, Zero Purple).
+/* SkyMotion Round 3 — Apple Dark Observatory Token System
+ * ("Apple Neutral Graphite" Dark / "Apple Light Alabaster" Light, Zero Purple).
  * Scientific Canvas/WebGL series colors remain owned by their drawing modules. */
 :root {
   /* Scientific canvas & welcome fixed night tokens */
   --design-plot: #08121d;
-  --design-night-label-soft: #0c1826db;
-  --design-scrim: #050a1180;
-  --design-shadow-dialog: #09131e26;
-  --design-welcome-night: #070b11;
+  --design-night-label-soft: rgba(20, 20, 24, 0.86);
+  --design-scrim: rgba(0, 0, 0, 0.56);
+  --design-shadow-dialog: rgba(0, 0, 0, 0.22);
+  --design-welcome-night: #000000;
   --design-welcome-quote: #cfc0a4;
-  --design-welcome-answer: #eef4fa;
+  --design-welcome-answer: #f5f5f7;
   --design-welcome-final: #f2be63;
   --design-welcome-action-ink: #241502;
   --design-reading-final: #a66208;
@@ -20,76 +20,92 @@
   --design-palette-blue: #1e6b52;
   --design-palette-gray: #4b5866;
 
-  /* Light Polarity — Crisp Neutral Alabaster + Hairline Borders */
-  --design-paper: #f6f7f9;
+  /* Light Polarity — Apple Light Alabaster + Crisp Neutral Hairlines */
+  --design-paper: #f5f5f7;
   --design-surface: #ffffff;
-  --design-surface-low: #f9fafb;
-  --design-inset: #eef1f5;
-  --design-surface-high: #e6ebf1;
-  --design-surface-highest: #dce3ec;
+  --design-surface-low: #f9f9fb;
+  --design-inset: #e8e8ed;
+  --design-surface-high: #e2e2e7;
+  --design-surface-highest: #d8d8df;
 
-  /* Light Polarity — Observatory Cyan Primary, Quiet Slate Secondary, Solar Amber Tertiary */
-  --design-secondary: #52606e;
-  --design-secondary-container: #edf1f6;
-  --design-on-secondary-container: #18232e;
+  /* Light Polarity — Celestial Teal Primary, Neutral Slate Secondary, Solar Amber Tertiary */
+  --design-secondary: #586069;
+  --design-secondary-container: #ececf1;
+  --design-on-secondary-container: #1d1d1f;
 
   --design-tertiary: #a66208;
   --design-tertiary-container: #fef2de;
   --design-on-tertiary-container: #4a2a00;
 
-  --design-line: #e2e6ec;
-  --design-ink: #0f1722;
-  --design-muted: #5b6776;
+  --design-line: #d2d2d7;
+  --design-ink: #1d1d1f;
+  --design-muted: #57575c;
   --design-selected: #e5f3f8;
   --design-on-selected: #0a495e;
   --design-on-action: #ffffff;
   --design-sun: #f2be63;
 
-  /* Dark Polarity Constants — Deep Observatory Obsidian (Zero Purple) */
-  --design-night: #0a0e14;
-  --design-night-surface: #111720;
-  --design-night-surface-low: #0e131b;
-  --design-night-inset: #171f2b;
-  --design-night-surface-high: #1e2836;
-  --design-night-surface-highest: #263345;
-  --design-night-line: #1f2a37;
-  --design-night-ink: #edf2f7;
-  --design-night-muted: #8b9bb0;
+  /* Dark Polarity Constants — Apple Neutral Graphite (Zero Blue-Gray Cast) */
+  --design-night: #000000;
+  --design-night-surface: #16161a;
+  --design-night-surface-low: #0c0d10;
+  --design-night-inset: #1c1c1e;
+  --design-night-surface-high: #26262a;
+  --design-night-surface-highest: #323236;
+  --design-night-line: #2c2c30;
+  --design-night-ink: #f5f5f7;
+  --design-night-muted: #98989d;
   --design-night-primary: #5bc8ea;
   --design-night-hover: #83d7f2;
-  --design-night-selected: #123646;
+  --design-night-selected: #103240;
 
   /* Shared UI states & legacy aliases */
-  --design-scrollbar: #c2ccd7;
-  --design-open-border: #8996a5;
-  --design-open-muted: #435262;
-  --design-range-track: #dce2ea;
-  --design-switch-idle: #d5dce4;
-  --design-switch-line: #c4cdd7;
+  --design-scrollbar: #c7c7cc;
+  --design-open-border: #8e8e93;
+  --design-open-muted: #48484d;
+  --design-range-track: rgba(0, 0, 0, 0.12);
+  --design-switch-idle: rgba(120, 120, 128, 0.24);
+  --design-switch-line: transparent;
   --design-switch-thumb: #ffffff;
   --design-switch-thumb-on: #ffffff;
-  --design-backdrop: #0a101866;
-  --design-shadow: #0f17220d;
+  --design-backdrop: rgba(0, 0, 0, 0.36);
+  --design-shadow: rgba(0, 0, 0, 0.06);
   --design-danger: #c62828;
   --design-error-line: #d32f2f;
   --design-error-soft: #fdecea;
   --design-error-ink: #7f1d1d;
+  --design-action: var(--design-primary);
+  --design-action-hover: var(--design-primary-hover);
+  --design-hover: var(--design-primary-hover);
+  --design-error-surface: var(--design-error-soft);
+  --design-disabled-ink: var(--design-muted);
+  --design-disabled-surface: var(--design-inset);
+  --design-canvas-action-surface: rgba(28, 28, 32, 0.78);
+  --design-canvas-action-line: rgba(255, 255, 255, 0.14);
+  --design-canvas-action-ink: #f5f5f7;
+  --design-night-label-surface: rgba(28, 28, 32, 0.84);
+  --design-night-tool-muted: #98989d;
+  --design-night-tool-selected: rgba(255, 255, 255, 0.18);
+  --design-print-ink: #070c12;
 
-  /* Precision Studio Tokens + Legacy MD3 Token Compatibility */
+  /* Apple Observatory Tokens + Legacy MD3 Token Compatibility */
   --obs-bg: var(--design-paper);
   --obs-surface: var(--design-surface);
   --obs-surface-subtle: var(--design-surface-low);
   --obs-well: var(--design-inset);
   --obs-well-active: #ffffff;
-  --obs-border: var(--design-line);
-  --obs-border-subtle: #ebeff4;
-  --obs-border-strong: #cdd5df;
+  --obs-border: rgba(0, 0, 0, 0.09);
+  --obs-border-subtle: rgba(0, 0, 0, 0.06);
+  --obs-border-strong: rgba(0, 0, 0, 0.18);
   --obs-ink: var(--design-ink);
   --obs-muted: var(--design-muted);
+  --obs-tertiary-ink: #8e8e93;
   --obs-accent: var(--design-primary);
   --obs-accent-soft: var(--design-selected);
   --obs-accent-ink: var(--design-on-selected);
   --obs-on-accent: var(--design-on-action);
+  --obs-scrollbar: rgba(0, 0, 0, 0.2);
+  --obs-scrollbar-hover: rgba(0, 0, 0, 0.34);
 
   --design-primary: var(--design-accent);
   --design-primary-hover: var(--design-accent-hover);
@@ -127,13 +143,13 @@
   --md-sys-color-error-container: var(--design-error-soft);
   --md-sys-color-on-error-container: var(--design-error-ink);
 
-  --md-sys-color-scrim-glass: rgba(11, 16, 24, 0.78);
-  --md-sys-color-scrim-glass-border: rgba(255, 255, 255, 0.14);
-  --md-sys-color-scrim-glass-ink: #eef4fa;
+  --md-sys-color-scrim-glass: rgba(28, 28, 32, 0.78);
+  --md-sys-color-scrim-glass-border: rgba(255, 255, 255, 0.12);
+  --md-sys-color-scrim-glass-ink: #f5f5f7;
   --md-sys-state-hover: color-mix(in srgb, var(--obs-ink) 5%, transparent);
   --md-sys-state-pressed: color-mix(in srgb, var(--obs-ink) 9%, transparent);
 
-  /* Precision Shape & Motion Scale */
+  /* Concentric Continuous Radii & Apple Spring Motion Scale */
   --m3-shape-xs: 6px;
   --m3-shape-sm: 8px;
   --m3-shape-md: 10px;
@@ -142,8 +158,8 @@
   --m3-shape-2xl: 16px;
   --m3-shape-full: 999px;
 
-  --m3-elev-1: 0 1px 2px rgba(15, 23, 34, 0.05);
-  --m3-elev-2: 0 10px 30px rgba(9, 19, 30, 0.16);
+  --m3-elev-1: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --m3-elev-2: 0 14px 40px rgba(0, 0, 0, 0.14);
   --m3-ease-exp: cubic-bezier(0.22, 1, 0.36, 1);
   --m3-ease-std: cubic-bezier(0.2, 0, 0, 1);
   --m3-dur-fast: 140ms;
@@ -151,13 +167,13 @@
 
   /* Preset Seed Aliases */
   --design-palette-blue-hover: #175540;
-  --design-palette-blue-dark: #6ad9b3;
-  --design-palette-blue-dark-hover: #8ee5c6;
-  --design-palette-blue-dark-selected: #143f31;
+  --design-palette-blue-dark: #5ad8ac;
+  --design-palette-blue-dark-hover: #84e6c3;
+  --design-palette-blue-dark-selected: #11382c;
   --design-palette-gray-hover: #3b4652;
-  --design-palette-gray-dark: #b3c0cd;
-  --design-palette-gray-dark-hover: #ccd7e2;
-  --design-palette-gray-dark-selected: #28323d;
+  --design-palette-gray-dark: #c2ccd6;
+  --design-palette-gray-dark-hover: #dce3ea;
+  --design-palette-gray-dark-selected: #282a2e;
 }
 
 :root[data-theme='dark'] {
@@ -170,53 +186,94 @@
   --design-line: var(--design-night-line);
   --design-ink: var(--design-night-ink);
   --design-muted: var(--design-night-muted);
-  --design-primary: var(--design-accent-dark);
-  --design-primary-hover: var(--design-accent-dark-hover);
+  --design-accent: var(--design-night-primary);
+  --design-accent-hover: var(--design-night-hover);
+  --design-primary: var(--design-accent);
+  --design-primary-hover: var(--design-accent-hover);
   --design-selected: var(--design-accent-dark-selected);
   --design-on-selected: #d6f1fc;
   --design-on-action: #061822;
-  --design-secondary: #8ea0b3;
-  --design-secondary-container: #18222e;
-  --design-on-secondary-container: #dce6f0;
+  --design-secondary: #98989d;
+  --design-secondary-container: #1c1c1e;
+  --design-on-secondary-container: #f5f5f7;
   --design-tertiary: #f2b95e;
   --design-tertiary-container: #38260c;
   --design-on-tertiary-container: #fde1b0;
   --design-reading-final: #f2be63;
-  --design-scrollbar: #36475a;
-  --design-open-border: #3a4c60;
-  --design-open-muted: #98abc0;
-  --design-range-track: #253344;
-  --design-switch-idle: #273545;
-  --design-switch-line: #36485c;
-  --design-switch-thumb: #d8e2ec;
-  --design-switch-thumb-on: #061822;
-  --design-backdrop: #03070d99;
-  --design-shadow: #00000044;
-  --design-shadow-dialog: #0000007a;
-  --design-danger: #f28b82;
-  --design-error-line: #ef5350;
-  --design-error-soft: #3b1719;
+  --design-scrollbar: #3a3a3f;
+  --design-open-border: #48484d;
+  --design-open-muted: #98989d;
+  --design-range-track: rgba(255, 255, 255, 0.16);
+  --design-switch-idle: rgba(120, 120, 128, 0.34);
+  --design-switch-line: transparent;
+  --design-switch-thumb: #ffffff;
+  --design-switch-thumb-on: #ffffff;
+  --design-backdrop: rgba(0, 0, 0, 0.58);
+  --design-shadow: rgba(0, 0, 0, 0.36);
+  --design-shadow-dialog: rgba(0, 0, 0, 0.62);
+  --design-danger: #ff6961;
+  --design-error-line: #ff453a;
+  --design-error-soft: #3a1618;
   --design-error-ink: #ffd7d7;
 
-  --obs-well-active: #233041;
-  --obs-border-subtle: #1b2532;
-  --obs-border-strong: #324256;
+  --obs-tertiary-ink: #636366;
+  --obs-well-active: #34343a;
+  --obs-border: rgba(255, 255, 255, 0.1);
+  --obs-border-subtle: rgba(255, 255, 255, 0.07);
+  --obs-border-strong: rgba(255, 255, 255, 0.18);
+  --obs-scrollbar: rgba(255, 255, 255, 0.22);
+  --obs-scrollbar-hover: rgba(255, 255, 255, 0.38);
 
-  --md-sys-color-scrim-glass: rgba(14, 21, 31, 0.86);
-  --md-sys-color-scrim-glass-border: rgba(255, 255, 255, 0.14);
-  --md-sys-color-scrim-glass-ink: #edf2f7;
+  --md-sys-color-scrim-glass: rgba(28, 28, 32, 0.78);
+  --md-sys-color-scrim-glass-border: rgba(255, 255, 255, 0.12);
+  --md-sys-color-scrim-glass-ink: #f5f5f7;
   --md-sys-state-hover: color-mix(in srgb, var(--obs-ink) 7%, transparent);
   --md-sys-state-pressed: color-mix(in srgb, var(--obs-ink) 12%, transparent);
-  --m3-elev-1: 0 1px 3px rgba(0, 0, 0, 0.28);
-  --m3-elev-2: 0 16px 40px rgba(0, 0, 0, 0.52);
+  --m3-elev-1: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --m3-elev-2: 0 20px 56px rgba(0, 0, 0, 0.62);
+}
+
+:root[data-theme='dark'][data-pure-black='true'] {
+  --design-paper: #000000;
+  --design-surface: #0c0d10;
+  --design-surface-low: #000000;
+  --design-inset: #141417;
+  --design-surface-high: #1c1c20;
+  --design-surface-highest: #26262b;
+}
+
+:root[data-theme='light'][data-accent='emerald'],
+:root[data-theme='light'][data-accent='blue'] {
+  --design-accent: var(--design-palette-blue);
+  --design-accent-hover: var(--design-palette-blue-hover);
+  --design-selected: #d8efe5;
+  --design-on-selected: #0e4434;
+  --design-on-action: #ffffff;
+}
+
+:root[data-theme='light'][data-accent='slate'],
+:root[data-theme='light'][data-accent='gray'] {
+  --design-accent: var(--design-palette-gray);
+  --design-accent-hover: var(--design-palette-gray-hover);
+  --design-selected: #e4e8ee;
+  --design-on-selected: #252f3a;
+  --design-on-action: #ffffff;
 }
 
 :root[data-theme='dark'][data-accent='emerald'],
 :root[data-theme='dark'][data-accent='blue'] {
+  --design-accent: var(--design-palette-blue-dark);
+  --design-accent-hover: var(--design-palette-blue-dark-hover);
+  --design-selected: var(--design-palette-blue-dark-selected);
   --design-on-selected: #d6f5e8;
+  --design-on-action: #061c15;
 }
 
 :root[data-theme='dark'][data-accent='slate'],
 :root[data-theme='dark'][data-accent='gray'] {
-  --design-on-selected: #e3ebf3;
+  --design-accent: var(--design-palette-gray-dark);
+  --design-accent-hover: var(--design-palette-gray-dark-hover);
+  --design-selected: var(--design-palette-gray-dark-selected);
+  --design-on-selected: #f2f5f8;
+  --design-on-action: #121518;
 }

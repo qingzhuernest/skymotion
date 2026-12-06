@@ -22,7 +22,7 @@
       'Save this body’s location, date, time, layout, references and ground objects on this device.',
     ],
     share: ['复制当前实验分享链接', 'Copy experiment share link'],
-    shared: ['分享链接已复制。', 'Share link copied.'],
+    shareCopied: ['分享链接已复制。', 'Share link copied.'],
     sharing: ['正在生成分享链接…', 'Preparing share link…'],
     shareManual: ['链接已生成，请选中复制。', 'Select and copy the link below.'],
     shareFailed: ['无法生成分享链接。内容过多或当前视图不支持时，请记录观测条件并导出对象 JSON。', 'Could not create a share link. For a large experiment or unsupported view, record its conditions and export object JSON.'],
@@ -535,7 +535,7 @@
       if (navigator.clipboard?.write && typeof ClipboardItem === 'function')
         await navigator.clipboard.write([new ClipboardItem({ 'text/plain': pending.then(url => new Blob([url], { type: 'text/plain' })) })]);
       else await navigator.clipboard.writeText(await pending);
-      shareMessage('shared');
+      shareMessage('shareCopied');
     } catch {
       try {
         if (!pending) throw new Error('state');
@@ -910,7 +910,7 @@
     },
     addView(id) {
       if (
-        !customizing ||
+        !(customizing || api.active) ||
         !ids.includes(id) ||
         (workspaceBody === 'moon' && id === 'analemmaPanel')
       )
@@ -929,7 +929,7 @@
       return true;
     },
     removeView(id) {
-      if (!customizing || data.views.length < 2) return false;
+      if (!(customizing || api.active) || data.views.length < 2) return false;
       change(() => {
         data.views = data.views.filter((view) => view !== id);
         data.active = Math.min(data.active, data.views.length - 1);

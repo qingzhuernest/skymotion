@@ -499,14 +499,15 @@
   );
   const isReading = readingPages.has(readingKey(entryUrl));
   if (isReading && !seenReadings.has(readingKey(entryUrl))) {
+    const isDarkTheme = root.dataset.theme === 'dark';
     const theme = ['night', 'paper'].includes(entryTheme)
       ? entryTheme
-      : welcomeReferrer
+      : welcomeReferrer || isDarkTheme
         ? 'night'
         : 'paper';
     window.skyDocumentEntranceContext = { page: readingKey(entryUrl), theme };
     root.dataset.documentEntrance = theme;
-    root.style.backgroundColor = theme === 'night' ? '#0b131e' : '#f4f7f8';
+    root.style.backgroundColor = theme === 'night' || isDarkTheme ? '#000000' : '#f4f7f8';
   }
   window.skyResetDocumentEntrance = () => {
     delete root.dataset.documentEntrance;

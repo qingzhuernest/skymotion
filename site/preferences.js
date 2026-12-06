@@ -10,7 +10,7 @@
   };
   // END GENERATED UI PALETTE
   const key = 'skymotion-preferences', root = document.documentElement;
-  const defaults = Object.freeze({theme:'system', nightStart:'22:00', nightEnd:'07:00', pureBlack:false,
+  const defaults = Object.freeze({theme:'dark', nightStart:'22:00', nightEnd:'07:00', pureBlack:false,
     palette:'sage', primary:palettes.sage,surfaceMode:'theme',surfaceColor:'#e2e9de',canvasMode:'theme',canvasColor:'#132438', contrast:'standard', uiScale:1, readingScale:1,
     leading:1.85, width:100, density:'standard', motion:'system', welcomeMotion:true,
     smoothScroll:true, orbits:true, names:true, stars:true, quality:'standard', zoom:'standard', rememberRail:true});
@@ -57,6 +57,7 @@
       if ([1,2].includes(saved?.version)) state = {...defaults, ...validate(migrate(saved.preferences,saved.version), false)};
     } catch { storageOK = false; }
     if (state.nightStart === state.nightEnd) { state.nightStart = defaults.nightStart; state.nightEnd = defaults.nightEnd; }
+    if (state.surfaceMode === 'custom') state.pureBlack = false;
   }
   function language() { return root.lang === 'en' ? 'en' : 'zh'; }
   const t = (zh,en) => language() === 'en' ? en : zh;
@@ -71,55 +72,105 @@
     const start=parse(state.nightStart),end=parse(state.nightEnd);
     return start < end ? minute >= start && minute < end : minute >= start || minute < end;
   }
-  const roles = {'accent':'primary','accent-hover':'primary','on-action':'onPrimary','paper':'surface',
-    'surface':'surfaceContainerLowest','inset':'surfaceContainer','surface-low':'surfaceContainerLow',
-    'surface-high':'surfaceContainerHigh','surface-highest':'surfaceContainerHighest','secondary':'secondary',
-    'secondary-container':'secondaryContainer','on-secondary-container':'onSecondaryContainer','tertiary':'tertiary',
-    'tertiary-container':'tertiaryContainer','on-tertiary-container':'onTertiaryContainer','line':'outlineVariant',
-    'ink':'onSurface','muted':'onSurfaceVariant','selected':'primaryContainer','on-selected':'onPrimaryContainer',
-    'scrollbar':'outline','open-border':'outline','open-muted':'onSurfaceVariant','switch-line':'outline',
-    'switch-idle':'surfaceContainerHighest','switch-thumb':'onSurfaceVariant','disabled-ink':'onSurfaceVariant',
-    'disabled-surface':'surfaceContainer','range-track':'secondaryContainer','error-ink':'onErrorContainer',
-    'error-line':'error','error-surface':'errorContainer','reading-final':'tertiary'};
-  const darkSurfaceRoles = {
-    paper: 'surfaceContainerLowest',
-    surface: 'surfaceContainerLow',
-    'surface-low': 'surfaceContainer',
-    inset: 'surfaceContainerHigh',
-    'surface-high': 'surfaceContainerHighest',
-    'disabled-surface': 'surfaceContainerHigh',
+  const accentRoles = {'accent':'primary','accent-hover':'primary','on-action':'onPrimary',
+    'selected':'primaryContainer','on-selected':'onPrimaryContainer','secondary':'secondary',
+    'secondary-container':'secondaryContainer','on-secondary-container':'onSecondaryContainer',
+    'tertiary':'tertiary','tertiary-container':'tertiaryContainer','on-tertiary-container':'onTertiaryContainer',
+    'error-ink':'onErrorContainer','error-line':'error','error-surface':'errorContainer','reading-final':'tertiary'};
+  const surfaceRoles = ['paper','surface','surface-low','inset','surface-high','surface-highest','line','ink','muted',
+    'scrollbar','open-border','open-muted','switch-line','switch-idle','switch-thumb','switch-thumb-on',
+    'disabled-ink','disabled-surface','range-track'];
+  const curatedDarkAccents = {
+    sage:{accent:'#5bc8ea',onAction:'#061822'},
+    blue:{accent:'#5ad8ac',onAction:'#061c15'},
+    gray:{accent:'#c2ccd6',onAction:'#121518'},
   };
+  const highContrastSurfaces = {
+    dark:{paper:'#000000',surface:'#121215','surface-low':'#0a0a0c',inset:'#1c1c20','surface-high':'#26262b',
+      'surface-highest':'#323238',line:'#68686e',ink:'#ffffff',muted:'#d8d8de',scrollbar:'#8e8e93',
+      'open-border':'#8e8e93','open-muted':'#d8d8de','switch-line':'#8e8e93','switch-idle':'#3a3a40',
+      'switch-thumb':'#ffffff','disabled-ink':'#b8b8c0','disabled-surface':'#1c1c20','range-track':'#48484e'},
+    light:{paper:'#ffffff',surface:'#ffffff','surface-low':'#f5f5f7',inset:'#ebebf0','surface-high':'#dedee4',
+      'surface-highest':'#d1d1d8',line:'#5e5e64',ink:'#000000',muted:'#3a3a3c',scrollbar:'#5e5e64',
+      'open-border':'#48484d','open-muted':'#2c2c2e','switch-line':'#5e5e64','switch-idle':'#c7c7cc',
+      'switch-thumb':'#ffffff','disabled-ink':'#48484d','disabled-surface':'#ebebf0','range-track':'#aeaeb2'},
+  };
+  function syncThemeColorMeta(isDark) {
+    if (!document.head) return;
+    let meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      document.head.append(meta);
+    }
+    meta.content =
+      state.surfaceMode === 'custom'
+        ? state.surfaceColor
+        : isDark
+          ? (state.pureBlack ? '#000000' : '#0c0d10')
+          : '#f5f5f7';
+  }
   function apply() {
     const hadNoTrans = root.classList.contains('m3r-no-trans');
     if (!hadNoTrans) root.classList.add('m3r-no-trans');
     try {
-      const isDark=dark(), nativeSage=state.palette==='sage' && state.contrast==='standard';
-      root.dataset.theme = isDark?'dark':'light'; root.style.colorScheme=isDark?'dark':'light';
-      const color = {...palettes,custom:state.primary}[state.palette];
-      const colors=window.SkyThemeColors(color,isDark,state.contrast==='high'?1:0);
-      for(const [role, source] of Object.entries(roles)) {
-        if(nativeSage) root.style.removeProperty('--design-'+role);
-        else {
-          const mapped = (isDark && darkSurfaceRoles[role]) || source;
-          root.style.setProperty('--design-'+role,colors[state.contrast==='high' && mapped==='outlineVariant'?'outline':mapped]);
+      const isDark=dark(), highContrast=state.contrast==='high', contrastNum=highContrast?1:0;
+      const customSurface = state.surfaceMode==='custom';
+      const pureBlackActive = Boolean(isDark && state.pureBlack && !customSurface);
+      const nativePreset = !highContrast && state.palette !== 'custom';
+      root.dataset.theme = isDark?'dark':'light';
+      root.dataset.accent = state.palette;
+      root.dataset.contrast = state.contrast;
+      root.dataset.pureBlack = String(pureBlackActive);
+      root.dataset.customSurface = String(customSurface);
+      root.style.colorScheme=isDark?'dark':'light';
+      const color = {...palettes,custom:state.primary}[state.palette] || palettes.sage;
+      const colors=window.SkyThemeColors(color,isDark,contrastNum);
+      for(const role of surfaceRoles) {
+        if (highContrast) {
+          const val = role==='switch-thumb-on' ? colors.onPrimary : highContrastSurfaces[isDark?'dark':'light'][role];
+          if (val) root.style.setProperty('--design-'+role,val);
+        } else {
+          root.style.removeProperty('--design-'+role);
         }
       }
-      if(state.surfaceMode==='custom') {
+      for(const [role, source] of Object.entries(accentRoles)) {
+        if (nativePreset) root.style.removeProperty('--design-'+role);
+        else root.style.setProperty('--design-'+role,colors[source]);
+      }
+      if (!highContrast && curatedDarkAccents[state.palette]) {
+        const presetDark = curatedDarkAccents[state.palette];
+        root.style.setProperty('--obs-dark-accent', presetDark.accent);
+        root.style.setProperty('--obs-dark-on-accent', presetDark.onAction);
+      } else {
+        const darkColors = isDark ? colors : window.SkyThemeColors(color,true,contrastNum);
+        root.style.setProperty('--obs-dark-accent', darkColors.primary);
+        root.style.setProperty('--obs-dark-on-accent', darkColors.onPrimary);
+      }
+      if(customSurface) {
         const bg=state.surfaceColor,paint=window.SkyThemePaint,fg=paint.foreground(bg),away=fg==='#000000'?'#ffffff':'#000000';
         const setRole=(name,value)=>root.style.setProperty('--design-'+name,value);
-        setRole('paper',bg);setRole('ink',fg);setRole('muted',fg);
+        const muted=paint.readable(paint.mix(fg,bg,highContrast?0.15:0.34),bg,highContrast?7:4.5);
+        setRole('paper',bg);setRole('ink',fg);setRole('muted',muted);
         for(const [name,amount] of Object.entries({surface:.08,inset:.12,'surface-low':.04,'surface-high':.16,'surface-highest':.2,'disabled-surface':.12}))setRole(name,paint.mix(bg,away,amount));
-        const primary=paint.readable(colors.primary,bg,state.contrast==='high'?7:4.5);
-        setRole('accent',primary);setRole('accent-hover',primary);setRole('on-action',paint.foreground(primary));
-        setRole('line',paint.readable(colors.outline,bg,3));setRole('disabled-ink',fg);
+        const primary=paint.readable(colors.primary,bg,highContrast?7:5.5),onAction=paint.foreground(primary);
+        setRole('accent',primary);setRole('accent-hover',primary);setRole('on-action',onAction);setRole('switch-thumb-on',onAction);
+        setRole('selected',paint.mix(bg,primary,0.14));setRole('on-selected',fg);
+        setRole('line',paint.readable(colors.outline,bg,3));setRole('disabled-ink',muted);
+        root.style.removeProperty('--design-range-track');
+        root.style.removeProperty('--design-scrollbar');
         root.style.colorScheme=fg==='#ffffff'?'dark':'light';
+        root.dataset.customSurfacePolarity=fg==='#ffffff'?'dark':'light';
+      } else {
+        delete root.dataset.customSurfacePolarity;
       }
       root.style.setProperty('--interface-color-scheme',root.style.colorScheme);
       canvasStyle=Object.freeze({custom:state.canvasMode==='custom',color:state.canvasColor,ink:window.SkyThemePaint.foreground(state.canvasColor)});
       root.dataset.customCanvas=String(canvasStyle.custom);
       if(canvasStyle.custom)root.style.setProperty('--design-plot',canvasStyle.color);else root.style.removeProperty('--design-plot');
       root.style.setProperty('--canvas-background',canvasStyle.color);root.style.setProperty('--canvas-ink',canvasStyle.ink);
-      if(isDark && state.pureBlack) root.style.setProperty('--design-paper','#000000');
+      if(pureBlackActive) root.style.setProperty('--design-paper','#000000');
+      syncThemeColorMeta(isDark);
       root.style.setProperty('--ui-font-scale',state.uiScale);
       root.style.setProperty('--reading-scale',state.readingScale);
       root.style.setProperty('--reading-width',(state.width*.75)+'ch');
@@ -146,7 +197,7 @@
     const next={...state,...validate(patch)};
     if(next.nightStart===next.nightEnd)throw Error('schedule');
     if(patch.surfaceMode==='custom'||patch.surfaceColor!==undefined)next.pureBlack=false;
-    if(patch.pureBlack===true)next.surfaceMode='theme';
+    if(patch.pureBlack===true&&patch.surfaceMode!=='custom')next.surfaceMode='theme';
     state=next;save();apply();return {...state};
   }
   function reset(group) {
@@ -178,7 +229,7 @@
   addEventListener('storage',event=>{if(event.key===key||event.key===null){state={...defaults};load();apply();}});
   addEventListener('message',event=>{
     if(parent===window||event.source!==parent||event.origin!==location.origin||event.data?.type!=='skymotion:preferences-sync')return;
-    try{state={...defaults,...validate(event.data.preferences)};apply();}catch{}
+    try{state={...defaults,...validate(event.data.preferences)};if(state.surfaceMode==='custom')state.pureBlack=false;apply();}catch{}
   });
   const broadcast=()=>{for(const frame of document.querySelectorAll('iframe'))try{frame.contentWindow?.postMessage({type:'skymotion:preferences-sync',preferences:state},location.origin);}catch{}};
   subscribers.add(broadcast);
