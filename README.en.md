@@ -37,7 +37,7 @@ Open `http://localhost:8000/`; English pages include `lab.en.html` and `space/in
 
 ## Edit and generate
 
-`site/` is the only publish root. Modify the owning module instead of introducing competing state or global overrides. Observation defaults and validation live in `site/lab-state.json`; pages and resource versions in `site/site-catalog.json`; theme colors in `site/ui-palette.css`.
+`site/` is the only publish root: public HTML pages and downloadable manuals stay at the top level, while scripts, stylesheets, runtime bundles, structured data, and the Observatory Liquid Glass shell live in `site/js/`, `site/css/`, `site/vendor/`, `site/data/`, and `site/observatory/`. Modify the owning module instead of introducing competing state or global overrides. Observation defaults and validation live in `site/data/lab-state.json`; pages and resource versions in `site/data/site-catalog.json`; theme colors in `site/css/ui-palette.css`.
 
 The four bilingual manuals share `docs/document-content.json`. Generate pages and dictionaries before rebuilding knowledge and vectors:
 

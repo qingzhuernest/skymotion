@@ -1,9 +1,8 @@
 /* ==========================================================================
-   SkyMotion Round 3 — Unified Lab & Sundial Apple Dark Observatory (m3-lab.css)
-   Unified dark canvas across all single & 2-6 pane diagrams, Apple Liquid Glass
+   SkyMotion Observatory — Unified Lab & Sundial (observatory/lab.css)
+   Unified dark canvas across all single & 2-6 pane diagrams, Liquid Glass
    HUD/sheets/timebar, Pro multi-viewport 3x2 desktop grid, Interactive Sundial
-   Apple Photos/FCP dark gallery pedestal + framed #f5efdf exhibit plate,
-   zero double-nested boxes, and fixes for Bugs #1, #2, #3, #4, #6, and #8.
+   exhibit plate, and clean Scene Builder / Annotation inspector layouts.
    ========================================================================== */
 
 :root {

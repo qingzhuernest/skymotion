@@ -1,7 +1,7 @@
 /** Preload every static page and its shared assets without running hidden scenes. */
 (() => {
   if (document.body?.dataset.embedded === 'true') return;
-  const base = new URL('.', document.currentScript.src);
+  const base = new URL('../', document.currentScript.src);
   const status = window.skyPageCache = { state: 'waiting', completed: 0, total: 0, failed: [] };
   window.skyPageCacheReady = (async () => {
     try {
@@ -9,7 +9,7 @@
       if (document.readyState !== 'complete') await new Promise(resolve => addEventListener('load',resolve,{once:true}));
       await new Promise(resolve => (window.requestIdleCallback || (fn => setTimeout(fn, 100)))(resolve, { timeout: 500 }));
       status.state = 'loading';
-      const response = await fetch(new URL('page-cache-manifest.json', base), { cache: 'no-cache', credentials: 'same-origin' });
+      const response = await fetch(new URL('data/page-cache-manifest.json', base), { cache: 'no-cache', credentials: 'same-origin' });
       if (!response.ok) throw new Error('Preload manifest unavailable');
       const manifest = await response.json();
       const english = document.documentElement.lang === 'en';

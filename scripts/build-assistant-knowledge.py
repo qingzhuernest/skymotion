@@ -46,14 +46,18 @@ def build(check=False):
             fields={line.partition('：')[0]:line.partition('：')[2].strip() for line in body.splitlines() if '：' in line}
             aliases=[x.strip() for x in re.split('[；;]',fields.get('检索问法','')) if x.strip()]
             if ':FILE-' in match[1]:
-                file=match[2].strip();assert (ROOT/'site'/file).is_file(),file
-                role=content['source_files'][file]
-                functions=source_functions(ROOT/'site'/file)
-                records.append(dict(id=match[1],title=file,answer=role[0],steps=[],warnings=[],aliases=aliases+[file],
-                    fullText=role[0]+' '+', '.join(functions),status='source-checked',intent='developer',language='zh',
-                    target='development-guide.html#source-index',sourceRefs=['site/'+file],
-                    en={'title':file,'answer':role[1],'steps':[],'warnings':[]},
-                    sourceSha256=hashlib.sha256((ROOT/'site'/file).read_bytes()).hexdigest()))
+                raw_file = match[2].strip()
+                file = raw_file if (ROOT / 'site' / raw_file).is_file() else next(
+                    path for path in content['source_files'] if Path(path).name == raw_file
+                )
+                role = content['source_files'][file]
+                functions = source_functions(ROOT / 'site' / file)
+                alias_list = list(dict.fromkeys([*aliases, raw_file, file]))
+                records.append(dict(id=match[1], title=raw_file, answer=role[0], steps=[], warnings=[], aliases=alias_list,
+                    fullText=role[0] + ' ' + file + ' ' + ', '.join(functions), status='source-checked', intent='developer', language='zh',
+                    target='development-guide.html#source-index', sourceRefs=['site/' + file],
+                    en={'title': raw_file, 'answer': role[1], 'steps': [], 'warnings': []},
+                    sourceSha256=hashlib.sha256((ROOT / 'site' / file).read_bytes()).hexdigest()))
                 continue
             target=urlsplit(fields['网页出处']);path=target.path.lstrip('/');anchor=target.fragment
             section=next(s for s in documents[path]['sections'] if s['id']==anchor)

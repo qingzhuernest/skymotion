@@ -17,8 +17,8 @@ LINKS = [
     ("project-guide", "项目介绍与功能使用", "Project & feature manual"),
     ("development-guide", "开发者文档", "Developer reference"),
 ]
-STYLES = ["ui-palette.css", "style.css", "pages.css", "documents.css", "interface-motion.css", "design-system.css", "language.css"]
-SCRIPTS = ["document-entrance.js", "document-navigation.js", "language-data.js", "language.js", "page-cache.js", "date-picker.js"]
+STYLES = ["css/ui-palette.css", "css/style.css", "css/pages.css", "css/documents.css", "css/interface-motion.css", "css/design-system.css", "css/language.css"]
+SCRIPTS = ["js/document-entrance.js", "js/document-navigation.js", "js/language-data.js", "js/language.js", "js/page-cache.js", "js/date-picker.js"]
 
 
 def escape(value):
@@ -162,9 +162,9 @@ class DocumentRenderer:
         for _, zh, en in LINKS:
             self.dictionary[zh] = en
         self.dictionary.update({"对应实验与功能": "Related experiments and features", "阅读进度": "Reading progress", "文档分类": "Document categories", "本页目录": "Contents", "下载本文 Markdown": "Download this document as Markdown", "返回文档中心": "Back to documentation"})
-        existing = json.loads((self.root / "i18n-docs.json").read_text())
+        existing = json.loads((self.root / "data/i18n-docs.json").read_text())
         existing.update(self.dictionary)
-        result["i18n-docs.json"] = json.dumps(existing, ensure_ascii=False, indent=2) + "\n"
+        result["data/i18n-docs.json"] = json.dumps(existing, ensure_ascii=False, indent=2) + "\n"
         return result
 
 

@@ -17,7 +17,7 @@ try{
     }
     for(const name of ['LICENSE','NOTICE'])
       assert(fs.readFileSync(name).equals(fs.readFileSync(path.join(output,name))),`Stale public license ${name}`);
-    const manifest=JSON.parse(fs.readFileSync(path.join(output,'page-cache-manifest.json'),'utf8'));
+    const manifest=JSON.parse(fs.readFileSync(path.join(output,'data/page-cache-manifest.json'),'utf8'));
     for(const file of [...manifest.pages,...manifest.assets])assert(fs.existsSync(path.join(output,file)),`Missing packaged asset ${file}`);
     for(const name of ['404.html','404.en.html']){
       const source=fs.readFileSync(path.join(output,name),'utf8');

@@ -8,33 +8,35 @@ const fallback = [
   'document-action-links.cjs', 'confirmed-review-fixes.cjs', 'deployment-paths.cjs',
 ];
 const groups = [
-  [/^site\/scene-builder\.js$/, ['scene-builder-recovery.cjs', 'experiment-share.cjs', 'experiment-save.cjs']],
-  [/^site\/(experiment-share|lab-history)\.js$/, ['experiment-share.cjs', 'experiment-save.cjs', 'session-validation.cjs']],
+  [/^site\/js\/scene-builder\.js$/, ['scene-builder-recovery.cjs', 'experiment-share.cjs', 'experiment-save.cjs']],
+  [/^site\/js\/(experiment-share|lab-history)\.js$/, ['experiment-share.cjs', 'experiment-save.cjs', 'session-validation.cjs']],
   [/^site\/space\/(appearance\.js|scene\.js|textures\/)/, ['space-appearance.cjs','space-model.cjs','space-earth-frame.cjs','space-exploration.cjs','space-immersive-escape.cjs']],
   [/^site\/assistant\/|^scripts\/(assistant\/|build-assistant-knowledge\.py)/, ['assistant-runtime.cjs', 'assistant-prototype.cjs', 'assistant-reported.cjs', 'assistant-coverage.cjs', 'assistant-short-queries.cjs', 'assistant-welcome.cjs', 'assistant-corpus.cjs', 'assistant-systematic.cjs']],
-  [/^site\/observer\.js$/, ['observer-heading.cjs']],
-  [/^site\/language\.css$/,
+  [/^site\/js\/observer\.js$/, ['observer-heading.cjs']],
+  [/^site\/css\/language\.css$/,
     ['mobile-appbar.cjs', 'shared-ui-lifecycle.cjs', 'material-components.cjs']],
-  [/^scripts\/material-web\/|^site\/material-web(?:\.|\/)/,
+  [/^scripts\/material-web\/|^site\/vendor\/material-web(?:\.|\/)/,
     ['settings-center.cjs', 'settings-expressive.cjs', 'shared-choice-fields.cjs', 'narrow-workspace-controls.cjs']],
   [/^(docs\/document-content\.json|scripts\/(build-documents\.py|document_model\.py|document-page\.html))$/,
     ['document-generation.cjs', 'document-action-links.cjs', 'bilingual-pages.cjs', 'assistant-coverage.cjs']],
-  [/^site\/diagram-reference-store\.js$/,
+  [/^site\/js\/diagram-reference-store\.js$/,
     ['diagram-reference-store.cjs', 'lab-inline-comparisons.cjs', 'experiment-save.cjs']],
-  [/^site\/diagram-(tools|tool-definitions|reference-renderer)\.(js|css)$/,
+  [/^site\/(?:js|css)\/diagram-(tools|tool-definitions|reference-renderer)\.(js|css)$/,
     ['diagram-tools.cjs', 'diagram-editing.cjs', 'reported-layout.cjs']],
-  [/^site\/(app|motion)\.js$/, ['workspace-rendering.cjs','session-validation.cjs','unified-workbench.cjs','compact-playback.cjs','layout-invariants.cjs']],
-  [/^site\/(custom-layout|sky-perspectives|customization-mode)\.(js|css)$/,
+  [/^site\/js\/(app|motion)\.js$/, ['workspace-rendering.cjs','session-validation.cjs','unified-workbench.cjs','compact-playback.cjs','layout-invariants.cjs']],
+  [/^site\/(?:js|css)\/(custom-layout|sky-perspectives|customization-mode)\.(js|css)$/,
     ['workspace-rendering.cjs', 'custom-layout.cjs', 'experiment-share.cjs', 'experiment-save.cjs', 'reported-layout.cjs', 'narrow-workspace-controls.cjs']],
-  [/^site\/(style|pages|design-system|controls|interface-motion)\.css$/,
+  [/^site\/css\/(style|pages|design-system|controls|interface-motion)\.css$/,
     ['material-components.cjs', 'shared-choice-fields.cjs', 'reported-layout.cjs']],
-  [/^site\/(preferences|material-controls|ui-palette|theme-colors)\.(js|css)$/,
+  [/^site\/(?:js|css|vendor)\/(preferences|material-controls|ui-palette|theme-colors)\.(js|css)$/,
     ['settings-center.cjs', 'settings-updates.cjs', 'settings-expressive.cjs', 'shared-choice-fields.cjs', 'narrow-workspace-controls.cjs', 'ui-palette.cjs']],
-  [/^site\/(page-navigation|interface-motion|workbench-menu)\.(js|css)$/,
+  [/^site\/(?:js|css)\/(page-navigation|interface-motion|workbench-menu)\.(js|css)$/,
     ['workspace-rendering.cjs', 'unified-workbench.cjs', 'shared-ui-lifecycle.cjs', 'reported-layout.cjs']],
-  [/^site\/(language|page-boot)\.js$|^site\/i18n-(lab|space)\.json$/,
+  [/^site\/observatory\//,
+    ['workspace-rendering.cjs', 'unified-workbench.cjs', 'shared-ui-lifecycle.cjs', 'reported-layout.cjs', 'ui-palette.cjs']],
+  [/^site\/js\/(language|page-boot)\.js$|^site\/data\/i18n-(lab|space)\.json$/,
     ['bilingual-pages.cjs', 'shared-ui-lifecycle.cjs']],
-  [/^site\/site-catalog\.json$|^scripts\/site_sources\.py$/,
+  [/^site\/data\/site-catalog\.json$|^scripts\/site_sources\.py$/,
     ['bilingual-pages.cjs', 'unified-workbench.cjs']],
   [/^site\/space\//, ['space-model.cjs', 'space-exploration.cjs', 'diagram-tools.cjs']],
   [/^site\/lunar\//, ['lunar-orbit.cjs', 'diagram-tools.cjs']],
@@ -42,7 +44,7 @@ const groups = [
     ['release-selection.cjs', 'deployment-paths.cjs']],
 ];
 const nodeOnly = new Set(['document-generation.cjs', 'diagram-reference-store.cjs', 'session-validation.cjs', 'release-selection.cjs']);
-const generated = file => /^site\/.*\.(html|md)$/.test(file) || /^site\/(page-cache-manifest|i18n-docs)\.json$|^site\/language-data\.js$/.test(file);
+const generated = file => /^site\/.*\.(html|md)$/.test(file) || /^site\/data\/(page-cache-manifest|i18n-docs)\.json$|^site\/js\/language-data\.js$/.test(file);
 const documentation = file => /^README(?:\.en)?\.md$|^(LICENSE|NOTICE|THIRD-PARTY-NOTICES\.md)$|^docs\//.test(file);
 function selectChecks(files, full = false) {
   if (full) return { full: true, browser: true, tests: [] };

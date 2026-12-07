@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild source.js --bundle --minify --format=iife --target=es2022 --supported:template-literal=false --legal-comments=external --outfile=../../site/material-web.js"
+    "build": "esbuild source.js --bundle --minify --format=iife --target=es2022 --supported:template-literal=false --legal-comments=external --outfile=../../site/vendor/material-web.js"
   },
   "devDependencies": {
     "@material/web": "2.5.0",

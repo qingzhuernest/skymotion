@@ -1,6 +1,6 @@
 /** Shared bilingual presentation. Astronomy values, DOM IDs and input values remain unchanged. */
 (() => {
-  const base = new URL('.', document.currentScript.src);
+  const base = new URL('../', document.currentScript.src);
   const storageKey = 'skymotion-language';
   let language =
     window.skyPageLanguage || document.documentElement.dataset.renderedLanguage || 'zh';
@@ -395,8 +395,8 @@
     button.disabled = false;
     const maps = window.skyEnglishDictionary
       ? [window.skyEnglishDictionary]
-      : await Promise.all(
-          ['i18n-lab.json', 'i18n-space.json', 'i18n-docs.json'].map(async (file) => {
+        : await Promise.all(
+          ['data/i18n-lab.json', 'data/i18n-space.json', 'data/i18n-docs.json'].map(async (file) => {
             const response = await fetch(new URL(file, base));
             if (!response.ok) throw new Error(`Language resource unavailable: ${file}`);
             return response.json();

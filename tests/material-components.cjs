@@ -119,7 +119,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         assert.equal(await page.locator('.workbench-viewpoints [data-view]').count(), 4);
         assert.equal(
           await page.locator('[data-view=top]').innerText(),
-          require('../site/site-catalog.json').views.find(view => view.skyView === 'top').labels.moon[route.includes('.en') ? 1 : 0],
+          require('../site/data/site-catalog.json').views.find(view => view.skyView === 'top').labels.moon[route.includes('.en') ? 1 : 0],
         );
         const geometry = await page
           .locator('.workbench-viewpoints button[data-view]')

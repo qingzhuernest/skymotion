@@ -34,23 +34,34 @@ roles.update({
     'assistant/runtime.js': '资源版本、资料加载、Worker生命周期、取消、重试和超时',
     'assistant/search.js': '自动查询分析、倒排排名、来源答案、候选融合与短追问',
     'assistant/worker.js': '由构建器输出的本地推理Worker，含固定第三方依赖',
-    'language-data.js': '由双语生成器输出的词典',
-    'material-web.js': '由scripts/material-web输出的Google Material Web依赖包',
-    'theme-colors.js': '由scripts/theme-colors输出的主题计算依赖包',
-    'style.css': '基础页面布局与共享样式', 'pages.css': '欢迎页和文档页面布局',
-    'documents.css': '阅读排版、目录、表格与文档开场',
-    'design-system.css': 'Material 3共享组件与状态样式',
-    'controls.css': '实验台控件与科学面板布局',
-    'ui-palette.css': '全站主题颜色的唯一CSS原稿',
-    'language.css': '中英文排版、导航与语言适配',
-    'interface-motion.css': '共享界面动效与减少动态效果支持',
-    'site-catalog.json': '页面、导航、图解与资源版本的唯一目录',
-    'lab-state.json': '观测初值、范围与表单校验目录',
+    'js/language-data.js': '由双语生成器输出的词典',
+    'vendor/material-web.js': '由scripts/material-web输出的Google Material Web依赖包',
+    'vendor/theme-colors.js': '由scripts/theme-colors输出的主题计算依赖包',
+    'css/style.css': '基础页面布局与共享样式',
+    'css/pages.css': '欢迎页和文档页面布局',
+    'css/documents.css': '阅读排版、目录、表格与文档开场',
+    'css/design-system.css': 'Material 3共享组件与状态样式',
+    'css/controls.css': '实验台控件与科学面板布局',
+    'css/ui-palette.css': '全站主题颜色的唯一CSS原稿',
+    'css/language.css': '中英文排版、导航与语言适配',
+    'css/interface-motion.css': '共享界面动效与减少动态效果支持',
+    'observatory/core.css': '天文台液态玻璃壳层、磁吸导轨与全局控件样式',
+    'observatory/lab.css': '统一实验台与日晷画幅、多视口网格与搭建工作台样式',
+    'observatory/space.css': '三维天空与地升地落全画幅浮岛及星体网格样式',
+    'observatory/docs.css': '文档阅读工作室顶栏与卡片排版样式',
+    'observatory/welcome.css': '欢迎页深空底色、顶栏工具与星图玩具坞样式',
+    'data/site-catalog.json': '页面、导航、图解与资源版本的唯一目录',
+    'data/lab-state.json': '观测初值、范围与表单校验目录',
+    'data/i18n-lab.json': '实验台与公共界面的中英对照词条原稿',
+    'data/i18n-space.json': '三维天空与地升地落的中英对照词条原稿',
+    'data/i18n-docs.json': '由文档生成器同步的阅读文档中英对照词典',
+    'data/page-cache-manifest.json': '由双语预渲染器输出的页面与共享静态资源预热清单',
     '.github/scripts/verify-site.cjs': '隔离端口的浏览器与单元回归执行器，负责超时和进程清理',
     '.github/scripts/select-checks.cjs': '按语义模块路径选择相关发布检查',
     '.github/workflows/validate.yml': '共享源码、生成件与相关回归验证',
     '.github/workflows/deploy.yml': '验证后发布既有Cloudflare项目和Pages镜像',
     '.github/workflows/github-pages.yml': '同一发布包的GitHub Pages镜像部署',
+    '.github/workflows/preview.yml': '非main开发分支的Cloudflare Pages独立预览部署',
 })
 
 def category(name):
@@ -65,14 +76,16 @@ def category(name):
         return '生成页面（修改双语原稿）'
     if suffix == '.html' and name.startswith('site/'):
         return '页面原稿（含目录生成区段）'
-    if name.startswith(('site/space/vendor/', 'site/assistant/runtime/')) or name == 'site/astronomy.js':
+    if name.startswith(('site/space/vendor/', 'site/assistant/runtime/')) or name == 'site/vendor/astronomy.js':
         return '第三方运行库（保留原许可）'
-    if name in {'site/material-web.js','site/theme-colors.js','site/language-data.js','site/assistant/worker.js'} or '.en.html' in name:
+    if name in {'site/vendor/material-web.js','site/vendor/theme-colors.js','site/js/language-data.js','site/assistant/worker.js'} or '.en.html' in name:
         return '生成输出（修改原稿或构建入口）'
     if name.startswith('tests/'):
         return '验证与测试工具'
     if name.startswith(('scripts/','.github/')):
         return '生成、数据维护与发布工具'
+    if name.startswith('site/observatory/'):
+        return '天文台悬浮壳层与磁吸交互'
     if name.startswith('site/assistant/'):
         return '本地搜索'
     if name.startswith('site/space/'):

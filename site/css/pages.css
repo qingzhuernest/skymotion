@@ -1995,7 +1995,7 @@ body[data-page='analemma'] .ui-parameters .analemma-results {
  */
 @font-face {
   font-family: 'SkyMotion Welcome Sans';
-  src: url('fonts/welcome-sans.woff') format('woff');
+  src: url('../fonts/welcome-sans.woff') format('woff');
   font-weight: 400 600;
   font-style: normal;
   font-display: swap;
@@ -2193,7 +2193,7 @@ body[data-page='welcome'] #welcomeStarStatus {
 }
 @font-face {
   font-family: 'Welcome Hand';
-  src: url('fonts/welcome-hand.ttf') format('truetype');
+  src: url('../fonts/welcome-hand.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

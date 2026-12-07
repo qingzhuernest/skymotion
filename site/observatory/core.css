@@ -1,9 +1,8 @@
 /* ==========================================================================
-   SkyMotion Round 3 — Apple Dark Observatory Core Shell (m3-reboot.css)
+   SkyMotion Observatory — Core Liquid Glass Shell (observatory/core.css)
    Apple SF Pro / PingFang typography, Liquid Glass HUD/sheets/docks/popovers,
-   concentric radii, global 5px translucent scrollbars, UISegmentedControl,
-   iOS/macOS switches & 4px precision sliders (WebKit + Firefox + Material),
-   macOS System Settings dialog & centered Spotlight Search command window.
+   magnetic snap docking visuals, global 5px translucent scrollbars, segmented
+   controls, switches & precision sliders, Settings dialog & Spotlight Search.
    ========================================================================== */
 
 :root {

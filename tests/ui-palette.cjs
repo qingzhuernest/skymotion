@@ -4,18 +4,18 @@ const assert = require('node:assert/strict'),
   path = require('node:path');
 const root = path.resolve(__dirname, '../site');
 const shared = [
-  'design-system.css',
-  'preferences.css',
-  'controls.css',
-  'time-workbench.css',
-  'diagram-tools.css',
-  'parameter-controls.css',
-  'custom-layout.css',
-  'documents.css',
-  'language.css',
-  'interface-motion.css',
-  'solar-study.css',
-  'scene-builder.css',
+  'css/design-system.css',
+  'css/preferences.css',
+  'css/controls.css',
+  'css/time-workbench.css',
+  'css/diagram-tools.css',
+  'css/parameter-controls.css',
+  'css/custom-layout.css',
+  'css/documents.css',
+  'css/language.css',
+  'css/interface-motion.css',
+  'css/solar-study.css',
+  'css/scene-builder.css',
   ...fs
     .readdirSync(path.join(root, 'space'))
     .filter((n) => n.endsWith('.css'))
@@ -32,13 +32,13 @@ for (const file of shared) {
   );
 }
 for (const file of fs
-  .readdirSync(root)
+  .readdirSync(path.join(root, 'css'))
   .filter((n) => n.endsWith('.css') && n !== 'ui-palette.css'))
   assert(
     !/#(?:315da8|244b8f|eaf0fc|dbe7fc|e1edff|dceaff)\b/i.test(
-      fs.readFileSync(path.join(root, file), 'utf8'),
+      fs.readFileSync(path.join(root, 'css', file), 'utf8'),
     ),
-    file + ' reintroduces a legacy UI blue',
+    'css/' + file + ' reintroduces a legacy UI blue',
   );
 const sources = fs
   .readdirSync(root)

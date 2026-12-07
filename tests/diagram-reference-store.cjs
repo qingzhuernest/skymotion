@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const context = vm.createContext({});
 context.window = context;
 for (const name of ['diagram-tool-definitions', 'diagram-reference-store'])
-  vm.runInContext(fs.readFileSync(`site/${name}.js`, 'utf8'), context);
+  vm.runInContext(fs.readFileSync(`site/js/${name}.js`, 'utf8'), context);
 const memory = () => {
   const entries = new Map();
   return { getItem: key => entries.get(key) ?? null,

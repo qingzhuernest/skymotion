@@ -42,7 +42,7 @@ for english in Path('site').resolve().rglob('*.en.html'):
         for child in node.children: check_english_text(child,skip)
     check_english_text(m.parse(english.read_text()))
     count+=1
-expected=len(__import__('json').loads(Path('site/site-catalog.json').read_text())['pages'])
+expected=len(__import__('json').loads(Path('site/data/site-catalog.json').read_text())['pages'])
 assert count==expected,f'Expected {expected} bilingual pairs, got {count}'
 print(f'PASS all {count} bilingual DOM, attribute, form-value and script pairs, with complete English text')
 `],{stdio:'inherit'});

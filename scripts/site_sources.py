@@ -9,20 +9,20 @@ import re
 
 ROOT = (Path(__file__).resolve().parents[1] / "site")
 
-M3_PAGE_STYLES = {
-    "index.html": "m3-welcome.css",
-    "lab.html": "m3-lab.css",
-    "diagrams.html": "m3-lab.css",
-    "analemma.html": "m3-lab.css",
-    "sundial.html": "m3-lab.css",
-    "space/index.html": "m3-space.css",
-    "lunar/index.html": "m3-space.css",
-    "docs.html": "m3-docs.css",
-    "guide.html": "m3-docs.css",
-    "project-guide.html": "m3-docs.css",
-    "development-guide.html": "m3-docs.css",
-    "contact.html": "m3-docs.css",
-    "404.html": "m3-docs.css",
+OBSERVATORY_PAGE_STYLES = {
+    "index.html": "observatory/welcome.css",
+    "lab.html": "observatory/lab.css",
+    "diagrams.html": "observatory/lab.css",
+    "analemma.html": "observatory/lab.css",
+    "sundial.html": "observatory/lab.css",
+    "space/index.html": "observatory/space.css",
+    "lunar/index.html": "observatory/space.css",
+    "docs.html": "observatory/docs.css",
+    "guide.html": "observatory/docs.css",
+    "project-guide.html": "observatory/docs.css",
+    "development-guide.html": "observatory/docs.css",
+    "contact.html": "observatory/docs.css",
+    "404.html": "observatory/docs.css",
 }
 
 
@@ -31,7 +31,7 @@ def read_json(root, name):
 
 
 def load_catalog(root=ROOT):
-    catalog = read_json(root, "site-catalog.json")
+    catalog = read_json(root, "data/site-catalog.json")
     paths = [page["path"] for page in catalog["pages"]]
     if len(paths) != len(set(paths)) or any(
         not re.fullmatch(r"[a-z0-9/-]+\.html", path) or ".." in path for path in paths
@@ -59,7 +59,7 @@ def load_catalog(root=ROOT):
 
 
 def load_state(root=ROOT):
-    state = read_json(root, "lab-state.json")
+    state = read_json(root, "data/lab-state.json")
     defaults = state["defaults"]
     if defaults["sun"].get("body") != "sun" or defaults["moon"].get("body") != "moon":
         raise ValueError("State defaults must identify their body")
@@ -117,26 +117,31 @@ def navigation_html(catalog, page):
 
 def generated_sources(root=ROOT):
     catalog, state = load_catalog(root), load_state(root)
-    boot = (root / "page-boot.js").read_text()
+    boot = (root / "js/page-boot.js").read_text()
     boot = replace_region(boot, "CATALOG", declarations({"catalog": catalog}, "  "))
-    app = (root / "app.js").read_text()
+    app = (root / "js/app.js").read_text()
     sun = declarations({"initialSun": state["defaults"]["sun"]})
     moon = json.dumps(state["defaults"]["moon"], ensure_ascii=False, indent=2)
     defaults = sun + "\n// prettier-ignore\nconst initialMoon = {\n  ...initialSun," + moon[1:] + ";"
     app = replace_region(app, "STATE DEFAULTS", defaults)
-    storage = (root / "experiment-storage.js").read_text()
+    storage = (root / "js/experiment-storage.js").read_text()
     storage = replace_region(storage, "STATE SCHEMA", declarations({
         "ranges": state["ranges"], "choices": state["choices"], "cameraFields": state["cameraFields"],
     }, "  "))
-    palette_css = (root / "ui-palette.css").read_text()
+    palette_css = (root / "css/ui-palette.css").read_text()
     palettes = {}
     for name, role in {"sage": "accent", "blue": "palette-blue", "gray": "palette-gray"}.items():
         value = re.findall(r"--design-" + role + r":\s*(#[0-9a-fA-F]{6})\s*;", palette_css)
         if len(value) != 1:
             raise ValueError("Palette seed must have one literal definition: " + role)
         palettes[name] = value[0]
-    preferences = replace_region((root / "preferences.js").read_text(), "UI PALETTE", declarations({"palettes": palettes}, "  "))
-    result = {"page-boot.js": boot, "app.js": app, "experiment-storage.js": storage, "preferences.js": preferences}
+    preferences = replace_region((root / "js/preferences.js").read_text(), "UI PALETTE", declarations({"palettes": palettes}, "  "))
+    result = {
+        "js/page-boot.js": boot,
+        "js/app.js": app,
+        "js/experiment-storage.js": storage,
+        "js/preferences.js": preferences,
+    }
     for page in catalog['pages']:
         path = root / page['path']
         if path.is_file():
@@ -146,36 +151,56 @@ def generated_sources(root=ROOT):
             prefix = posixpath.relpath('.', directory)
             prefix = '/' if page['path'] == '404.html' else ('' if prefix == '.' else prefix + '/')
             assets = '\n'.join([
-                '<script src="' + prefix + 'theme-colors.js?v=' + catalog['resourceVersion'] + '"></script>',
-                '<script src="' + prefix + 'preferences.js?v=' + catalog['resourceVersion'] + '"></script>',
-                '<script src="' + prefix + 'material-web.js?v=' + catalog['resourceVersion'] + '" defer></script>',
-                '<script src="' + prefix + 'material-controls.js?v=' + catalog['resourceVersion'] + '" defer></script>',
+                '<script src="' + prefix + 'vendor/theme-colors.js?v=' + catalog['resourceVersion'] + '"></script>',
+                '<script src="' + prefix + 'js/preferences.js?v=' + catalog['resourceVersion'] + '"></script>',
+                '<script src="' + prefix + 'vendor/material-web.js?v=' + catalog['resourceVersion'] + '" defer></script>',
+                '<script src="' + prefix + 'js/material-controls.js?v=' + catalog['resourceVersion'] + '" defer></script>',
                 '<script src="' + prefix + 'assistant/ui.js?v=' + catalog['resourceVersion'] + '" defer></script>',
             ])
-            source = re.sub(r'\n?[ \t]*(?:<script src="[^"\n]*(?:theme-colors|preferences|material-web|material-controls)\.js[^"\n]*"(?: defer)?></script>|<link rel="stylesheet" href="[^"\n]*(?:preferences|m3-(?:reboot|welcome|lab|space|docs))\.css[^"\n]*"\s*/?>)', '', source)
+            source = re.sub(
+                r'\n?[ \t]*(?:<script src="[^"\n]*(?:vendor/)?(?:theme-colors|material-web)\.js[^"\n]*"(?: defer)?></script>'
+                r'|<script src="[^"\n]*(?:js/)?(?:preferences|material-controls)\.js[^"\n]*"(?: defer)?></script>'
+                r'|<link rel="stylesheet" href="[^"\n]*(?:(?:css/)?preferences|m3-(?:reboot|welcome|lab|space|docs)|observatory/(?:core|welcome|lab|space|docs))\.css[^"\n]*"\s*/?>)',
+                '',
+                source,
+            )
             source = re.sub(r'\n?[ \t]*(?:<script src="[^"\n]*assistant/ui\.js[^"\n]*" defer></script>|<link rel="stylesheet" href="[^"\n]*assistant/assistant\.css[^"\n]*"\s*/?>)', '', source)
             source = re.sub(r'(<meta\s+charset=[^>]+>)', lambda match: match[1] + '\n' + assets, source, count=1, flags=re.I)
             if page['path'] == '404.html':
-                source = source.replace('href="controls.css?', 'href="/controls.css?')
-                source = source.replace('src="m3-shell.js?', 'src="/m3-shell.js?')
+                source = source.replace('href="css/controls.css?', 'href="/css/controls.css?')
+                source = source.replace('src="observatory/magnetic-float.js?', 'src="/observatory/magnetic-float.js?')
+                source = source.replace('src="observatory/shell.js?', 'src="/observatory/shell.js?')
             tail_links = []
-            if 'controls.css?' not in source:
-                tail_links.append('<link rel="stylesheet" href="' + prefix + 'controls.css?v=' + catalog['resourceVersion'] + '">')
-            tail_links.append('<link rel="stylesheet" href="' + prefix + 'preferences.css?v=' + catalog['resourceVersion'] + '">')
+            if 'css/controls.css?' not in source:
+                tail_links.append('<link rel="stylesheet" href="' + prefix + 'css/controls.css?v=' + catalog['resourceVersion'] + '">')
+            tail_links.append('<link rel="stylesheet" href="' + prefix + 'css/preferences.css?v=' + catalog['resourceVersion'] + '">')
             tail_links.append('<link rel="stylesheet" href="' + prefix + 'assistant/assistant.css?v=' + catalog['resourceVersion'] + '">')
-            tail_links.append('<link rel="stylesheet" href="' + prefix + 'm3-reboot.css?v=' + catalog['resourceVersion'] + '">')
-            page_m3 = M3_PAGE_STYLES.get(page['path'])
-            if page_m3:
-                tail_links.append('<link rel="stylesheet" href="' + prefix + page_m3 + '?v=' + catalog['resourceVersion'] + '">')
+            tail_links.append('<link rel="stylesheet" href="' + prefix + 'observatory/core.css?v=' + catalog['resourceVersion'] + '">')
+            page_obs = OBSERVATORY_PAGE_STYLES.get(page['path'])
+            if page_obs:
+                tail_links.append('<link rel="stylesheet" href="' + prefix + page_obs + '?v=' + catalog['resourceVersion'] + '">')
             source = source.replace('</head>', '\n'.join(tail_links) + '\n</head>', 1)
             for dependency in ('diagram-reference-store', 'diagram-reference-renderer'):
-                if 'diagram-tools.js?' in source and dependency + '.js?' not in source:
-                    source = re.sub(r'(<script src="([^"\n]*)diagram-tools\.js[^>]+></script>)',
-                        lambda match: '<script src="' + match[2] + dependency + '.js?v=' + catalog['resourceVersion'] + '" defer></script>\n' + match[1], source)
-            if page['path'] in ('lab.html','diagrams.html','analemma.html','sundial.html') and 'sky-perspectives.js?' not in source:
-                source = re.sub(r'(<script src="custom-layout\.js[^>]+></script>)', '<script src="sky-perspectives.js?v=' + catalog['resourceVersion'] + '" defer></script>\n' + r'\1', source)
-            if 'custom-layout.js?' in source and 'experiment-share.js?' not in source:
-                source = source.replace('<script src="app.js', '<script src="experiment-share.js?v=' + catalog['resourceVersion'] + '" defer></script>\n<script src="app.js', 1)
+                if 'js/diagram-tools.js?' in source and 'js/' + dependency + '.js?' not in source:
+                    source = re.sub(
+                        r'(<script src="([^"\n]*)js/diagram-tools\.js[^>]+></script>)',
+                        lambda match: '<script src="' + match[2] + 'js/' + dependency + '.js?v=' + catalog['resourceVersion'] + '" defer></script>\n' + match[1],
+                        source,
+                    )
+            if page['path'] in ('lab.html', 'diagrams.html', 'analemma.html', 'sundial.html') and 'js/sky-perspectives.js?' not in source:
+                source = re.sub(
+                    r'(<script src="js/custom-layout\.js[^>]+></script>)',
+                    '<script src="js/sky-perspectives.js?v=' + catalog['resourceVersion'] + '" defer></script>\n' + r'\1',
+                    source,
+                )
+            if 'js/custom-layout.js?' in source and 'js/experiment-share.js?' not in source:
+                source = source.replace('<script src="js/app.js', '<script src="js/experiment-share.js?v=' + catalog['resourceVersion'] + '" defer></script>\n<script src="js/app.js', 1)
+            if 'observatory/shell.js?' in source and 'observatory/magnetic-float.js?' not in source:
+                source = re.sub(
+                    r'(<script src="([^"\n]*)observatory/shell\.js[^>]+></script>)',
+                    lambda match: '<script src="' + match[2] + 'observatory/magnetic-float.js?v=' + catalog['resourceVersion'] + '" defer></script>\n' + match[1],
+                    source,
+                )
             result[page['path']] = re.sub(r'<nav\b[^>]*class="page-nav"[\s\S]*?</nav>', lambda _: navigation_html(catalog, page['path']), source)
     return result
 

@@ -26,13 +26,14 @@ rejected(lambda d:d['documents'][0]['sections'][0]['blocks'].append({'kind':'lin
 rejected(lambda d:d['state_dictionary'].pop('lat'))
 with tempfile.TemporaryDirectory() as directory:
     target=Path(directory)
-    shutil.copy(root/'lab-state.json',target/'lab-state.json')
+    (target/'data').mkdir();(target/'js').mkdir()
+    shutil.copy(root/'data/lab-state.json',target/'data/lab-state.json')
     # Source indentation cannot change the field inventory.
-    (target/'app.js').write_text('const initialSun = {\n    ignoredByOldRegex: 42\n};')
+    (target/'js/app.js').write_text('const initialSun = {\n    ignoredByOldRegex: 42\n};')
     assert state_fields(target)==state_fields(root)
-    state=json.loads((target/'lab-state.json').read_text())
+    state=json.loads((target/'data/lab-state.json').read_text())
     state['defaults']['sun']['newFlag']=False
-    (target/'lab-state.json').write_text(json.dumps(state))
+    (target/'data/lab-state.json').write_text(json.dumps(state))
     assert 'newFlag' in state_fields(target)
     try:validate(data,target)
     except ValueError as error:assert 'newFlag' in str(error)
@@ -45,16 +46,17 @@ renderer.version='next-release-test'
 page=renderer.page(data['documents'][0])
 versions=re.findall(r'(?:src|href)="[^"]+\.(?:js|css)\?v=([^"]+)',page)
 assert versions and set(versions)=={'next-release-test'},versions
-assert {p['path'] for p in load_catalog(root)['pages']}==set(json.loads((root/'page-cache-manifest.json').read_text())['pages'])-set(p for p in json.loads((root/'page-cache-manifest.json').read_text())['pages'] if '.en.html' in p)
+assert {p['path'] for p in load_catalog(root)['pages']}==set(json.loads((root/'data/page-cache-manifest.json').read_text())['pages'])-set(p for p in json.loads((root/'data/page-cache-manifest.json').read_text())['pages'] if '.en.html' in p)
 for name,content in generated_sources(root).items():assert (root/name).read_text()==content,name
 with tempfile.TemporaryDirectory() as directory:
     target=Path(directory)
-    for name in ['site-catalog.json','lab-state.json','page-boot.js','app.js','experiment-storage.js','ui-palette.css','preferences.js']:
+    for name in ['data/site-catalog.json','data/lab-state.json','js/page-boot.js','js/app.js','js/experiment-storage.js','css/ui-palette.css','js/preferences.js']:
+        (target/name).parent.mkdir(parents=True,exist_ok=True)
         shutil.copy(root/name,target/name)
-    palette, replaced = re.subn(r'--design-accent:\s*#[0-9a-fA-F]{6}\s*;', '--design-accent: #8b4259;', (target/'ui-palette.css').read_text())
+    palette, replaced = re.subn(r'--design-accent:\s*#[0-9a-fA-F]{6}\s*;', '--design-accent: #8b4259;', (target/'css/ui-palette.css').read_text())
     assert replaced == 1, f'Expected one literal --design-accent seed, replaced {replaced}'
-    (target/'ui-palette.css').write_text(palette)
-    output=generated_sources(target)['preferences.js']
+    (target/'css/ui-palette.css').write_text(palette)
+    output=generated_sources(target)['js/preferences.js']
     assert '"sage": "#8b4259"' in output, 'One palette edit must update the bootstrap used by dark and preset themes'
     assert 'primary:palettes.sage' in output
 

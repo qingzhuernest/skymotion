@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict'),
   fs = require('node:fs'),
   vm = require('node:vm'),
-  A = require('../site/astronomy.js');
+  A = require('../site/vendor/astronomy.js');
 const sandbox = vm.createContext({ Astronomy: A, Date });
 for (const f of ['model.js', 'population.js'])
   vm.runInContext(fs.readFileSync('site/space/' + f, 'utf8'), sandbox);

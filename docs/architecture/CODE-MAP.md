@@ -7,21 +7,22 @@
 | 分组 | 文件数 | UTF-8字节数 | 行数 |
 | --- | ---: | ---: | ---: |
 | 三维天空 | 16 | 128,610 | 3,409 |
-| 依赖锁与构建配置 | 8 | 87,266 | 2,673 |
-| 共享界面、实验模型与页面 | 48 | 952,357 | 25,157 |
+| 依赖锁与构建配置 | 8 | 87,280 | 2,673 |
+| 共享界面、实验模型与页面 | 47 | 850,393 | 22,692 |
 | 地升地落 | 2 | 31,583 | 818 |
+| 天文台悬浮壳层与磁吸交互 | 2 | 101,322 | 2,483 |
 | 本地搜索 | 3 | 41,449 | 1,094 |
-| 生成、数据维护与发布工具 | 26 | 113,237 | 2,273 |
-| 生成输出（修改原稿或构建入口） | 4 | 1,824,270 | 590 |
-| 生成页面（修改双语原稿） | 18 | 1,108,228 | 4,543 |
-| 界面样式（手写） | 32 | 637,925 | 23,520 |
+| 生成、数据维护与发布工具 | 26 | 116,442 | 2,318 |
+| 生成输出（修改原稿或构建入口） | 4 | 1,824,803 | 590 |
+| 生成页面（修改双语原稿） | 18 | 1,116,169 | 4,562 |
+| 界面样式（手写） | 32 | 637,739 | 23,518 |
 | 第三方运行库（保留原许可） | 3 | 903,285 | 4,487 |
-| 结构化资料、目录与生成元数据 | 28 | 4,672,494 | 39,862 |
-| 页面原稿（含目录生成区段） | 11 | 342,436 | 6,649 |
-| 验证与测试工具 | 94 | 582,747 | 8,925 |
+| 结构化资料、目录与生成元数据 | 28 | 4,679,673 | 39,902 |
+| 页面原稿（含目录生成区段） | 11 | 344,759 | 6,660 |
+| 验证与测试工具 | 94 | 583,160 | 8,927 |
 | 影像、字体与媒体 | 27 | 7,102,080 | — |
-| 文档、许可与其他说明 | 72 | 1,051,728 | — |
-| 模型、WASM与向量二进制 | 3 | 47,203,349 | — |
+| 文档、许可与其他说明 | 72 | 1,055,680 | — |
+| 模型、WASM与向量二进制 | 3 | 47,211,541 | — |
 
 素材、模型与说明单列，不计作手写实现。说明字节数不含本地图和文件清单自身，避免自引用统计。行数包含格式、注释与数据，不能用来推断计算复杂度、维护质量或测试覆盖。
 
@@ -63,54 +64,53 @@
 
 | 路径 | 职责 |
 | --- | --- |
-| [site/analemma.js](../../site/analemma.js) | 年度采样、投影、理想成因与月份标签 |
-| [site/app.js](../../site/app.js) | 共享状态、太阳几何、Canvas绘图与呈现前状态准备 |
-| [site/companion.js](../../site/companion.js) | 行星伴月、角距离与日期搜索 |
-| [site/coverage.js](../../site/coverage.js) | 地球昼夜、地图、升落方位和地轴图 |
-| [site/custom-layout.js](../../site/custom-layout.js) | 多图排列、拖放、比例、收藏和完整实验协调 |
-| [site/customization-mode.js](../../site/customization-mode.js) | 顶部自定义开关的共用生命周期 |
-| [site/customization-session.js](../../site/customization-session.js) | 一次性编辑意图与跨入口会话延续 |
-| [site/date-picker.js](../../site/date-picker.js) | 原生风格日期弹层与确认取消 |
-| [site/diagram-reference-renderer.js](../../site/diagram-reference-renderer.js) | 参考对象绘图、文字定位和命中几何；只读实验与对象状态 |
-| [site/diagram-reference-store.js](../../site/diagram-reference-store.js) | 参考对象状态、草稿、存档、复制与历史；不依赖界面 |
-| [site/diagram-sampling.js](../../site/diagram-sampling.js) | 有界缓存、几何过零和年度参考采样 |
-| [site/diagram-tool-definitions.js](../../site/diagram-tool-definitions.js) | 对象类型、字段与纯数据校验，不绑定DOM |
-| [site/diagram-tools.js](../../site/diagram-tools.js) | 对象编辑、属性、放置、选择与导入；协调共享状态和绘图 |
-| [site/document-entrance.js](../../site/document-entrance.js) | 保留的三份文档入场对话 |
-| [site/document-navigation.js](../../site/document-navigation.js) | 文档常显目录、章节定位与返回顶部；原生锚点作为无脚本后备 |
-| [site/experiment-share.js](../../site/experiment-share.js) | 版本化分享链接、压缩、限长读取与启动恢复 |
-| [site/experiment-storage.js](../../site/experiment-storage.js) | 版本化会话校验、存储回退与恢复事务协调 |
-| [site/interaction-history.js](../../site/interaction-history.js) | 浏览器参数历史、手势分组与恢复锁 |
-| [site/interface-motion.js](../../site/interface-motion.js) | 折叠与选中反馈，尊重减少动态设置 |
-| [site/lab-comparison-controls.js](../../site/lab-comparison-controls.js) | 原实验台对照控制适配 |
-| [site/lab-controls.js](../../site/lab-controls.js) | 观测输入事件、地点日期与表单展示 |
-| [site/lab-customization.js](../../site/lab-customization.js) | 兼容的实验台自定义接入 |
-| [site/lab-history.js](../../site/lab-history.js) | 观测快照、历史适配与完整实验数据协调 |
-| [site/language.js](../../site/language.js) | 语言切换、字体加载、静态兄弟页与失败重试 |
-| [site/m3-shell.js](../../site/m3-shell.js) | 所属模块实现；参见源码与开发文档 |
-| [site/material-controls.js](../../site/material-controls.js) | 官方选择组件与原生值、事件适配；科学滑条进度显示 |
-| [site/menu.js](../../site/menu.js) | 原参数菜单分组与折叠行为 |
-| [site/moon.js](../../site/moon.js) | 真实日期星历、真太阳时与UTC换算、升落采样 |
-| [site/motion.js](../../site/motion.js) | 按需帧调度、播放累计与相机平滑 |
-| [site/observer-comparison.js](../../site/observer-comparison.js) | 同源城市/时刻的跨图投影和选中突出 |
-| [site/observer-explanation.js](../../site/observer-explanation.js) | 按当前图提供科学解释与说明 |
-| [site/observer.js](../../site/observer.js) | 当地仰望天空的投影与交互 |
-| [site/page-boot.js](../../site/page-boot.js) | 可见绘制前的语言与入口初始化 |
-| [site/page-cache.js](../../site/page-cache.js) | 按资源清单预热同站资源 |
-| [site/page-navigation.js](../../site/page-navigation.js) | 统一页面骨架、路由、画布挂载与参数抽屉 |
-| [site/parameter-controls.js](../../site/parameter-controls.js) | 坐标、时间与日期的滑条和精确输入 |
-| [site/preferences.js](../../site/preferences.js) | 全站偏好、主题、设置保存与恢复；与科学实验状态独立 |
-| [site/scene-builder.js](../../site/scene-builder.js) | 地面物体、约束、测量、轨迹和场景参考 |
-| [site/shadow.js](../../site/shadow.js) | 影长、影尖路径与显示缩放 |
-| [site/sky-perspectives.js](../../site/sky-perspectives.js) | 所属模块实现；参见源码与开发文档 |
-| [site/solar-date.js](../../site/solar-date.js) | 太阳逐日播放、日期联动与年度轨迹 |
-| [site/solar-study.js](../../site/solar-study.js) | 同地不同时刻与同一瞬间异地的专门场景 |
-| [site/sundial-device.js](../../site/sundial-device.js) | 日晷装置交互与相机 |
-| [site/sundial.js](../../site/sundial.js) | 水平与赤道日晷几何和绘图 |
-| [site/time-workbench.js](../../site/time-workbench.js) | 公共时间条、日期条与播放控制 |
-| [site/welcome.js](../../site/welcome.js) | 欢迎页星空与入口互动 |
-| [site/workbench-menu.js](../../site/workbench-menu.js) | 读取统一目录，呈现分层视图与布局入口 |
-| [site/workspace.js](../../site/workspace.js) | 太阳/月球视图与原始模块的显隐协调 |
+| [site/js/analemma.js](../../site/js/analemma.js) | 年度采样、投影、理想成因与月份标签 |
+| [site/js/app.js](../../site/js/app.js) | 共享状态、太阳几何、Canvas绘图与呈现前状态准备 |
+| [site/js/companion.js](../../site/js/companion.js) | 行星伴月、角距离与日期搜索 |
+| [site/js/coverage.js](../../site/js/coverage.js) | 地球昼夜、地图、升落方位和地轴图 |
+| [site/js/custom-layout.js](../../site/js/custom-layout.js) | 多图排列、拖放、比例、收藏和完整实验协调 |
+| [site/js/customization-mode.js](../../site/js/customization-mode.js) | 顶部自定义开关的共用生命周期 |
+| [site/js/customization-session.js](../../site/js/customization-session.js) | 一次性编辑意图与跨入口会话延续 |
+| [site/js/date-picker.js](../../site/js/date-picker.js) | 原生风格日期弹层与确认取消 |
+| [site/js/diagram-reference-renderer.js](../../site/js/diagram-reference-renderer.js) | 参考对象绘图、文字定位和命中几何；只读实验与对象状态 |
+| [site/js/diagram-reference-store.js](../../site/js/diagram-reference-store.js) | 参考对象状态、草稿、存档、复制与历史；不依赖界面 |
+| [site/js/diagram-sampling.js](../../site/js/diagram-sampling.js) | 有界缓存、几何过零和年度参考采样 |
+| [site/js/diagram-tool-definitions.js](../../site/js/diagram-tool-definitions.js) | 对象类型、字段与纯数据校验，不绑定DOM |
+| [site/js/diagram-tools.js](../../site/js/diagram-tools.js) | 对象编辑、属性、放置、选择与导入；协调共享状态和绘图 |
+| [site/js/document-entrance.js](../../site/js/document-entrance.js) | 保留的三份文档入场对话 |
+| [site/js/document-navigation.js](../../site/js/document-navigation.js) | 文档常显目录、章节定位与返回顶部；原生锚点作为无脚本后备 |
+| [site/js/experiment-share.js](../../site/js/experiment-share.js) | 版本化分享链接、压缩、限长读取与启动恢复 |
+| [site/js/experiment-storage.js](../../site/js/experiment-storage.js) | 版本化会话校验、存储回退与恢复事务协调 |
+| [site/js/interaction-history.js](../../site/js/interaction-history.js) | 浏览器参数历史、手势分组与恢复锁 |
+| [site/js/interface-motion.js](../../site/js/interface-motion.js) | 折叠与选中反馈，尊重减少动态设置 |
+| [site/js/lab-comparison-controls.js](../../site/js/lab-comparison-controls.js) | 原实验台对照控制适配 |
+| [site/js/lab-controls.js](../../site/js/lab-controls.js) | 观测输入事件、地点日期与表单展示 |
+| [site/js/lab-customization.js](../../site/js/lab-customization.js) | 兼容的实验台自定义接入 |
+| [site/js/lab-history.js](../../site/js/lab-history.js) | 观测快照、历史适配与完整实验数据协调 |
+| [site/js/language.js](../../site/js/language.js) | 语言切换、字体加载、静态兄弟页与失败重试 |
+| [site/js/material-controls.js](../../site/js/material-controls.js) | 官方选择组件与原生值、事件适配；科学滑条进度显示 |
+| [site/js/menu.js](../../site/js/menu.js) | 原参数菜单分组与折叠行为 |
+| [site/js/moon.js](../../site/js/moon.js) | 真实日期星历、真太阳时与UTC换算、升落采样 |
+| [site/js/motion.js](../../site/js/motion.js) | 按需帧调度、播放累计与相机平滑 |
+| [site/js/observer-comparison.js](../../site/js/observer-comparison.js) | 同源城市/时刻的跨图投影和选中突出 |
+| [site/js/observer-explanation.js](../../site/js/observer-explanation.js) | 按当前图提供科学解释与说明 |
+| [site/js/observer.js](../../site/js/observer.js) | 当地仰望天空的投影与交互 |
+| [site/js/page-boot.js](../../site/js/page-boot.js) | 可见绘制前的语言与入口初始化 |
+| [site/js/page-cache.js](../../site/js/page-cache.js) | 按资源清单预热同站资源 |
+| [site/js/page-navigation.js](../../site/js/page-navigation.js) | 统一页面骨架、路由、画布挂载与参数抽屉 |
+| [site/js/parameter-controls.js](../../site/js/parameter-controls.js) | 坐标、时间与日期的滑条和精确输入 |
+| [site/js/preferences.js](../../site/js/preferences.js) | 全站偏好、主题、设置保存与恢复；与科学实验状态独立 |
+| [site/js/scene-builder.js](../../site/js/scene-builder.js) | 地面物体、约束、测量、轨迹和场景参考 |
+| [site/js/shadow.js](../../site/js/shadow.js) | 影长、影尖路径与显示缩放 |
+| [site/js/sky-perspectives.js](../../site/js/sky-perspectives.js) | 单图与多图工作区的四个天空视角切换与状态同步 |
+| [site/js/solar-date.js](../../site/js/solar-date.js) | 太阳逐日播放、日期联动与年度轨迹 |
+| [site/js/solar-study.js](../../site/js/solar-study.js) | 同地不同时刻与同一瞬间异地的专门场景 |
+| [site/js/sundial-device.js](../../site/js/sundial-device.js) | 日晷装置交互与相机 |
+| [site/js/sundial.js](../../site/js/sundial.js) | 水平与赤道日晷几何和绘图 |
+| [site/js/time-workbench.js](../../site/js/time-workbench.js) | 公共时间条、日期条与播放控制 |
+| [site/js/welcome.js](../../site/js/welcome.js) | 欢迎页星空与入口互动 |
+| [site/js/workbench-menu.js](../../site/js/workbench-menu.js) | 读取统一目录，呈现分层视图与布局入口 |
+| [site/js/workspace.js](../../site/js/workspace.js) | 太阳/月球视图与原始模块的显隐协调 |
 
 ## 地升地落
 
@@ -118,6 +118,13 @@
 | --- | --- |
 | [site/lunar/lunar.js](../../site/lunar/lunar.js) | 双视图WebGL、飞行状态、朝向与嵌入消息 |
 | [site/lunar/model.js](../../site/lunar/model.js) | 独立圆轨道地升模型，公里与秒 |
+
+## 天文台悬浮壳层与磁吸交互
+
+| 路径 | 职责 |
+| --- | --- |
+| [site/observatory/magnetic-float.js](../../site/observatory/magnetic-float.js) | 悬浮岛、时间胶囊与抽屉面板的拖拽、边缘磁吸与对齐停靠引擎 |
+| [site/observatory/shell.js](../../site/observatory/shell.js) | 全画幅天文台顶栏浮岛、情境玻璃面板、时间胶囊与导航装配 |
 
 ## 本地搜索
 
@@ -136,7 +143,7 @@
 | [.github/scripts/verify-site.cjs](../../.github/scripts/verify-site.cjs) | 隔离端口的浏览器与单元回归执行器，负责超时和进程清理 |
 | [.github/workflows/deploy.yml](../../.github/workflows/deploy.yml) | 验证后发布既有Cloudflare项目和Pages镜像 |
 | [.github/workflows/github-pages.yml](../../.github/workflows/github-pages.yml) | 同一发布包的GitHub Pages镜像部署 |
-| [.github/workflows/preview.yml](../../.github/workflows/preview.yml) | 所属模块实现；参见源码与开发文档 |
+| [.github/workflows/preview.yml](../../.github/workflows/preview.yml) | 非main开发分支的Cloudflare Pages独立预览部署 |
 | [.github/workflows/validate.yml](../../.github/workflows/validate.yml) | 共享源码、生成件与相关回归验证 |
 | [scripts/assistant/build.mjs](../../scripts/assistant/build.mjs) | 所属模块实现；参见源码与开发文档 |
 | [scripts/assistant/download-model.py](../../scripts/assistant/download-model.py) | Download the exact preview model; verify every pinned artifact. |
@@ -163,9 +170,9 @@
 | 路径 | 职责 |
 | --- | --- |
 | [site/assistant/worker.js](../../site/assistant/worker.js) | 由构建器输出的本地推理Worker，含固定第三方依赖 |
-| [site/language-data.js](../../site/language-data.js) | 由双语生成器输出的词典 |
-| [site/material-web.js](../../site/material-web.js) | 由scripts/material-web输出的Google Material Web依赖包 |
-| [site/theme-colors.js](../../site/theme-colors.js) | 由scripts/theme-colors输出的主题计算依赖包 |
+| [site/js/language-data.js](../../site/js/language-data.js) | 由双语生成器输出的词典 |
+| [site/vendor/material-web.js](../../site/vendor/material-web.js) | 由scripts/material-web输出的Google Material Web依赖包 |
+| [site/vendor/theme-colors.js](../../site/vendor/theme-colors.js) | 由scripts/theme-colors输出的主题计算依赖包 |
 
 ## 生成页面（修改双语原稿）
 
@@ -195,26 +202,30 @@
 | 路径 | 职责 |
 | --- | --- |
 | [site/assistant/assistant.css](../../site/assistant/assistant.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/controls.css](../../site/controls.css) | 实验台控件与科学面板布局 |
-| [site/custom-layout.css](../../site/custom-layout.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/design-system.css](../../site/design-system.css) | Material 3共享组件与状态样式 |
-| [site/diagram-tools.css](../../site/diagram-tools.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/documents.css](../../site/documents.css) | 阅读排版、目录、表格与文档开场 |
-| [site/interface-motion.css](../../site/interface-motion.css) | 共享界面动效与减少动态效果支持 |
-| [site/lab-comparison-controls.css](../../site/lab-comparison-controls.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/language.css](../../site/language.css) | 中英文排版、导航与语言适配 |
+| [site/css/controls.css](../../site/css/controls.css) | 实验台控件与科学面板布局 |
+| [site/css/custom-layout.css](../../site/css/custom-layout.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
+| [site/css/design-system.css](../../site/css/design-system.css) | Material 3共享组件与状态样式 |
+| [site/css/diagram-tools.css](../../site/css/diagram-tools.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
+| [site/css/documents.css](../../site/css/documents.css) | 阅读排版、目录、表格与文档开场 |
+| [site/css/interface-motion.css](../../site/css/interface-motion.css) | 共享界面动效与减少动态效果支持 |
+| [site/css/lab-comparison-controls.css](../../site/css/lab-comparison-controls.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
+| [site/css/language.css](../../site/css/language.css) | 中英文排版、导航与语言适配 |
+| [site/css/pages.css](../../site/css/pages.css) | 欢迎页和文档页面布局 |
+| [site/css/parameter-controls.css](../../site/css/parameter-controls.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
+| [site/css/preferences.css](../../site/css/preferences.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
+| [site/css/scene-builder.css](../../site/css/scene-builder.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
+| [site/css/solar-study.css](../../site/css/solar-study.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
+| [site/css/style.css](../../site/css/style.css) | 基础页面布局与共享样式 |
+| [site/css/time-workbench.css](../../site/css/time-workbench.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
+| [site/css/ui-palette.css](../../site/css/ui-palette.css) | 全站主题颜色的唯一CSS原稿 |
+| [site/css/workbench-menu.css](../../site/css/workbench-menu.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
 | [site/lunar/entry.css](../../site/lunar/entry.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
 | [site/lunar/lunar.css](../../site/lunar/lunar.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/m3-docs.css](../../site/m3-docs.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/m3-lab.css](../../site/m3-lab.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/m3-reboot.css](../../site/m3-reboot.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/m3-space.css](../../site/m3-space.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/m3-welcome.css](../../site/m3-welcome.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/pages.css](../../site/pages.css) | 欢迎页和文档页面布局 |
-| [site/parameter-controls.css](../../site/parameter-controls.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/preferences.css](../../site/preferences.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/scene-builder.css](../../site/scene-builder.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/solar-study.css](../../site/solar-study.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
+| [site/observatory/core.css](../../site/observatory/core.css) | 天文台液态玻璃壳层、磁吸导轨与全局控件样式 |
+| [site/observatory/docs.css](../../site/observatory/docs.css) | 文档阅读工作室顶栏与卡片排版样式 |
+| [site/observatory/lab.css](../../site/observatory/lab.css) | 统一实验台与日晷画幅、多视口网格与搭建工作台样式 |
+| [site/observatory/space.css](../../site/observatory/space.css) | 三维天空与地升地落全画幅浮岛及星体网格样式 |
+| [site/observatory/welcome.css](../../site/observatory/welcome.css) | 欢迎页深空底色、顶栏工具与星图玩具坞样式 |
 | [site/space/compare.css](../../site/space/compare.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
 | [site/space/embed.css](../../site/space/embed.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
 | [site/space/exploration.css](../../site/space/exploration.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
@@ -222,18 +233,14 @@
 | [site/space/lab-compare.css](../../site/space/lab-compare.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
 | [site/space/population.css](../../site/space/population.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
 | [site/space/space.css](../../site/space/space.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/style.css](../../site/style.css) | 基础页面布局与共享样式 |
-| [site/time-workbench.css](../../site/time-workbench.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
-| [site/ui-palette.css](../../site/ui-palette.css) | 全站主题颜色的唯一CSS原稿 |
-| [site/workbench-menu.css](../../site/workbench-menu.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
 
 ## 第三方运行库（保留原许可）
 
 | 路径 | 职责 |
 | --- | --- |
 | [site/assistant/runtime/ort-wasm-simd-threaded.jsep.mjs](../../site/assistant/runtime/ort-wasm-simd-threaded.jsep.mjs) | 所属模块实现；参见源码与开发文档 |
-| [site/astronomy.js](../../site/astronomy.js) | 随站分发的Astronomy Engine第三方计算库 |
 | [site/space/vendor/three.min.js](../../site/space/vendor/three.min.js) | 所属模块实现；参见源码与开发文档 |
+| [site/vendor/astronomy.js](../../site/vendor/astronomy.js) | 随站分发的Astronomy Engine第三方计算库 |
 
 ## 结构化资料、目录与生成元数据
 
@@ -257,12 +264,12 @@
 | [site/assistant/models/bge-small-zh-v1.5/tokenizer_config.json](../../site/assistant/models/bge-small-zh-v1.5/tokenizer_config.json) | 结构化资料、目录或生成元数据；按所在模块维护 |
 | [site/assistant/resource-report.json](../../site/assistant/resource-report.json) | 结构化资料、目录或生成元数据；按所在模块维护 |
 | [site/assistant/semantic-manifest.json](../../site/assistant/semantic-manifest.json) | 结构化资料、目录或生成元数据；按所在模块维护 |
-| [site/i18n-docs.json](../../site/i18n-docs.json) | 结构化资料、目录或生成元数据；按所在模块维护 |
-| [site/i18n-lab.json](../../site/i18n-lab.json) | 结构化资料、目录或生成元数据；按所在模块维护 |
-| [site/i18n-space.json](../../site/i18n-space.json) | 结构化资料、目录或生成元数据；按所在模块维护 |
-| [site/lab-state.json](../../site/lab-state.json) | 观测初值、范围与表单校验目录 |
-| [site/page-cache-manifest.json](../../site/page-cache-manifest.json) | 结构化资料、目录或生成元数据；按所在模块维护 |
-| [site/site-catalog.json](../../site/site-catalog.json) | 页面、导航、图解与资源版本的唯一目录 |
+| [site/data/i18n-docs.json](../../site/data/i18n-docs.json) | 由文档生成器同步的阅读文档中英对照词典 |
+| [site/data/i18n-lab.json](../../site/data/i18n-lab.json) | 实验台与公共界面的中英对照词条原稿 |
+| [site/data/i18n-space.json](../../site/data/i18n-space.json) | 三维天空与地升地落的中英对照词条原稿 |
+| [site/data/lab-state.json](../../site/data/lab-state.json) | 观测初值、范围与表单校验目录 |
+| [site/data/page-cache-manifest.json](../../site/data/page-cache-manifest.json) | 由双语预渲染器输出的页面与共享静态资源预热清单 |
+| [site/data/site-catalog.json](../../site/data/site-catalog.json) | 页面、导航、图解与资源版本的唯一目录 |
 | [site/space/assets/nebulae/catalog.json](../../site/space/assets/nebulae/catalog.json) | 结构化资料、目录或生成元数据；按所在模块维护 |
 | [site/space/assets/population.json](../../site/space/assets/population.json) | 结构化资料、目录或生成元数据；按所在模块维护 |
 | [site/space/assets/stars.json](../../site/space/assets/stars.json) | 结构化资料、目录或生成元数据；按所在模块维护 |

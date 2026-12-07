@@ -1,11 +1,11 @@
 /** Pick the already generated language page before parsing visible content. */
 (() => {
   const root = document.documentElement;
-  const base = new URL('.', document.currentScript.src);
+  const base = new URL('../', document.currentScript.src);
   // BEGIN GENERATED CATALOG
   // prettier-ignore
   const catalog = {
-    "resourceVersion": "20261203-m3r2",
+    "resourceVersion": "20261207-obs1",
     "pages": [
       {
         "path": "index.html",

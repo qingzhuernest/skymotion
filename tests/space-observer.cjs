@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const Astronomy = require('../site/astronomy.js');
+const Astronomy = require('../site/vendor/astronomy.js');
 const noop = () => {};
 const context = new Proxy(
   { measureText: (s) => ({ width: s.length * 7 }) },

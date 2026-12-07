@@ -37,7 +37,7 @@ python3 -m http.server 8000 --directory site
 
 ## 修改与生成
 
-`site/` 是唯一发布根目录。修改所属模块，不用全局拦截或文件末尾覆盖制造第二套状态。观测初值和校验在 `site/lab-state.json`；页面目录和资源版本在 `site/site-catalog.json`；主题颜色在 `site/ui-palette.css`。
+`site/` 是唯一发布根目录：顶层仅保留公开 HTML 页面与下载手册，脚本、样式、天文/组件运行库、配置数据与天文台液态玻璃壳层分别归入 `site/js/`、`site/css/`、`site/vendor/`、`site/data/` 与 `site/observatory/`。修改所属模块，不用全局拦截或文件末尾覆盖制造第二套状态。观测初值和校验在 `site/data/lab-state.json`；页面目录和资源版本在 `site/data/site-catalog.json`；主题颜色在 `site/css/ui-palette.css`。
 
 四份双语手册的原稿统一在 `docs/document-content.json`。先生成页面和词典，再生成搜索知识与索引：
 

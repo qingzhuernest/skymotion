@@ -4,7 +4,7 @@ SkyMotion 原创应用代码采用 [AGPLv3](LICENSE)。这项许可不替换下�
 
 | 内容 | 原许可或来源声明 | 仓库中的说明 |
 | --- | --- | --- |
-| Astronomy Engine | MIT，Don Cross；原版权与全文保留在库文件开头 | [astronomy.js](astronomy.js) |
+| Astronomy Engine | MIT，Don Cross；原版权与全文保留在库文件开头 | [astronomy.js](vendor/astronomy.js) |
 | Three.js | MIT | [THREE-LICENSE.txt](space/vendor/THREE-LICENSE.txt) |
 | HYG 4.1 恒星目录及本项目导出数据 | CC BY-SA 4.0，David Nash / Astronomy Nexus 与贡献者 | [stars-license.txt](space/assets/stars-license.txt) |
 | 马善政字体子集 | SIL Open Font License 1.1 | [OFL-MaShanZheng.txt](fonts/OFL-MaShanZheng.txt) |
@@ -36,11 +36,11 @@ The bilingual production release distributes the same original astronomy librari
 
 ## Material Color Utilities
 
-Theme generation bundles `@material/material-color-utilities` 0.3.0 under Apache-2.0. The license is retained in `theme-colors.LICENSE`. Rebuild with `npm ci --prefix scripts/theme-colors` and `npm run build --prefix scripts/theme-colors`. Build tools are excluded from the published static package.
+Theme generation bundles `@material/material-color-utilities` 0.3.0 under Apache-2.0. The license is retained in `vendor/theme-colors.LICENSE`. Rebuild with `npm ci --prefix scripts/theme-colors` and `npm run build --prefix scripts/theme-colors`. Build tools are excluded from the published static package.
 
 ## Google Material Web
 
-UI controls bundle `@material/web` 2.5.0 (Google, Apache-2.0), with Lit (BSD-3-Clause) and tslib (0BSD). Only the select, select-option, filter-chip, slider, switch and outlined-button components are imported. Full dependency licenses are retained in `material-web.LICENSE`; per-module notices are in `material-web.js.LEGAL.txt`. The pinned build is reproducible with `npm ci --prefix scripts/material-web` and `npm run build --prefix scripts/material-web`. Components are served locally; no runtime CDN or external font dependency is required.
+UI controls bundle `@material/web` 2.5.0 (Google, Apache-2.0), with Lit (BSD-3-Clause) and tslib (0BSD). Only the select, select-option, filter-chip, slider, switch and outlined-button components are imported. Full dependency licenses are retained in `vendor/material-web.LICENSE`; per-module notices are in `vendor/material-web.js.LEGAL.txt`. The pinned build is reproducible with `npm ci --prefix scripts/material-web` and `npm run build --prefix scripts/material-web`. Components are served locally; no runtime CDN or external font dependency is required.
 
 ## SkyMotion Search
 

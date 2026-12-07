@@ -6708,167 +6708,167 @@
     }
   },
   "source_files": {
-    "app.js": [
+    "js/app.js": [
       "共享状态、太阳几何、Canvas绘图与呈现前状态准备",
       "Shared state, solar geometry, Canvas rendering and observation preparation"
     ],
-    "moon.js": [
+    "js/moon.js": [
       "真实日期星历、真太阳时与UTC换算、升落采样",
       "Real-date ephemerides, solar-time/UTC conversion and event sampling"
     ],
-    "astronomy.js": [
+    "vendor/astronomy.js": [
       "随站分发的Astronomy Engine第三方计算库",
       "Bundled third-party Astronomy Engine library"
     ],
-    "coverage.js": [
+    "js/coverage.js": [
       "地球昼夜、地图、升落方位和地轴图",
       "Globe/daylight, map, rise/set bearings and axis geometry"
     ],
-    "workspace.js": [
+    "js/workspace.js": [
       "太阳/月球视图与原始模块的显隐协调",
       "Visibility coordination for solar/lunar views and original modules"
     ],
-    "page-navigation.js": [
+    "js/page-navigation.js": [
       "统一页面骨架、路由、画布挂载与参数抽屉",
       "Unified shell, routing, canvas mounting and parameter drawer"
     ],
-    "workbench-menu.js": [
+    "js/workbench-menu.js": [
       "读取统一目录，呈现分层视图与布局入口",
       "Present hierarchical view and layout entries from the canonical catalog"
     ],
-    "custom-layout.js": [
+    "js/custom-layout.js": [
       "多图排列、拖放、比例、收藏和完整实验协调",
       "Composition, dragging, proportions, saves and full-experiment orchestration"
     ],
-    "customization-mode.js": [
+    "js/customization-mode.js": [
       "顶部自定义开关的共用生命周期",
       "Shared lifecycle of the top customization switch"
     ],
-    "customization-session.js": [
+    "js/customization-session.js": [
       "一次性编辑意图与跨入口会话延续",
       "One-use edit intent and session continuity across entries"
     ],
-    "diagram-tools.js": [
+    "js/diagram-tools.js": [
       "对象编辑、属性、放置、选择与导入；协调共享状态和绘图",
       "Reference editing, properties, placement, selection and imports; coordinates shared state and rendering"
     ],
-    "diagram-tool-definitions.js": [
+    "js/diagram-tool-definitions.js": [
       "对象类型、字段与纯数据校验，不绑定DOM",
       "Object types, fields and data normalization without DOM bindings"
     ],
-    "diagram-sampling.js": [
+    "js/diagram-sampling.js": [
       "有界缓存、几何过零和年度参考采样",
       "Bounded caches, geometric crossings and annual reference sampling"
     ],
-    "observer-comparison.js": [
+    "js/observer-comparison.js": [
       "同源城市/时刻的跨图投影和选中突出",
       "Linked city/time projections and source-aware selection emphasis"
     ],
-    "parameter-controls.js": [
+    "js/parameter-controls.js": [
       "坐标、时间与日期的滑条和精确输入",
       "Coordinate, clock and date scrubbing and precise inputs"
     ],
-    "solar-study.js": [
+    "js/solar-study.js": [
       "同地不同时刻与同一瞬间异地的专门场景",
       "Dedicated same-place/time and shared-instant/place comparisons"
     ],
-    "scene-builder.js": [
+    "js/scene-builder.js": [
       "地面物体、约束、测量、轨迹和场景参考",
       "Ground objects, constraints, measurements, trails and scene references"
     ],
-    "analemma.js": [
+    "js/analemma.js": [
       "年度采样、投影、理想成因与月份标签",
       "Annual sampling, projections, ideal causes and month labels"
     ],
-    "solar-date.js": [
+    "js/solar-date.js": [
       "太阳逐日播放、日期联动与年度轨迹",
       "Solar date playback, date linking and annual trails"
     ],
-    "shadow.js": [
+    "js/shadow.js": [
       "影长、影尖路径与显示缩放",
       "Shadow length, tip paths and display scaling"
     ],
-    "sundial.js": [
+    "js/sundial.js": [
       "水平与赤道日晷几何和绘图",
       "Horizontal/equatorial sundial geometry and drawing"
     ],
-    "sundial-device.js": [
+    "js/sundial-device.js": [
       "日晷装置交互与相机",
       "Sundial apparatus interaction and camera"
     ],
-    "observer.js": [
+    "js/observer.js": [
       "当地仰望天空的投影与交互",
       "Local looking-up projection and interactions"
     ],
-    "companion.js": [
+    "js/companion.js": [
       "行星伴月、角距离与日期搜索",
       "Moon–planet comparisons, angular separation and date searches"
     ],
-    "motion.js": [
+    "js/motion.js": [
       "按需帧调度、播放累计与相机平滑",
       "On-demand frames, playback accumulation and camera smoothing"
     ],
-    "menu.js": [
+    "js/menu.js": [
       "原参数菜单分组与折叠行为",
       "Original parameter grouping and disclosure behavior"
     ],
-    "time-workbench.js": [
+    "js/time-workbench.js": [
       "公共时间条、日期条与播放控制",
       "Shared clock/date timeline and playback controls"
     ],
-    "experiment-storage.js": [
+    "js/experiment-storage.js": [
       "版本化会话校验、存储回退与恢复事务协调",
       "Versioned session validation, storage fallback and restore transaction coordination"
     ],
-    "interaction-history.js": [
+    "js/interaction-history.js": [
       "浏览器参数历史、手势分组与恢复锁",
       "Parameter history, gesture grouping and restoration lock"
     ],
-    "lab-history.js": [
+    "js/lab-history.js": [
       "观测快照、历史适配与完整实验数据协调",
       "Observation snapshots, history adapter and full-experiment data coordination"
     ],
-    "lab-customization.js": [
+    "js/lab-customization.js": [
       "兼容的实验台自定义接入",
       "Compatible Lab customization integration"
     ],
-    "lab-comparison-controls.js": [
+    "js/lab-comparison-controls.js": [
       "原实验台对照控制适配",
       "Original Lab comparison control adapter"
     ],
-    "interface-motion.js": [
+    "js/interface-motion.js": [
       "折叠与选中反馈，尊重减少动态设置",
       "Disclosure/selection feedback respecting reduced motion"
     ],
-    "language.js": [
+    "js/language.js": [
       "语言切换、字体加载、静态兄弟页与失败重试",
       "Locale switching, fonts, static siblings and retry"
     ],
-    "language-data.js": [
+    "js/language-data.js": [
       "由生成器输出的双语词典",
       "Generated bilingual dictionary"
     ],
-    "page-boot.js": [
+    "js/page-boot.js": [
       "可见绘制前的语言与入口初始化",
       "Locale and entrance initialization before visible paint"
     ],
-    "page-cache.js": [
+    "js/page-cache.js": [
       "按资源清单预热同站资源",
       "Same-origin resource warming from the manifest"
     ],
-    "date-picker.js": [
+    "js/date-picker.js": [
       "原生风格日期弹层与确认取消",
       "Calendar selection with confirm/cancel semantics"
     ],
-    "observer-explanation.js": [
+    "js/observer-explanation.js": [
       "按当前图提供科学解释与说明",
       "Scientific context and explanations for the current view"
     ],
-    "document-entrance.js": [
+    "js/document-entrance.js": [
       "保留的三份文档入场对话",
       "Existing entrance conversations for the three manuals"
     ],
-    "welcome.js": [
+    "js/welcome.js": [
       "欢迎页星空与入口互动",
       "Welcome-page star field and entry interactions"
     ],
@@ -6944,31 +6944,31 @@
       "星云目录、影像显示与资源管理",
       "Nebula catalog, image display and resource management"
     ],
-    "lab-controls.js": [
+    "js/lab-controls.js": [
       "观测输入事件、地点日期与表单展示",
       "Observation input events, location/date controls and form presentation"
     ],
-    "document-navigation.js": [
+    "js/document-navigation.js": [
       "文档常显目录、章节定位与返回顶部；原生锚点作为无脚本后备",
       "Always-visible contents, current chapter and Back to top; native anchors provide a no-script fallback"
     ],
-    "material-controls.js": [
+    "js/material-controls.js": [
       "官方选择组件与原生值、事件适配；科学滑条进度显示",
       "Official selection component adaptation to native values/events; scientific slider progress"
     ],
-    "preferences.js": [
+    "js/preferences.js": [
       "全站偏好、主题、设置保存与恢复；与科学实验状态独立",
       "Site-wide preferences, themes, settings persistence and recovery, independent of experiment state"
     ],
-    "diagram-reference-store.js": [
+    "js/diagram-reference-store.js": [
       "参考对象状态、草稿、存档、复制与历史；不依赖界面",
       "Reference state, drafts, persistence, duplication and history; independent of the UI"
     ],
-    "diagram-reference-renderer.js": [
+    "js/diagram-reference-renderer.js": [
       "参考对象绘图、文字定位和命中几何；只读实验与对象状态",
       "Reference drawing, text placement and hit geometry; reads observation and reference state"
     ],
-    "material-web.js": [
+    "vendor/material-web.js": [
       "Google Material Web 2.5.0 的本地打包组件；构建入口 scripts/material-web/source.js",
       "Locally bundled Google Material Web 2.5.0; build entry scripts/material-web/source.js"
     ],
@@ -6984,9 +6984,21 @@
       "固定版本BGE与ONNX运行库生成的语义检索Worker",
       "Bundled pinned BGE/ONNX semantic retrieval Worker"
     ],
-    "experiment-share.js": [
+    "js/experiment-share.js": [
       "版本化分享链接、压缩、限长读取与启动恢复",
       "Versioned share links, compression, bounded decoding and startup restoration"
+    ],
+    "js/sky-perspectives.js": [
+      "单图与多图工作区的四个天空视角切换与状态同步",
+      "Four-perspective sky switcher and state sync across single and multi-pane workspaces"
+    ],
+    "observatory/magnetic-float.js": [
+      "悬浮岛、时间胶囊与抽屉面板的拖拽、边缘磁吸与对齐停靠引擎",
+      "Drag-to-float, viewport magnetic snap, and peer-alignment docking engine for HUD islands and panels"
+    ],
+    "observatory/shell.js": [
+      "全画幅天文台顶栏浮岛、情境玻璃面板、时间胶囊与导航装配",
+      "Full-canvas Observatory top HUD islands, contextual glass sheets, time capsules, and navigation shell"
     ]
   }
 }

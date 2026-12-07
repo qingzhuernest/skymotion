@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const Astronomy = require('../site/astronomy.js');
+const Astronomy = require('../site/vendor/astronomy.js');
 const sandbox = { Astronomy, Date };
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../site/space/model.js'), 'utf8'), sandbox);

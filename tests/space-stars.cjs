@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const Astronomy = require('../site/astronomy.js');
+const Astronomy = require('../site/vendor/astronomy.js');
 const catalog = JSON.parse(fs.readFileSync('site/space/assets/stars.json', 'utf8'));
 const context = vm.createContext({ Astronomy, Date });
 for (const file of ['model.js', 'stars.js'])
