@@ -160,7 +160,7 @@ def generated_sources(root=ROOT):
             source = re.sub(
                 r'\n?[ \t]*(?:<script src="[^"\n]*(?:vendor/)?(?:theme-colors|material-web)\.js[^"\n]*"(?: defer)?></script>'
                 r'|<script src="[^"\n]*(?:js/)?(?:preferences|material-controls)\.js[^"\n]*"(?: defer)?></script>'
-                r'|<link rel="stylesheet" href="[^"\n]*(?:(?:css/)?preferences|m3-(?:reboot|welcome|lab|space|docs)|observatory/(?:core|welcome|lab|space|docs))\.css[^"\n]*"\s*/?>)',
+                r'|<link rel="stylesheet" href="[^"\n]*(?:(?:css/)?preferences|observatory/(?:core|welcome|lab|space|docs))\.css[^"\n]*"\s*/?>)',
                 '',
                 source,
             )

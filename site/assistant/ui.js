@@ -185,7 +185,7 @@
   }
   function render() {
     const searchText = tr('搜索', 'Search');
-    const railLabel = launch.querySelector('.m3-rail-label');
+    const railLabel = launch.querySelector('.obs-nav-util-lbl');
     if (railLabel) railLabel.textContent = searchText;
     else launch.textContent = searchText;
     launch.setAttribute('aria-label', searchText);
@@ -428,9 +428,9 @@
     const immersive = document.body.classList.contains('space-immersive');
     const headActions = immersive ? document.querySelector('.head-actions') : null;
     const railHost = !immersive
-      ? document.querySelector('nav.page-nav [data-m3-utility-host="rail"]')
+      ? document.querySelector('nav.page-nav [data-obs-utility-host="rail"]')
       : null;
-    const welcomeHost = document.querySelector('[data-m3-utility-host="welcome"]');
+    const welcomeHost = document.querySelector('[data-obs-utility-host="welcome"]');
     const target =
       headActions ||
       railHost ||
@@ -440,8 +440,8 @@
       document.querySelector('.welcome-brand .language-actions,.welcome-brand');
     if (!target) return;
     const inRail = Boolean(railHost && target === railHost);
-    launch.classList.toggle('m3-rail-item', inRail);
-    if (!inRail && launch.querySelector('.m3-rail-pill')) {
+    launch.classList.toggle('obs-nav-item', inRail);
+    if (!inRail && launch.querySelector('.obs-nav-pill')) {
       launch.textContent = tr('搜索', 'Search');
     }
     if (launch.parentElement !== target) {

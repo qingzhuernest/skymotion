@@ -124,7 +124,7 @@
             item.append(headline);
           } else {
             item.type = 'button';
-            item.className = 'm3-choice-pill';
+            item.className = 'obs-choice-pill';
             item.textContent = option.textContent;
             item.title = option.textContent;
             item.onclick = () => { if (!item.disabled) commit(option.value); };

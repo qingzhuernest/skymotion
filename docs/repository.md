@@ -50,11 +50,11 @@ python3 .github/scripts/prepare_site.py --output dist
 ## 分支规则和本次整理
 
 - `main`：唯一正式发布分支（保持原有线上正式站与镜像部署稳定不变）。
-- `ui-m3-expressive-reboot`：当前全画幅天文台液态玻璃界面与目录模块化整理分支，通过 `.github/workflows/preview.yml` 发布独立 Cloudflare Pages 分支预览，不影响正式站。
+- `v2`：当前全画幅天文台液态玻璃界面与目录模块化整理分支，通过 `.github/workflows/preview.yml` 发布独立 Cloudflare Pages 分支预览（`v2.skymotion-5md.pages.dev`），不影响正式站。
 
 2026-12-07 整理中，在保持 `main`（`7bf33c1bf07ca060171f1e5a0fdbf80be8f6219f`）完全不动的前提下：
 1. 将原本混杂在 `site/` 根目录的脚本、样式、运行库与数据目录按职责归入 `site/observatory/`、`site/js/`、`site/css/`、`site/vendor/`、`site/data/`，`site/` 顶层仅保留公开网页与下载文档入口。
-2. 将历史归档与已合并的冗余远端分支（`preview/local-assistant-v1`、`archive/2026-10/*`、`project-archive`）的完整提交哈希记录在 [branches.json](branches.json) 后从远端清理，远端仅保留 `main` 与当前开发分支 `ui-m3-expressive-reboot`。
+2. 将历史归档与已合并的冗余远端分支（`preview/local-assistant-v1`、`archive/2026-10/*`、`project-archive`）及更名前的旧开发分支 `ui-m3-expressive-reboot` 哈希记录在 [branches.json](branches.json) 后从远端清理，远端仅保留 `main` 与当前开发分支 `v2`。
 
 发布验证由 `.github/scripts/select-checks.cjs` 按模块路径选择；主题预设启动数据由 `scripts/site_sources.py` 从 `site/css/ui-palette.css` 生成，编辑颜色后应运行该生成器。
 

@@ -368,7 +368,7 @@ html body.obs-hud-lab .ui-linked-scenes.is-linked .ui-plot :is(#viewReset, #rese
 /* ==========================================================================
    FLOATING APPLE LIQUID GLASS TOP HUD (3 Airy Islands)
    ========================================================================== */
-html body.obs-hud-lab header#m3StageToolbar.obs-top-hud,
+html body.obs-hud-lab header#obsStageToolbar.obs-top-hud,
 .obs-top-hud {
   position: fixed;
   top: 12px;
@@ -450,7 +450,7 @@ html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-editor-view='views'] {
   display: flex !important;
   opacity: 1 !important;
   pointer-events: auto !important;
-  animation: obsSheetIn 180ms var(--m3-ease-exp);
+  animation: obsSheetIn 180ms var(--obs-ease-exp);
 }
 
 html body.obs-hud-lab .ui-shell.motion-rail-collapsed .ui-parameters.obs-sheet-open {
@@ -478,7 +478,7 @@ html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='views'] {
   left: 50%;
   right: auto;
   transform: translateX(-50%);
-  animation: obsSheetInCenter 180ms var(--m3-ease-exp);
+  animation: obsSheetInCenter 180ms var(--obs-ease-exp);
 }
 
 @keyframes obsSheetIn {
@@ -568,7 +568,7 @@ html body.obs-hud-lab[data-page='diagrams']:not(.customization-active) #workbenc
   display: inline-flex !important;
 }
 
-.ui-parameters:not([data-obs-sheet='telemetry']) #m3HeroGaugeCard,
+.ui-parameters:not([data-obs-sheet='telemetry']) #obsHeroGaugeCard,
 .ui-parameters:not([data-obs-sheet='telemetry']) .ui-readout,
 .ui-parameters:not([data-obs-sheet='telemetry']) .ui-model-details,
 .ui-parameters:not([data-obs-sheet='telemetry']) .ui-information {
@@ -633,7 +633,7 @@ html body.obs-hud-lab .ui-parameters[data-obs-sheet='annotate']:has(> .dt-panel.
 }
 
 /* Restore .obs-sheet-header (title & close) in Scene Builder & empty-annotate sheets (beats diagram-tools.css:596 (0,9,1)) */
-html body.obs-hud-lab.m3-lab-reboot .ui-parameters.obs-sheet-open.dt-navigation-ready[data-editor-view='references']:not(:has(> .dt-panel.dt-docked:not([hidden]))) > .obs-sheet-header,
+html body.obs-hud-lab.obs-lab-shell .ui-parameters.obs-sheet-open.dt-navigation-ready[data-editor-view='references']:not(:has(> .dt-panel.dt-docked:not([hidden]))) > .obs-sheet-header,
 html body.obs-hud-lab dialog.ui-parameter-drawer[open] .ui-parameters.dt-navigation-ready[data-editor-view='references']:not(:has(> .dt-panel.dt-docked:not([hidden]))) > .obs-sheet-header,
 html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='annotate']:not(:has(> .dt-panel.dt-docked:not([hidden]))) > .obs-sheet-header {
   display: flex !important;
@@ -713,7 +713,7 @@ html body.obs-hud-lab .ui-parameters .ui-diagram-details .event-values button st
 }
 
 /* Crisp 8px Buttons inside Observatory Sheets (excludes segmented control groups & Scene Builder custom controls) */
-html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):not(.sb-object-menu > button):not(.sb-row-more):not(.sb-object):not(.sb-add-toggle) {
+html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.obs-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):not(.sb-object-menu > button):not(.sb-row-more):not(.sb-object):not(.sb-add-toggle) {
   background: var(--obs-surface-subtle) !important;
   color: var(--obs-ink) !important;
   border: 1px solid var(--obs-border) !important;
@@ -725,11 +725,11 @@ html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb
   box-shadow: none !important;
 }
 
-html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.m3-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):not(.sb-object-menu > button):not(.sb-row-more):not(.sb-object):not(.sb-add-toggle):hover {
+html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:not(.obs-choice-pill):not(.obs-sheet-close):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):not(.sb-object-menu > button):not(.sb-row-more):not(.sb-object):not(.sb-add-toggle):hover {
   background: var(--obs-well) !important;
 }
 
-html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:is(.active, [aria-pressed='true']):not(.m3-choice-pill):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):not(.sb-object-menu > button):not(.sb-row-more):not(.sb-object):not(.sb-add-toggle) {
+html body.obs-hud-lab .ui-parameters :is(.menu-content, .ui-diagram-details, .sb-controls, .workspace-options, .workspace-share) button:is(.active, [aria-pressed='true']):not(.obs-choice-pill):not(.md-connected-choice > button):not(.context-view-switch > button):not(.globe-drag-options > button):not(.model-switch > button):not(.sb-object-menu > button):not(.sb-row-more):not(.sb-object):not(.sb-add-toggle) {
   background: var(--obs-accent-soft) !important;
   color: var(--obs-accent) !important;
   border-color: color-mix(in srgb, var(--obs-accent) 45%, var(--obs-border)) !important;
@@ -821,7 +821,7 @@ html body.obs-hud-lab .ui-parameters .ui-diagram-details .md-choice-field .md-ch
   gap: 2px;
 }
 
-html body.obs-hud-lab .ui-parameters .ui-diagram-details .md-choice-field .md-choice-buttons > button.m3-choice-pill {
+html body.obs-hud-lab .ui-parameters .ui-diagram-details .md-choice-field .md-choice-buttons > button.obs-choice-pill {
   white-space: normal !important;
   text-align: left !important;
   justify-content: flex-start !important;
@@ -1184,7 +1184,7 @@ html body.obs-hud-lab .ui-parameters .overlay-toggle {
 /* ==========================================================================
    TELEMETRY HORIZON ARC CARD & BUG #6 / U24 3-COLUMN LABEL HYGIENE
    ========================================================================== */
-.m3-hero-gauge-card {
+.obs-hero-gauge-card {
   background: var(--obs-surface-subtle);
   color: var(--obs-ink);
   border: 1px solid var(--obs-border);
@@ -1195,21 +1195,21 @@ html body.obs-hud-lab .ui-parameters .overlay-toggle {
   gap: 10px;
 }
 
-.m3-hero-top {
+.obs-hero-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.m3-hero-label {
+.obs-hero-label {
   font-size: 11px;
   font-weight: 600;
   color: var(--obs-muted);
 }
 
-html body .m3-hero-value-host strong,
-html body .m3-hero-value-host #altMetric {
+html body .obs-hero-value-host strong,
+html body .obs-hero-value-host #altMetric {
   display: block;
   font-size: 32px;
   font-weight: 700;
@@ -1218,14 +1218,14 @@ html body .m3-hero-value-host #altMetric {
   color: var(--obs-ink);
 }
 
-.m3-hero-svg {
+.obs-hero-svg {
   color: var(--obs-accent);
   width: 82px;
   height: 48px;
   flex: none;
 }
 
-.m3-hero-stats {
+.obs-hero-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
@@ -1233,7 +1233,7 @@ html body .m3-hero-value-host #altMetric {
   border-top: 1px solid var(--obs-border-subtle);
 }
 
-.m3-hero-stat {
+.obs-hero-stat {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1247,7 +1247,7 @@ html body .m3-hero-value-host #altMetric {
   min-width: 0;
 }
 
-.m3-hero-stat-lbl {
+.obs-hero-stat-lbl {
   display: block;
   width: 100%;
   font-size: 10.5px;
@@ -1261,12 +1261,12 @@ html body .m3-hero-value-host #altMetric {
   text-wrap: balance;
 }
 
-html body .m3-hero-stat-val {
+html body .obs-hero-stat-val {
   width: 100%;
   min-width: 0;
 }
 
-html body .m3-hero-stat-val strong {
+html body .obs-hero-stat-val strong {
   display: block;
   font-size: 11.5px;
   font-weight: 600;
@@ -1277,8 +1277,8 @@ html body .m3-hero-stat-val strong {
   overflow-wrap: break-word;
 }
 
-html body .m3-readout-adopted,
-html body .ui-readout.m3-readout-adopted {
+html body .obs-readout-adopted,
+html body .ui-readout.obs-readout-adopted {
   display: none !important;
 }
 
@@ -1415,14 +1415,14 @@ html body.obs-hud-lab .time-workbench #obsDockToggle.obs-dock-toggle:hover {
   transform: rotate(180deg);
 }
 
-.m3-dock-basis label {
+.obs-dock-basis label {
   display: inline-flex;
   align-items: center;
   font-size: 0;
   margin: 0;
 }
 
-.m3-dock-basis .md-choice-field {
+.obs-dock-basis .md-choice-field {
   min-width: 148px;
 }
 
@@ -1548,14 +1548,14 @@ html body.obs-hud-lab .time-workbench #workbenchBearingPanel .workbench-look-but
   color: var(--hud-well-active-ink) !important;
 }
 
-html body.obs-hud-lab .m3-dock-shortcuts {
+html body.obs-hud-lab .obs-dock-shortcuts {
   display: flex;
   align-items: center;
   gap: 4px;
   flex-wrap: nowrap;
 }
 
-html body.obs-hud-lab .m3-dock-shortcuts button {
+html body.obs-hud-lab .obs-dock-shortcuts button {
   min-height: 22px;
   padding: 1px 7px;
   border-radius: 6px;
@@ -1567,7 +1567,7 @@ html body.obs-hud-lab .m3-dock-shortcuts button {
   cursor: pointer;
 }
 
-html body.obs-hud-lab .m3-dock-shortcuts button:hover {
+html body.obs-hud-lab .obs-dock-shortcuts button:hover {
   background: var(--hud-well-active);
   color: var(--hud-ink);
 }
@@ -1789,7 +1789,7 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
 
 /* EN Tablet Portrait (761px–900px) — prevent .obs-hud-center inner overflow at 768×1024 */
 @media (min-width: 761px) and (max-width: 900px) {
-  html:lang(en) body.obs-hud-lab header#m3StageToolbar.obs-top-hud {
+  html:lang(en) body.obs-hud-lab header#obsStageToolbar.obs-top-hud {
     left: 10px;
     right: 10px;
     gap: 6px;
@@ -1820,7 +1820,7 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
     --obs-hud-bottom: 112px;
   }
 
-  html body.obs-hud-lab header#m3StageToolbar.obs-top-hud,
+  html body.obs-hud-lab header#obsStageToolbar.obs-top-hud,
   .obs-top-hud {
     top: 8px;
     left: 8px;
@@ -1845,7 +1845,7 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
   }
 
   .obs-top-hud .obs-hud-pill,
-  .obs-top-hud .m3-stage-annotate-btn {
+  .obs-top-hud .obs-stage-annotate-btn {
     height: 30px !important;
     min-height: 30px !important;
   }
@@ -2063,29 +2063,29 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
     gap: 4px;
   }
 
-  html body.obs-hud-lab .time-workbench .m3-dock-basis {
+  html body.obs-hud-lab .time-workbench .obs-dock-basis {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  html body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-field {
+  html body.obs-hud-lab .time-workbench .obs-dock-basis .md-choice-field {
     min-width: 0;
     width: auto;
   }
 
-  html body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons {
+  html body.obs-hud-lab .time-workbench .obs-dock-basis .md-choice-buttons {
     display: inline-flex;
     width: auto;
     max-width: 100%;
   }
 
-  html body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons > button.m3-choice-pill {
+  html body.obs-hud-lab .time-workbench .obs-dock-basis .md-choice-buttons > button.obs-choice-pill {
     flex: 0 1 auto;
     padding: 2px 6px;
     font-size: 11.5px;
   }
 
-  html:lang(en) body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons > button.m3-choice-pill {
+  html:lang(en) body.obs-hud-lab .time-workbench .obs-dock-basis .md-choice-buttons > button.obs-choice-pill {
     padding: 2px 5px;
     font-size: 10.5px;
   }
@@ -2173,7 +2173,7 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
     padding: 6px 8px;
   }
 
-  html body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons > button.m3-choice-pill {
+  html body.obs-hud-lab .time-workbench .obs-dock-basis .md-choice-buttons > button.obs-choice-pill {
     padding: 2px 5px;
     font-size: 11px;
   }
@@ -2184,7 +2184,7 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
     gap: 4px;
   }
 
-  html:lang(en) body.obs-hud-lab .time-workbench .m3-dock-basis .md-choice-buttons > button.m3-choice-pill {
+  html:lang(en) body.obs-hud-lab .time-workbench .obs-dock-basis .md-choice-buttons > button.obs-choice-pill {
     padding: 2px 5px;
     font-size: 10px;
   }

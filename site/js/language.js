@@ -344,9 +344,7 @@
             .catch((error) => failure(error, next));
       });
       const nav = document.querySelector('.page-nav');
-      if (nav && nav.dataset.m3RailReady === '1') {
-        document.body.append(button);
-      } else if (nav) {
+      if (nav) {
         const bar = document.createElement('div');
         bar.className = 'language-nav';
         nav.before(bar);

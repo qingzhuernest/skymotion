@@ -32,7 +32,7 @@ python3 -m http.server 8000 --directory site
 | [全仓库代码地图](docs/architecture/CODE-MAP.md) | 每个代码/数据文件的职责、生成件和依赖分类 |
 | [全部跟踪文件](docs/file-inventory.md) | 包含素材、许可和原稿的完整清单 |
 | [搜索维护](docs/assistant/README.md) · [接口约定](docs/architecture/SEARCH.md) | 检索、自动分类、缓存、Worker、取消与构建 |
-| [产品约定](docs/architecture/PRODUCT.md) · [设计约定](docs/architecture/DESIGN.md) | Material 3 Expressive、原有宋体/Charter及多端行为 |
+| [产品约定](docs/architecture/PRODUCT.md) · [设计约定](docs/architecture/DESIGN.md) | SkyMotion v2 天文台液态玻璃界面、原有宋体/Charter及多端行为 |
 | [仓库维护](docs/repository.md) | 目录、分支、打包和恢复 |
 
 ## 修改与生成

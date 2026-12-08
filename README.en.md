@@ -32,7 +32,7 @@ Open `http://localhost:8000/`; English pages include `lab.en.html` and `space/in
 | [Repository code map](docs/architecture/CODE-MAP.md) | Ownership of code/data files, generated output and dependencies |
 | [Tracked-file inventory](docs/file-inventory.md) | All media, licenses, source documents and code |
 | [Search maintenance](docs/assistant/README.md) · [contracts](docs/architecture/SEARCH.md) | Retrieval, intent selection, cache, Worker, cancellation and builds |
-| [Product](docs/architecture/PRODUCT.md) · [design](docs/architecture/DESIGN.md) | Material 3 Expressive, existing Songti/Charter fonts and responsive behavior |
+| [Product](docs/architecture/PRODUCT.md) · [design](docs/architecture/DESIGN.md) | SkyMotion v2 Observatory Liquid Glass UI, existing Songti/Charter fonts and responsive behavior |
 | [Repository maintenance](docs/repository.md) | Directories, branches, packaging and recovery |
 
 ## Edit and generate

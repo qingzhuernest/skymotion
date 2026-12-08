@@ -10,7 +10,7 @@
 
 ## 用户已确认的界面约定
 
-- 全站采用 Material 3 Expressive；保留中文 SkyMotion Reading/宋体和英文 SkyMotion Charter，不更换字体。
+- 全站采用 SkyMotion v2 天文台液态玻璃界面；保留中文 SkyMotion Reading/宋体和英文 SkyMotion Charter，不更换字体。
 - 主导航为欢迎页、实验台、文档中心、三维天空、设置。语言切换放进设置，保留太阳/月球切换和进入自定义。
 - 实验台、关联图解和日行迹共用工作区；旧网址继续打开对应内容。
 - 侧栏按视图与布局、观测条件、图中对象分工；观测参数在普通和自定义模式都可使用。

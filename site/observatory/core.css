@@ -6,13 +6,13 @@
    ========================================================================== */
 
 :root {
-  --m3-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+  --obs-font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
     'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei',
     system-ui, sans-serif;
-  --m3-font-serif: 'SkyMotion Reading', 'Noto Serif SC', 'Songti SC', 'STSong',
+  --obs-font-serif: 'SkyMotion Reading', 'Noto Serif SC', 'Songti SC', 'STSong',
     'SkyMotion Charter', Georgia, serif;
-  --design-font: var(--m3-font-sans);
-  --design-reading-font: var(--m3-font-sans);
+  --design-font: var(--obs-font-sans);
+  --design-reading-font: var(--obs-font-sans);
 
   /* Apple Liquid Glass Tokens — Light Polarity (Clean Apple Light Opt-In) */
   --hud-bg: rgba(250, 250, 252, 0.90);
@@ -49,8 +49,8 @@
 /* Override site/language.css:1-11,67-99 English serif force for unified SF Pro parity */
 :root,
 html:lang(en) {
-  --design-font: var(--m3-font-sans);
-  --design-reading-font: var(--m3-font-sans);
+  --design-font: var(--obs-font-sans);
+  --design-reading-font: var(--obs-font-sans);
 }
 
 /* Theme-Following Global Modal Tokens — Dark Polarity (Default) */
@@ -139,7 +139,7 @@ body.obs-hud-space {
     0 10px 30px rgba(0, 0, 0, 0.1),
     0 1px 3px rgba(0, 0, 0, 0.05),
     var(--hud-specular);
-  --m3-elev-1: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --obs-elev-1: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 :root[data-custom-surface='true']:not([data-contrast='high']) {
@@ -412,14 +412,14 @@ body,
   background: transparent;
 }
 
-.m3r-no-trans,
-.m3r-no-trans * {
+.obs-no-trans,
+.obs-no-trans * {
   transition: none !important;
 }
 
 /* Global Base Typography & Clean Tactile Behavior */
 html body {
-  font-family: var(--m3-font-sans);
+  font-family: var(--obs-font-sans);
   background: var(--obs-bg);
   color: var(--obs-ink);
   font-size: calc(13.5px * var(--ui-font-scale, 1));
@@ -437,7 +437,7 @@ html body :is(h1, h2, h3) {
 }
 
 html body :is(button, input, select, textarea) {
-  font-family: var(--m3-font-sans);
+  font-family: var(--obs-font-sans);
 }
 
 html body :is(button, a, summary, input, label) {
@@ -464,8 +464,8 @@ html body :is(
   input[type='time'],
   input[type='date'],
   .facts strong,
-  .m3-hero-value-host strong,
-  .m3-hero-stat-val strong,
+  .obs-hero-value-host strong,
+  .obs-hero-stat-val strong,
   .obs-hud-telemetry,
   #obsTeleAlt,
   #obsSundialRead,
@@ -483,8 +483,8 @@ html body :is(
 }
 
 /* Hide legacy language-nav bar cleanly */
-html[data-m3-embedded='true'] nav.page-nav,
-html[data-m3-embedded='true'] .language-nav,
+html[data-obs-embedded='true'] nav.page-nav,
+html[data-obs-embedded='true'] .language-nav,
 html body.obs-canvas-mode .language-nav,
 html body.obs-doc-mode .language-nav {
   display: none !important;
@@ -557,7 +557,7 @@ html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-util-btn {
   text-decoration: none;
   cursor: pointer;
   box-shadow: none;
-  transition: background-color var(--m3-dur-fast) ease, color var(--m3-dur-fast) ease;
+  transition: background-color var(--obs-dur-fast) ease, color var(--obs-dur-fast) ease;
 }
 
 html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-link:hover,
@@ -659,7 +659,7 @@ html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-util-btn {
   cursor: pointer;
   white-space: nowrap;
   box-shadow: none;
-  transition: background-color var(--m3-dur-fast) ease, color var(--m3-dur-fast) ease;
+  transition: background-color var(--obs-dur-fast) ease, color var(--obs-dur-fast) ease;
 }
 
 html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-link:hover,
@@ -699,7 +699,7 @@ html body .obs-hud-brand-btn {
   cursor: pointer;
   flex: none;
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28) !important;
-  transition: transform 130ms var(--m3-ease-exp), background-color 140ms ease;
+  transition: transform 130ms var(--obs-ease-exp), background-color 140ms ease;
 }
 
 html body .obs-hud-brand-btn:hover {
@@ -770,7 +770,7 @@ html body .obs-hud-pill.obs-hud-telemetry strong {
 }
 
 /* Shared Annotate Pill / Icon Toggle across Lab & 3D Space */
-html body .m3-stage-annotate-btn {
+html body .obs-stage-annotate-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -782,7 +782,7 @@ html body .m3-stage-annotate-btn {
   transition: background-color 140ms ease, color 140ms ease, padding 140ms ease;
 }
 
-html body .m3-stage-annotate-btn::before {
+html body .obs-stage-annotate-btn::before {
   content: '' !important;
   display: inline-block !important;
   width: 14px;
@@ -795,7 +795,7 @@ html body .m3-stage-annotate-btn::before {
     center/contain no-repeat;
 }
 
-html body .m3-stage-annotate-btn:not([aria-pressed='true']) {
+html body .obs-stage-annotate-btn:not([aria-pressed='true']) {
   width: 30px !important;
   min-width: 30px !important;
   padding: 0 !important;
@@ -803,8 +803,8 @@ html body .m3-stage-annotate-btn:not([aria-pressed='true']) {
   font-size: 0 !important;
 }
 
-html body .m3-stage-annotate-btn[aria-pressed='true'],
-html body.m3-annotating .m3-stage-annotate-btn {
+html body .obs-stage-annotate-btn[aria-pressed='true'],
+html body.obs-annotating .obs-stage-annotate-btn {
   width: auto !important;
   min-width: 0 !important;
   padding: 0 10px !important;
@@ -983,7 +983,7 @@ html body .md-choice-field .md-choice-buttons {
   gap: 2px;
 }
 
-html body .md-choice-field .md-choice-buttons > button.m3-choice-pill {
+html body .md-choice-field .md-choice-buttons > button.obs-choice-pill {
   min-width: 0;
   padding: 3px 6px;
   font-size: calc(12px * var(--ui-font-scale, 1));
@@ -1021,7 +1021,7 @@ html body .md-choice-select {
   --md-outlined-select-text-field-outline-color: var(--obs-border);
   --md-outlined-select-text-field-hover-outline-color: var(--obs-border-strong);
   --md-outlined-select-text-field-focus-outline-color: var(--obs-accent);
-  --md-outlined-select-text-field-input-text-font: var(--m3-font-sans);
+  --md-outlined-select-text-field-input-text-font: var(--obs-font-sans);
   --md-outlined-select-text-field-input-text-size: 13px;
   --md-outlined-select-text-field-input-text-line-height: 20px;
   --md-outlined-select-text-field-input-text-color: var(--obs-ink);
@@ -1109,7 +1109,7 @@ html body input[type='range']::-webkit-slider-thumb {
   box-shadow:
     0 1px 4px rgba(0, 0, 0, 0.38),
     0 0 0 0.5px rgba(0, 0, 0, 0.14);
-  transition: transform 140ms var(--m3-ease-exp);
+  transition: transform 140ms var(--obs-ease-exp);
 }
 
 html body input[type='range']:hover::-webkit-slider-thumb,
@@ -1140,7 +1140,7 @@ html body input[type='range']::-moz-range-thumb {
   box-shadow:
     0 1px 4px rgba(0, 0, 0, 0.38),
     0 0 0 0.5px rgba(0, 0, 0, 0.14);
-  transition: transform 140ms var(--m3-ease-exp);
+  transition: transform 140ms var(--obs-ease-exp);
 }
 
 html body input[type='range']:hover::-moz-range-thumb,
@@ -1178,7 +1178,7 @@ html body .md-range-step::before {
   border-radius: 8px;
   background: var(--obs-well);
   border: 1px solid var(--obs-border-subtle);
-  transition: background-color var(--m3-dur-fast) ease;
+  transition: background-color var(--obs-dur-fast) ease;
 }
 
 html body .md-range-step:hover::before {
@@ -1224,7 +1224,7 @@ html body :is(.toggle-row, .overlay-toggle, .toggles > label, .tools-check, .wor
   background: var(--design-switch-thumb) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.36) !important;
   transform: none !important;
-  transition: left 180ms var(--m3-ease-exp) !important;
+  transition: left 180ms var(--obs-ease-exp) !important;
 }
 
 html body input[type='checkbox'][role='switch']:checked,
@@ -2378,7 +2378,7 @@ html body dialog.preferences-dialog .preferences-categories button {
   font-size: 13px;
   font-weight: 500;
   color: var(--obs-muted);
-  transition: background-color var(--m3-dur-fast) ease, color var(--m3-dur-fast) ease;
+  transition: background-color var(--obs-dur-fast) ease, color var(--obs-dur-fast) ease;
 }
 
 html body dialog.preferences-dialog .preferences-categories button:hover {
@@ -2593,7 +2593,7 @@ html body :is(dialog.preferences-dialog, .sky-assistant .assistant-dialog) md-ou
   --md-outlined-button-container-height: 34px;
   --md-outlined-button-container-shape: 8px;
   --md-outlined-button-outline-color: var(--obs-border);
-  --md-outlined-button-label-text-font: var(--m3-font-sans);
+  --md-outlined-button-label-text-font: var(--obs-font-sans);
   --md-outlined-button-label-text-size: 12.5px;
   --md-outlined-button-label-text-color: var(--obs-ink);
 }

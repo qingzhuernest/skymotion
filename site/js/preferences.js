@@ -111,8 +111,8 @@
           : '#f5f5f7';
   }
   function apply() {
-    const hadNoTrans = root.classList.contains('m3r-no-trans');
-    if (!hadNoTrans) root.classList.add('m3r-no-trans');
+    const hadNoTrans = root.classList.contains('obs-no-trans');
+    if (!hadNoTrans) root.classList.add('obs-no-trans');
     try {
       const isDark=dark(), highContrast=state.contrast==='high', contrastNum=highContrast?1:0;
       const customSurface = state.surfaceMode==='custom';
@@ -185,7 +185,7 @@
     } finally {
       if (!hadNoTrans) {
         void root.offsetHeight;
-        root.classList.remove('m3r-no-trans');
+        root.classList.remove('obs-no-trans');
       }
     }
   }
@@ -376,8 +376,8 @@
     if(isEmbedded())return;
     const immersive=document.body.classList.contains('space-immersive');
     const headActions=immersive?document.querySelector('.head-actions'):null;
-    const railHost=!immersive?document.querySelector('nav.page-nav [data-m3-utility-host="rail"]'):null;
-    const welcomeHost=document.querySelector('[data-m3-utility-host="welcome"]');
+    const railHost=!immersive?document.querySelector('nav.page-nav [data-obs-utility-host="rail"]'):null;
+    const welcomeHost=document.querySelector('[data-obs-utility-host="welcome"]');
     const welcome=document.querySelector('.welcome-corner-links');
     const nav=document.querySelector('nav.page-nav');
     const bar=document.querySelector('.language-nav,.welcome-brand');
@@ -391,9 +391,9 @@
     const inRail=Boolean(railHost&&host===railHost);
     const inWelcome=Boolean((welcomeHost&&host===welcomeHost)||host===welcome);
     launcher.classList.toggle('md-outlined-action',!inRail&&host!==nav&&!inWelcome);
-    launcher.classList.toggle('m3-rail-item',inRail);
+    launcher.classList.toggle('obs-nav-item',inRail);
     const labelText=t('设置','Settings');
-    const railLabel=launcher.querySelector('.m3-rail-label');
+    const railLabel=launcher.querySelector('.obs-nav-util-lbl');
     if(inRail&&railLabel)railLabel.textContent=labelText;
     else if(!inRail)launcher.textContent=labelText;
     launcher.setAttribute('aria-label',labelText);launcher.title=labelText;
@@ -405,7 +405,7 @@
   document.addEventListener('skymotion:header-ready',mount);
   document.addEventListener('skymotion:shell-ready',mount);
   document.addEventListener('skymotion:language',()=>{
-    if(launcher){const labelText=t('设置','Settings');const railLabel=launcher.querySelector('.m3-rail-label');if(railLabel)railLabel.textContent=labelText;launcher.setAttribute('aria-label',labelText);launcher.title=labelText;}
+    if(launcher){const labelText=t('设置','Settings');const railLabel=launcher.querySelector('.obs-nav-util-lbl');if(railLabel)railLabel.textContent=labelText;launcher.setAttribute('aria-label',labelText);launcher.title=labelText;}
     if(dialog){const open=dialog.open,focusId=document.activeElement?.id;dialog.remove();dialog=null;syncNavFade=null;if(open){build();dialog.showModal();requestAnimationFrame(()=>syncNavFade?.());(focusId&&dialog.querySelector('#'+CSS.escape(focusId))||dialog.querySelector('#preferences-title')).focus({preventScroll:true});}}
     mount();
   });

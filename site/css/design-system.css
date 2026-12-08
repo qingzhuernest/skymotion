@@ -1,6 +1,6 @@
-/* SkyMotion / Material 3 Expressive: shared components, separate scientific drawing.
- * Loaded last on every route. Geometry for switches, history and motion is owned
- * by existing modules; this layer owns typography, surfaces and visual states.
+/* SkyMotion shared components: typography, surfaces, and visual states.
+ * Loaded alongside Observatory shell styles; scientific drawing remains separate.
+ * Geometry for switches, history and motion is owned by existing modules.
  */
 @font-face {
   font-family: 'SkyMotion Interface';
@@ -345,7 +345,7 @@ body
   }
   .view-tabs button { font-size: calc(13px * var(--ui-font-scale, 1)); }
 }
-/* Shared connected single-choice component, following Material 3 Expressive. */
+/* Shared connected single-choice component. */
 .md-connected-choice {
   display: inline-flex;
   width: auto;

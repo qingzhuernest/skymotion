@@ -5,7 +5,7 @@
   // BEGIN GENERATED CATALOG
   // prettier-ignore
   const catalog = {
-    "resourceVersion": "20261207-obs1",
+    "resourceVersion": "20261207-v2",
     "pages": [
       {
         "path": "index.html",

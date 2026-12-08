@@ -15,12 +15,20 @@
       "retainedAs": "main"
     },
     {
-      "original": "ui-m3-expressive-reboot",
-      "commit": "db5627d6078f152390ae93f51c3bf0dce8776e96",
-      "aheadOfMain": 11,
+      "original": "v2",
+      "commit": "db382735854286c1cb5a02867acf21966501cb4e",
+      "aheadOfMain": 12,
       "behindMain": 0,
       "action": "retain-active",
-      "retainedAs": "ui-m3-expressive-reboot"
+      "retainedAs": "v2"
+    },
+    {
+      "original": "ui-m3-expressive-reboot",
+      "commit": "db382735854286c1cb5a02867acf21966501cb4e",
+      "aheadOfMain": 12,
+      "behindMain": 0,
+      "action": "rename-to-v2",
+      "retainedAs": "v2"
     },
     {
       "original": "preview/local-assistant-v1",

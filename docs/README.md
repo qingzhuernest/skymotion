@@ -10,7 +10,7 @@
 | 理解变量与公式 | [开发者文档](../site/development-guide.md) · [English](../site/development-guide.en.md) | 状态、坐标、科学模型、事件与存储 |
 | 找到任意文件 | [全部文件](file-inventory.md) · [代码地图](architecture/CODE-MAP.md) | Git 跟踪范围、职责、生成件和依赖 |
 | 维护本地搜索 | [搜索说明](assistant/README.md) · [接口与状态](architecture/SEARCH.md) | 数据源、自动意图判断、排序、缓存、Worker、取消和回退 |
-| 保持界面一致 | [产品约定](architecture/PRODUCT.md) · [设计约定](architecture/DESIGN.md) | Material 3 Expressive、字体、菜单和多端约束 |
+| 保持界面一致 | [产品约定](architecture/PRODUCT.md) · [设计约定](architecture/DESIGN.md) | SkyMotion v2 天文台液态玻璃界面、字体、菜单和多端约束 |
 | 管理分支与部署 | [仓库维护](repository.md) | 唯一发布目录、分支、打包与恢复 |
 | 核对素材和许可 | [第三方声明](../site/THIRD-PARTY-NOTICES.md) | 天文库、字体、模型、图片及各自许可 |
 
@@ -18,7 +18,7 @@
 
 - 网站手写脚本和样式：在对应模块修改，保持原有公共 URL 与状态所有者。
 - 文档：编辑 `document-content.json`，生成四份中英文 HTML、Markdown 与字典。
-- 页面目录、观测初值、颜色：分别修改 `site/site-catalog.json`、`site/lab-state.json`、`site/ui-palette.css`，运行 `site_sources.py`。
+- 页面目录、观测初值、颜色：分别修改 `site/data/site-catalog.json`、`site/data/lab-state.json`、`site/css/ui-palette.css`，运行 `site_sources.py`。
 - 搜索资料：作者原始资料保留在 `assistant/sources/`；经过核对的操作补丁、主题和基础科学资料分别在 `reviewed.json`、`topics.json`、`science-basics.json`。不要直接编辑发布的 `knowledge.json`。
 - 向量、模型、第三方包：使用固定版本、原许可与构建工具；不能把下载素材重新声明为项目原创。
 

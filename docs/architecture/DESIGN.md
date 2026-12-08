@@ -1,4 +1,4 @@
-# SkyMotion Observatory — Liquid Glass Spatial UI Architecture
+# SkyMotion v2 Observatory — Liquid Glass Spatial UI Architecture
 
 ## Design authority
 SkyMotion Observatory pairs 100% full-bleed astronomical canvases with floating Apple Liquid Glass HUD islands, contextual glass sheets, floating time capsules, and magnetic edge/peer snap docking. Scientific behavior, astronomy engines, bilingual pages, saved experiments, sharing links, and accessible keyboard/screen-reader interactions remain intact.

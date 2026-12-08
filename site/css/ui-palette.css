@@ -150,20 +150,20 @@
   --md-sys-state-pressed: color-mix(in srgb, var(--obs-ink) 9%, transparent);
 
   /* Concentric Continuous Radii & Apple Spring Motion Scale */
-  --m3-shape-xs: 6px;
-  --m3-shape-sm: 8px;
-  --m3-shape-md: 10px;
-  --m3-shape-lg: 12px;
-  --m3-shape-xl: 14px;
-  --m3-shape-2xl: 16px;
-  --m3-shape-full: 999px;
+  --obs-shape-xs: 6px;
+  --obs-shape-sm: 8px;
+  --obs-shape-md: 10px;
+  --obs-shape-lg: 12px;
+  --obs-shape-xl: 14px;
+  --obs-shape-2xl: 16px;
+  --obs-shape-full: 999px;
 
-  --m3-elev-1: 0 1px 3px rgba(0, 0, 0, 0.05);
-  --m3-elev-2: 0 14px 40px rgba(0, 0, 0, 0.14);
-  --m3-ease-exp: cubic-bezier(0.22, 1, 0.36, 1);
-  --m3-ease-std: cubic-bezier(0.2, 0, 0, 1);
-  --m3-dur-fast: 140ms;
-  --m3-dur-spring: 220ms;
+  --obs-elev-1: 0 1px 3px rgba(0, 0, 0, 0.05);
+  --obs-elev-2: 0 14px 40px rgba(0, 0, 0, 0.14);
+  --obs-ease-exp: cubic-bezier(0.22, 1, 0.36, 1);
+  --obs-ease-std: cubic-bezier(0.2, 0, 0, 1);
+  --obs-dur-fast: 140ms;
+  --obs-dur-spring: 220ms;
 
   /* Preset Seed Aliases */
   --design-palette-blue-hover: #175540;
@@ -229,8 +229,8 @@
   --md-sys-color-scrim-glass-ink: #f5f5f7;
   --md-sys-state-hover: color-mix(in srgb, var(--obs-ink) 7%, transparent);
   --md-sys-state-pressed: color-mix(in srgb, var(--obs-ink) 12%, transparent);
-  --m3-elev-1: 0 1px 3px rgba(0, 0, 0, 0.36);
-  --m3-elev-2: 0 20px 56px rgba(0, 0, 0, 0.62);
+  --obs-elev-1: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --obs-elev-2: 0 20px 56px rgba(0, 0, 0, 0.62);
 }
 
 :root[data-theme='dark'][data-pure-black='true'] {

@@ -251,8 +251,8 @@ html body.obs-hud-space .space-shell .viewbar :is(a.existing-compare-link, butto
   color: var(--hud-well-active-ink) !important;
 }
 
-html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a):not(.m3-stage-annotate-btn).is-open,
-html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a):not(.m3-stage-annotate-btn)[aria-pressed='true'] {
+html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a):not(.obs-stage-annotate-btn).is-open,
+html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a):not(.obs-stage-annotate-btn)[aria-pressed='true'] {
   background: var(--hud-well-active) !important;
   color: var(--hud-well-active-ink) !important;
   border-color: var(--hud-border) !important;
@@ -260,8 +260,8 @@ html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a):not(.
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
 }
 
-html body.obs-hud-space .space-shell .viewbar .head-actions .m3-stage-annotate-btn[aria-pressed='true'],
-html body.obs-hud-space.m3-annotating .space-shell .viewbar .head-actions .m3-stage-annotate-btn {
+html body.obs-hud-space .space-shell .viewbar .head-actions .obs-stage-annotate-btn[aria-pressed='true'],
+html body.obs-hud-space.obs-annotating .space-shell .viewbar .head-actions .obs-stage-annotate-btn {
   background: var(--obs-accent) !important;
   color: var(--obs-on-accent) !important;
   border-color: transparent !important;
@@ -305,7 +305,7 @@ html body.obs-hud-space .space-sidebar-host.obs-sheet-open {
   border: 1px solid var(--obs-border);
   transform: none;
   z-index: 10030;
-  animation: obsSheetIn 180ms var(--m3-ease-exp);
+  animation: obsSheetIn 180ms var(--obs-ease-exp);
 }
 
 /* Floating Annotation Panel (.dt-panel) in 3D Space */
@@ -418,15 +418,15 @@ html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .obs-sheet-heade
   display: flex !important;
 }
 
-html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .m3-space-pane:not([hidden]) {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .obs-space-pane:not([hidden]) {
   display: flex !important;
 }
 
-html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .m3-space-pane[hidden] {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .obs-space-pane[hidden] {
   display: none !important;
 }
 
-html body.obs-hud-space .m3-space-pane {
+html body.obs-hud-space .obs-space-pane {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -479,7 +479,7 @@ html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card button:not(.
   background: var(--obs-well);
 }
 
-html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-space-pane > .card:first-child {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-space-pane > .card:first-child {
   border-top: 0 !important;
   padding-top: 0 !important;
 }
@@ -530,7 +530,7 @@ html body.obs-hud-space #nebulaViewer {
   color: #f5f5f7;
 }
 
-html body.obs-hud-space .m3-optics-card .scene-tools-panel {
+html body.obs-hud-space .obs-optics-card .scene-tools-panel {
   position: static;
   width: 100%;
   max-width: none;
@@ -547,13 +547,13 @@ html body.obs-hud-space .m3-optics-card .scene-tools-panel {
   gap: 12px;
 }
 
-html body.obs-hud-space .m3-optics-card .tools-heading {
+html body.obs-hud-space .obs-optics-card .tools-heading {
   font-size: 11.5px;
   font-weight: 600;
   color: var(--obs-muted);
 }
 
-html body.obs-hud-space .m3-optics-card .camera-presets {
+html body.obs-hud-space .obs-optics-card .camera-presets {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2px;
@@ -563,8 +563,8 @@ html body.obs-hud-space .m3-optics-card .camera-presets {
   border: 1px solid var(--obs-border-subtle);
 }
 
-html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .camera-presets button,
-html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .tools-field .md-choice-buttons > button {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .camera-presets button,
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .tools-field .md-choice-buttons > button {
   min-height: 28px !important;
   border-radius: 8px !important;
   border: 0 !important;
@@ -575,8 +575,8 @@ html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .t
   box-shadow: none !important;
 }
 
-html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .camera-presets button[aria-pressed='true'],
-html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .tools-field .md-choice-buttons > button:is([aria-pressed='true'], .active) {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .camera-presets button[aria-pressed='true'],
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .tools-field .md-choice-buttons > button:is([aria-pressed='true'], .active) {
   background: var(--obs-well-active) !important;
   color: #ffffff !important;
   font-weight: 600 !important;
@@ -585,8 +585,8 @@ html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .t
     inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
 }
 
-html[data-contrast='high'] body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .camera-presets button[aria-pressed='true'],
-html[data-contrast='high'] body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .m3-optics-card .tools-field .md-choice-buttons > button:is([aria-pressed='true'], .active) {
+html[data-contrast='high'] body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .camera-presets button[aria-pressed='true'],
+html[data-contrast='high'] body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .tools-field .md-choice-buttons > button:is([aria-pressed='true'], .active) {
   background: #3a3a44 !important;
   color: #ffffff !important;
   box-shadow:
@@ -594,7 +594,7 @@ html[data-contrast='high'] body.obs-hud-space :is(.space-shell, #spaceDrawer) .s
     inset 0 0.5px 0 rgba(255, 255, 255, 0.32) !important;
 }
 
-html body.obs-hud-space .m3-optics-card .tools-field {
+html body.obs-hud-space .obs-optics-card .tools-field {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -604,13 +604,13 @@ html body.obs-hud-space .m3-optics-card .tools-field {
   font-weight: 500;
 }
 
-html body.obs-hud-space .m3-optics-card .tools-field .md-choice-buttons {
+html body.obs-hud-space .obs-optics-card .tools-field .md-choice-buttons {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-flow: row;
   gap: 2px;
 }
 
-html body.obs-hud-space .m3-optics-card .population-tools {
+html body.obs-hud-space .obs-optics-card .population-tools {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -618,7 +618,7 @@ html body.obs-hud-space .m3-optics-card .population-tools {
   border-top: 1px solid var(--obs-border-subtle);
 }
 
-html body.obs-hud-space .m3-optics-card .tools-check {
+html body.obs-hud-space .obs-optics-card .tools-check {
   display: flex !important;
   align-items: center;
   justify-content: space-between;
@@ -860,7 +860,7 @@ html body[data-page='space'] button.label:hover {
   font-weight: 600;
 }
 
-html[data-m3-embedded='true'] body[data-page='space'] .scene-tools > summary {
+html[data-obs-embedded='true'] body[data-page='space'] .scene-tools > summary {
   min-height: 30px !important;
   height: 30px !important;
   padding: 4px 11px !important;
@@ -873,7 +873,7 @@ html[data-m3-embedded='true'] body[data-page='space'] .scene-tools > summary {
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 
-html[data-m3-embedded='true'] body[data-page='space'] .scene-tools[open] > summary {
+html[data-obs-embedded='true'] body[data-page='space'] .scene-tools[open] > summary {
   background: var(--obs-dark-accent, var(--design-night-primary)) !important;
   color: var(--obs-dark-on-accent, #061822) !important;
   border-color: transparent !important;
@@ -906,7 +906,7 @@ html body[data-page='lunar'] {
     display: inline-flex;
   }
 
-  html body[data-page='lunar'] .lunar-options .md-choice-field .md-choice-buttons > button.m3-choice-pill {
+  html body[data-page='lunar'] .lunar-options .md-choice-field .md-choice-buttons > button.obs-choice-pill {
     flex: 0 0 auto;
     padding: 3px 10px;
   }
@@ -922,7 +922,7 @@ html body[data-page='lunar']:not(.lunar-mounted) .lunar-stage {
   border-radius: 16px;
   border: 1px solid var(--obs-border);
   background: #080d14;
-  box-shadow: var(--m3-elev-2);
+  box-shadow: var(--obs-elev-2);
 }
 
 html body[data-page='lunar'] .lunar-pane header {
@@ -969,10 +969,10 @@ html body[data-page='lunar'] .lunar-workbench {
   background: var(--obs-surface);
   border: 1px solid var(--obs-border);
   border-radius: 16px;
-  box-shadow: var(--m3-elev-1);
+  box-shadow: var(--obs-elev-1);
 }
 
-html body[data-page='lunar'] .lunar-shell button:not(.obs-nav-util-btn):not(.m3-choice-pill):not(.md-connected-choice > button):not(.lunar-pane header button) {
+html body[data-page='lunar'] .lunar-shell button:not(.obs-nav-util-btn):not(.obs-choice-pill):not(.md-connected-choice > button):not(.lunar-pane header button) {
   border-radius: 9px;
   min-height: 34px;
   box-shadow: none;
@@ -1178,12 +1178,12 @@ html body[data-page='lunar'] .lunar-camera-tools .md-connected-choice > button:i
     white-space: nowrap;
   }
 
-  html body[data-page='lunar'] .lunar-options .md-choice-field .md-choice-buttons > button.m3-choice-pill {
+  html body[data-page='lunar'] .lunar-options .md-choice-field .md-choice-buttons > button.obs-choice-pill {
     padding: 3px 5px;
     font-size: 11.5px;
   }
 
-  html:lang(en) body[data-page='lunar'] .lunar-options .md-choice-field .md-choice-buttons > button.m3-choice-pill {
+  html:lang(en) body[data-page='lunar'] .lunar-options .md-choice-field .md-choice-buttons > button.obs-choice-pill {
     padding: 3px 4px;
     font-size: 10.5px;
   }
