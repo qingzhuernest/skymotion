@@ -104,9 +104,17 @@
         duplicate.copyNumber = nextNumber(siblings(s.objects, object.type));
         const title = object.autoLabel
           ? object.autoLabel.split('|').map((text) => text.replace(/ \d+$/, '')).join('|')
-          : schema.forModel(model).find((definition) => definition.id === object.type).title;
-        duplicate.label = numberedLabel(title, duplicate.copyNumber);
-        if (object.autoLabel) duplicate.autoLabel = duplicate.label;
+          : schema.forModel(model).find((definition) => definition.id === object.type)?.title ||
+            object.label;
+        let candidate = numberedLabel(title, duplicate.copyNumber);
+        if (object.autoLabel) {
+          let number = duplicate.copyNumber;
+          while (s.objects.some((o) => (o.autoLabel || o.label) === candidate))
+            candidate = numberedLabel(title, ++number);
+          duplicate.copyNumber = number;
+          duplicate.autoLabel = candidate;
+        }
+        duplicate.label = candidate;
       }
       return duplicate;
     }

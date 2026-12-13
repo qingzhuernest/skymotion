@@ -12,7 +12,10 @@ let motionRAF = 0,
   motionFrameTime = 0;
 let motionVisibilityObserver = null;
 const visibleCanvases = new WeakMap(),
+  observedCanvases = new WeakSet(),
   companionViewMotion = { value: null, target: null };
+const normalizeDeg = (v) => ((v % 360) + 360) % 360;
+const angleDelta = (to, from) => ((((to - from + 540) % 360) + 360) % 360) - 180;
 function elementVisible(node) {
   return (
     !!node &&
@@ -30,12 +33,17 @@ function refreshMotionVisibility(root) {
     if (motionVisibilityObserver) {
       motionVisibilityObserver.unobserve(canvas);
       motionVisibilityObserver.observe(canvas);
+      observedCanvases.add(canvas);
     }
   }
 }
 function canPaint(canvas) {
+  if (!canvas || !elementVisible(canvas)) return false;
+  if (motionVisibilityObserver && !observedCanvases.has(canvas)) {
+    motionVisibilityObserver.observe(canvas);
+    observedCanvases.add(canvas);
+  }
   const known = visibleCanvases.get(canvas);
-  if (known === false || !elementVisible(canvas)) return false;
   if (known !== undefined) return known;
   const r = canvas.getBoundingClientRect();
   return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight;
@@ -83,15 +91,17 @@ function syncMotionTarget() {
       !reducedMotion.matches &&
       !document.querySelector('.ui-linked-scenes.is-linked')
     ) {
-      const fromTime = instantUTC(old.time, old.date, old.lon),
+      const now = performance.now(),
+        fromTime = instantUTC(old.time, old.date, old.lon),
         toTime = instantUTC(next.time, next.date, next.lon),
         body = next.body === 'moon' ? 'Moon' : 'Sun',
         phase = next.body === 'moon' || isMoonOverlayActive();
+      motionFrameTime = now;
       motionTransition = {
         body: next.body,
         from: old,
         to: next,
-        start: performance.now(),
+        start: now,
         duration:
           next.body === 'moon' && state.playing && !state.moonDayPlayback
             ? 1000 / state.daysRate
@@ -125,7 +135,8 @@ function syncMotionTarget() {
 }
 function motionProgress() {
   if (!motionTransition) return 1;
-  const t = clamp((motionFrameTime - motionTransition.start) / motionTransition.duration, 0, 1);
+  const now = motionFrameTime >= motionTransition.start ? motionFrameTime : performance.now();
+  const t = clamp((now - motionTransition.start) / motionTransition.duration, 0, 1);
   return motionTransition.linear ? t : t * t * (3 - 2 * t);
 }
 function mixDirection(a, b, f) {
@@ -187,11 +198,21 @@ function motionCamera() {
   return motionCameraValue || state;
 }
 function easeCompanionView(target) {
+  const normalized = { ...target, center: normalizeDeg(target.center) };
   if (!companionViewMotion.value || reducedMotion.matches) {
-    companionViewMotion.value = { ...target };
+    companionViewMotion.value = { ...normalized };
   }
-  companionViewMotion.target = target;
-  if (Object.keys(target).some((k) => Math.abs(target[k] - companionViewMotion.value[k]) > 0.02))
+  companionViewMotion.target = normalized;
+  if (
+    Object.keys(normalized).some(
+      (k) =>
+        Math.abs(
+          k === 'center'
+            ? angleDelta(normalized.center, companionViewMotion.value.center)
+            : normalized[k] - companionViewMotion.value[k],
+        ) > 0.02,
+    )
+  )
     requestMotionFrame();
   return companionViewMotion.value;
 }
@@ -214,17 +235,18 @@ function revealMotion(nodes, duration = 240) {
 function drawMotionCanvases() {
   if (canPaint($('eventCompass'))) drawEventCompass(eventModel());
   if (state.body === 'sun') {
-    drawSolarSky();
-    drawSunAltitudeChart();
-    if (state.earthView === 'map') drawWorldMap();
-    else drawGlobe();
-    drawEarthGeometry();
-    drawAnalemma();
-    drawSundials();
+    if (canPaint($('sky'))) drawSolarSky();
+    if (canPaint($('chart'))) drawSunAltitudeChart();
+    if (state.earthView === 'map') {
+      if (canPaint($('worldMap'))) drawWorldMap();
+    } else if (canPaint($('globe'))) drawGlobe();
+    if (canPaint($('earthGeometry'))) drawEarthGeometry();
+    if (canPaint($('analemmaCanvas'))) drawAnalemma();
+    if (canPaint($('horizontalDial')) || canPaint($('equatorialDial'))) drawSundials();
   } else {
-    drawLunarSky();
-    drawLunarMonthChart();
-    drawPhasePanel();
+    if (canPaint($('sky'))) drawLunarSky();
+    if (canPaint($('chart'))) drawLunarMonthChart();
+    if (canPaint($('phaseOrbit'))) drawPhasePanel();
     if (state.companion && canPaint($('companionSky'))) drawCompanionSky(companionSnapshot());
   }
   window.SkyPerspectives?.draw();
@@ -287,10 +309,11 @@ function motionFrame(now) {
     t = companionViewMotion.target;
   if (v && t)
     for (const key of ['halfSpan', 'low', 'high', 'center']) {
-      const gap = key === 'center' ? ((t[key] - v[key] + 540) % 360) - 180 : t[key] - v[key];
+      const gap = key === 'center' ? angleDelta(t.center, v.center) : t[key] - v[key];
       if (reducedMotion.matches || Math.abs(gap) < 0.02) v[key] = t[key];
       else {
         v[key] += gap * (1 - Math.exp(-Math.max(dt, 0.016) * 18));
+        if (key === 'center') v.center = normalizeDeg(v.center);
         viewMoving = true;
       }
     }
@@ -321,7 +344,10 @@ function initMotion() {
     },
     { rootMargin: '80px' },
   );
-  document.querySelectorAll('canvas').forEach((c) => observer.observe(c));
+  document.querySelectorAll('canvas').forEach((c) => {
+    observer.observe(c);
+    observedCanvases.add(c);
+  });
   reducedMotion.addEventListener('change', () => {
     settleMotion();
     schedule();

@@ -313,6 +313,7 @@
         moon = SolarSpaceAppearance.moon(THREE, renderer, 1);
       const sphere = surface.geometry,
         moonSphere = new THREE.SphereGeometry(1, 192, 128);
+      if (moon.geometry && moon.geometry !== sphere) moon.geometry.dispose();
       const earthMap = new THREE.Mesh(sphere, surface.material);
       earthMap.scale.setScalar(0.53);
       overview.add(earthMap);
@@ -366,7 +367,9 @@
         dotLine,
         mapCamera,
         eye,
-        unusedGeometry: moon.geometry,
+        overviewBg: new THREE.Color(0x0e1b29),
+        skyBg: new THREE.Color(0x08121e),
+        customBg: new THREE.Color(0x0d1825),
       };
       renderer.domElement.addEventListener('webglcontextlost', (e) => {
         e.preventDefault();
@@ -471,8 +474,10 @@
       camera.updateProjectionMatrix();
       renderer.setViewport(x, y, rect.width, rect.height);
       renderer.setScissor(x, y, rect.width, rect.height);
-      if(window.SkyPreferences?.canvasStyle.custom)scene.background=new THREE.Color(window.SkyPreferences.canvasStyle.color);
-      else scene.background=new THREE.Color(scene===g.overview?0x0e1b29:0x08121e);
+      if (window.SkyPreferences?.canvasStyle.custom) {
+        g.customBg.set(window.SkyPreferences.canvasStyle.color);
+        scene.background = g.customBg;
+      } else scene.background = scene === g.overview ? g.overviewBg : g.skyBg;
       renderer.render(scene, camera);
     }
     projectLabel('mapEarth', v(0, -0.6, 0), g.mapCamera, bounds.orbit);
@@ -483,7 +488,8 @@
       const world=q=>{const a=q.angle*M.rad(1),radius=q.type==='station'?.255:.55+(q.height||100)*.00035;return moonPos.clone().addScaledVector(u,-Math.cos(a)*radius).addScaledVector(w,Math.sin(a)*radius);};
       const screen=position=>{const p=position.clone().project(g.mapCamera);return {x:(p.x+1)*bounds.orbit.width/2,y:(1-p.y)*bounds.orbit.height/2,hidden:p.z>1||p.z< -1};};
       const source=$('orbitView');
-      window.SkyDiagramTools.overlay('lunar',{type:'lunar',pause,canvas:source,body:'lunar',date:new Date().toISOString().slice(0,10),time:720,lat:0,lon:0,earth:screen(v()),reference:o=>screen(world(o)),readReference:o=>{const height=o.type==='station'?0:o.height||100,radius=M.R+height,theta=M.rad(o.angle),distance=Math.sqrt(M.D*M.D+radius*radius-2*M.D*radius*Math.cos(theta)),altitude=M.deg(Math.asin((M.D*Math.cos(theta)-radius)/distance)),clearance=altitude+M.deg(Math.acos(M.R/radius)),disk=M.deg(Math.asin(M.E/distance));return (clearance>disk?t('visible'):clearance< -disk?t('hidden'):t('partial'))+' · '+altitude.toFixed(2)+'°';},redraw:()=>window.LunarOrbitLesson.paint()});
+      const clampUnit = (x) => Math.max(-1, Math.min(1, x));
+      window.SkyDiagramTools.overlay('lunar',{type:'lunar',pause,canvas:source,body:'lunar',date:new Date().toISOString().slice(0,10),time:720,lat:0,lon:0,earth:screen(v()),reference:o=>screen(world(o)),readReference:o=>{const height=o.type==='station'?0:o.height||100,radius=M.R+height,theta=M.rad(o.angle),distance=Math.sqrt(M.D*M.D+radius*radius-2*M.D*radius*Math.cos(theta)),altitude=M.deg(Math.asin(clampUnit((M.D*Math.cos(theta)-radius)/distance))),clearance=altitude+M.deg(Math.acos(clampUnit(M.R/radius))),disk=M.deg(Math.asin(clampUnit(M.E/distance)));return (clearance>disk?t('visible'):clearance< -disk?t('hidden'):t('partial'))+' · '+altitude.toFixed(2)+'°';},redraw:()=>window.LunarOrbitLesson.paint()});
     }
     const offscreen = $('skyEarth').hidden;
     $('skyEarth').hidden = q.visibility === 'hidden' || offscreen;
@@ -667,7 +673,6 @@
             for (const value of Object.values(m)) if (value?.isTexture) resources.add(value);
           }
         });
-      resources.add(scenes?.unusedGeometry);
       resources.forEach((r) => r?.dispose());
       renderer.dispose();
     }

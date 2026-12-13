@@ -73,7 +73,8 @@ const worldShadeContext = worldShadeCanvas.getContext('2d'),
   worldCosLon = Array.from({ length: 360 }, (_, x) => Math.cos(((x - 179.5) * Math.PI) / 180));
 // Exact geometric terminator as an antialiased vector contour.
 // The coarse raster is used only for the continuous daytime brightness gradient.
-let worldNightCache = null;
+let worldShadeKey = '',
+  worldNightCache = null;
 function worldNightLatitude(lon, context) {
   return (
     Math.atan(
@@ -121,25 +122,31 @@ function drawWorldMap() {
     mh = g.bottom - g.top,
     xx = (lon) => g.left + ((lon + 180) / 360) * mw,
     yy = (lat) => g.top + ((90 - lat) / 180) * mh;
+  c.skyNaturalBackdrop = true;
   c.fillStyle = '#203b52';
   c.fillRect(g.left, g.top, mw, mh);
-  if (earthPixels) c.drawImage(earth, g.left, g.top, mw, mh);
-  const data = worldShadeImage.data,
-    sd = Math.sin(context.dec * rad),
-    cd = Math.cos(context.dec * rad),
-    sl = Math.sin(context.lon * rad),
-    cl = Math.cos(context.lon * rad);
-  for (let y = 0; y < 180; y++)
-    for (let x = 0; x < 360; x++) {
-      const light =
-          worldSinLat[y] * sd + worldCosLat[y] * cd * (worldCosLon[x] * cl + worldSinLon[x] * sl),
-        j = (y * 360 + x) * 4;
-      data[j] = 5;
-      data[j + 1] = 14;
-      data[j + 2] = 30;
-      data[j + 3] = Math.round(45 * (1 - Math.sqrt(Math.max(0, light))));
-    }
-  worldShadeContext.putImageData(worldShadeImage, 0, 0);
+  if (earthLoaded) c.drawImage(earth, g.left, g.top, mw, mh);
+  const shadeKey = `${context.dec}:${context.lon}`;
+  if (worldShadeKey !== shadeKey) {
+    const data = worldShadeImage.data,
+      sd = Math.sin(context.dec * rad),
+      cd = Math.cos(context.dec * rad),
+      sl = Math.sin(context.lon * rad),
+      cl = Math.cos(context.lon * rad);
+    for (let y = 0; y < 180; y++)
+      for (let x = 0; x < 360; x++) {
+        const light =
+            worldSinLat[y] * sd +
+            worldCosLat[y] * cd * (worldCosLon[x] * cl + worldSinLon[x] * sl),
+          j = (y * 360 + x) * 4;
+        data[j] = 5;
+        data[j + 1] = 14;
+        data[j + 2] = 30;
+        data[j + 3] = Math.round(45 * (1 - Math.sqrt(Math.max(0, light))));
+      }
+    worldShadeContext.putImageData(worldShadeImage, 0, 0);
+    worldShadeKey = shadeKey;
+  }
   c.drawImage(worldShadeCanvas, g.left, g.top, mw, mh);
   c.save();
   c.beginPath();
@@ -238,6 +245,7 @@ function updateEarthView(paint = true) {
   const map = state.earthView === 'map';
   $('earthGlobeView').hidden = map;
   $('earthMapView').hidden = !map;
+  refreshMotionVisibility(map ? $('worldMap') : $('globe'));
   document.querySelectorAll('[data-earth-view]').forEach((b) => {
     const on = b.dataset.earthView === state.earthView;
     b.classList.toggle('active', on);
@@ -726,6 +734,7 @@ function initGeometryCamera() {
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
     canvas.addEventListener(event, (e) => pointers.delete(e.pointerId));
+  window.addEventListener('blur', () => pointers.clear());
   canvas.addEventListener(
     'wheel',
     (e) => {
@@ -872,7 +881,6 @@ function drawEarthGeometry() {
     date: state.date,
     time: state.time,
     lat: state.lat,
-    lon: state.lon,
     ...m,
     lon: state.lon,
     project,
@@ -905,20 +913,7 @@ function useReferenceObserver(location) {
 }
 // Invert the apparent-solar clock at a fixed UTC instant, including local date rollover.
 function observerClockAt(instant, lon) {
-  const t = new Date(instant),
-    time = 720 + 4 * sunHourAngle(t, lon),
-    estimate = new Date(instant + lon * 240000).toISOString().slice(0, 10);
-  let best = null;
-  for (const offset of [0, -1, 1]) {
-    const d = new Date(estimate + 'T12:00:00Z');
-    d.setUTCDate(d.getUTCDate() + offset);
-    const date = d.toISOString().slice(0, 10);
-    if (!SkyMotionSession.validDate(date)) continue;
-    const error = Math.abs(instantUTC(time, date, lon).getTime() - instant);
-    if (!best || error < best.error) best = { date, time, error };
-    if (error < 2) return best;
-  }
-  return best && best.error < 1000 ? best : null;
+  return solarDateFromUTC(instant, lon);
 }
 function chooseMapObserver(location, options = {}) {
   if (!location || !Number.isFinite(location.lat) || !Number.isFinite(location.lon)) return false;
@@ -948,6 +943,7 @@ function chooseMapObserver(location, options = {}) {
   state.place = 'custom';
   if (clock) {
     state.date = clock.date;
+    $('date').value = state.date;
     state.time = clock.time;
     state.dec = dateDec(state.date);
   }
@@ -983,13 +979,12 @@ function initCoverage() {
   $('worldMap').onkeydown = (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
     e.preventDefault();
+    let lon = state.lon + (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0);
+    if (lon > 180) lon -= 360;
+    if (lon < -180) lon += 360;
     chooseMapObserver({
       lat: clamp(state.lat + (e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0), -90, 90),
-      lon: clamp(
-        state.lon + (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0),
-        -180,
-        180,
-      ),
+      lon,
     });
   };
   for (const [id, key] of [

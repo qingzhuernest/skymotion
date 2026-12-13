@@ -325,54 +325,20 @@
   function path(points) {
     return points.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
   }
-  function paths(points, above) {
-    let d = '',
-      previous = null;
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1],
-        b = points[i];
-      let from = a,
-        to = b;
-      if (a.alt >= 0 !== b.alt >= 0) {
-        const k = -a.y / (b.y - a.y),
-          cross = { x: a.x + (b.x - a.x) * k, y: 0, z: a.z + (b.z - a.z) * k, alt: 0 };
-        if (a.alt >= 0 === above) to = cross;
-        else from = cross;
-      } else if (a.alt >= 0 !== above) {
-        previous = null;
-        continue;
-      }
-      const p = project(from),
-        q = project(to);
-      if (!previous || Math.hypot(previous.x - p.x, previous.y - p.y) > 0.1)
-        d += `M${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
-      d += `L${q.x.toFixed(2)} ${q.y.toFixed(2)}`;
-      previous = q;
-    }
-    return d;
-  }
-  function at(instant, lat, lon) {
-    const observer = new Astronomy.Observer(lat, lon, 0),
-      eq = Astronomy.Equator('Sun', new Date(instant), observer, true, true),
-      h = Astronomy.Horizon(new Date(instant), observer, eq.ra, eq.dec),
-      a = (h.altitude * Math.PI) / 180,
-      z = (h.azimuth * Math.PI) / 180;
-    return {
-      x: Math.cos(a) * Math.sin(z),
-      y: Math.sin(a),
-      z: Math.cos(a) * Math.cos(z),
-      alt: h.altitude,
-      az: h.azimuth,
-    };
-  }
   function dayPath(date, lat, lon) {
     const key = JSON.stringify([date, lat, lon, state.manual, state.manual ? state.dec : 0]);
     if (cache.has(key)) return cache.get(key);
     const noon = state.manual ? 0 : solarNoonUTC(date, lon),
       points = Array.from({ length: 97 }, (_, i) =>
-        state.manual ? solar(lat, state.dec, i * 15) : at(noon + (i * 15 - 720) * 60000, lat, lon),
-      );
-    const p = { above: paths(points, true), below: paths(points, false) };
+        state.manual
+          ? solar(lat, state.dec, i * 15)
+          : skyAtInstant('Sun', noon + (i * 15 - 720) * 60000, lat, lon),
+      ),
+      above = [],
+      below = [];
+    for (const segment of splitHorizonVectors(points, project, { stitch: 0.1 }))
+      (segment.above ? above : below).push(path(segment.points));
+    const p = { above: above.join(' '), below: below.join(' ') };
     if (cache.size >= 24) cache.delete(cache.keys().next().value);
     cache.set(key, p);
     return p;
@@ -411,7 +377,7 @@
             date: local?.date,
             time: local?.time,
             instant: utc,
-            point: local ? at(utc, s.lat, s.lon) : null,
+            point: local ? skyAtInstant('Sun', utc, s.lat, s.lon) : null,
           };
         }),
       };
@@ -630,8 +596,9 @@
   };
   new ResizeObserver(() => {
     if (!active || uiWorkspace.tabs.classList.contains('workbench-route-tabs')) return;
-    const tab = uiWorkspace.tabs.querySelector('[data-route-diagram=solarStudy]'),
-      a = tab.getBoundingClientRect(),
+    const tab = uiWorkspace.tabs.querySelector('[data-route-diagram=solarStudy]');
+    if (!tab) return;
+    const a = tab.getBoundingClientRect(),
       b = uiWorkspace.tabs.getBoundingClientRect();
     if (a.left < b.left || a.right > b.right)
       uiWorkspace.tabs.scrollLeft += a.left - b.left - (b.width - a.width) / 2;

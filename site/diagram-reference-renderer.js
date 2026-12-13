@@ -62,6 +62,15 @@
         },
         dot(p, label) {
           if (!p || p.hidden) return;
+          if (
+            this.clipLabels &&
+            m.clip &&
+            (p.x < m.clip[0] ||
+              p.x > m.clip[0] + m.clip[2] ||
+              p.y < m.clip[1] ||
+              p.y > m.clip[1] + m.clip[3])
+          )
+            return;
           c.fillStyle = this.color || col;
           c.beginPath();
           c.arc(p.x, p.y, 4, 0, 7);
@@ -74,6 +83,7 @@
           c.font = `12px "${en() ? 'SkyMotion Charter' : 'SkyMotion Reading'}",serif`;
           c.fillStyle = this.color || col;
           c.textAlign = 'left';
+          c.textBaseline = 'middle';
           if (window.skyFillText) window.skyFillText(c, layout.text, layout.x, layout.y);
           else c.fillText(layout.text, layout.x, layout.y);
         },
@@ -178,9 +188,20 @@
       }
       if (type === 'altitude') {
         if (o.type === 'curve') {
-          const points = Array.from({ length: 145 }, (_, i) =>
-            m.project(i * 10, m.value(i * 10, o.date)),
-          );
+          const observation = getObservation(),
+            values = SkyDiagramSampling.memo(
+              JSON.stringify([
+                'altitude-date',
+                m.body || 'sun',
+                o.date,
+                m.lat,
+                m.lon,
+                observation.manual,
+                observation.manual ? observation.dec : 0,
+              ]),
+              () => Array.from({ length: 145 }, (_, i) => m.value(i * 10, o.date)),
+            ),
+            points = values.map((v, i) => m.project(i * 10, v));
           H.path(points, true);
           H.text(label, points[72]);
           metric = o.date;
@@ -213,10 +234,8 @@
         if (o.type === 'curve') {
           const base = o.date.slice(0, 8),
             count = new Date(
-              Number(o.date.slice(0, 4)),
-              Number(o.date.slice(5, 7)),
-              0,
-            ).getDate();
+              Date.UTC(Number(o.date.slice(0, 4)), Number(o.date.slice(5, 7)), 0),
+            ).getUTCDate();
           const points = Array.from({ length: Math.min(count, m.days) }, (_, i) =>
             m.project(i + 1, value(base + String(i + 1).padStart(2, '0'))),
           );
@@ -503,7 +522,7 @@
       if (m.type === 'sky' && o.type === 'observer') {
         const p =
           window.SkyObserverComparison?.sites().find((q) => q.id === o.id)?.position ||
-          skyPosition('Sun', m.time, m.date, o.lat, o.lon);
+          skyPosition(m.body === 'moon' ? 'Moon' : 'Sun', m.time, m.date, o.lat, o.lon);
         return m.projectSky(p);
       }
       return null;

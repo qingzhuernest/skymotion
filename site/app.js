@@ -193,9 +193,10 @@ function glow(c, x, y, r = 8) {
   c.arc(x, y, r, 0, Math.PI * 2);
   c.fill();
 }
-// Split at the actual horizon and north seam, sharing boundary vertices.
-function skyTrackSegments(positionAt, project, panorama = false, left = 40, right = 0) {
-  const groups = [];
+// Split 3D unit-vector polylines at the actual horizon and optional north seam.
+function splitHorizonVectors(samples, project, options = {}) {
+  const { panorama = false, left = 40, right = left, stitch = 1e-6 } = options,
+    groups = [];
   function between(a, b, f) {
     const x = a.x + (b.x - a.x) * f,
       y = a.y + (b.y - a.y) * f,
@@ -220,15 +221,17 @@ function skyTrackSegments(positionAt, project, panorama = false, left = 40, righ
     if (
       previous &&
       previous.above === above &&
-      Math.hypot(last.x - pa.x, last.y - pa.y) < 1e-6
+      Math.hypot(last.x - pa.x, last.y - pa.y) < stitch
     ) {
       previous.points.push(pb);
       previous.end = tb;
     } else groups.push({ above, points: [pa, pb], start: ta, end: tb });
   }
-  let a = positionAt(0);
-  for (let t = 3; t <= 1440; t += 3) {
-    const b = positionAt(t),
+  for (let i = 1; i < samples.length; i++) {
+    const a = samples[i - 1],
+      b = samples[i],
+      ta = a.t ?? i - 1,
+      tb = b.t ?? i,
       cuts = [0, 1];
     if (a.y * b.y < 0) cuts.push(a.y / (a.y - b.y));
     if (panorama && a.x * b.x < 0) {
@@ -236,21 +239,33 @@ function skyTrackSegments(positionAt, project, panorama = false, left = 40, righ
         north = between(a, b, f);
       if (north.z > 0) cuts.push(f);
     }
-    cuts.sort((a, b) => a - b);
-    const unique = cuts.filter((f, i) => !i || f - cuts[i - 1] > 1e-10);
-    for (let i = 1; i < unique.length; i++) {
-      const f = unique[i - 1],
-        g = unique[i];
+    cuts.sort((u, v) => u - v);
+    const unique = [0];
+    for (let j = 1; j < cuts.length - 1; j++) {
+      const f = cuts[j];
+      if (f - unique.at(-1) > 1e-10 && 1 - f > 1e-10) unique.push(f);
+    }
+    unique.push(1);
+    for (let j = 1; j < unique.length; j++) {
+      const f = unique[j - 1],
+        g = unique[j];
       add(
         f === 0 ? a : between(a, b, f),
         g === 1 ? b : between(a, b, g),
-        t - 3 + f * 3,
-        t - 3 + g * 3,
+        ta + (tb - ta) * f,
+        ta + (tb - ta) * g,
       );
     }
-    a = b;
   }
   return groups;
+}
+function skyTrackSegments(positionAt, project, panorama = false, left = 40, right = left) {
+  const samples = [];
+  for (let t = 0; t <= 1440; t += 3) {
+    const p = positionAt(t);
+    samples.push({ x: p.x, y: p.y, z: p.z, t });
+  }
+  return splitHorizonVectors(samples, project, { panorama, left, right });
 }
 // The lunar path covers one calendar day, not a closed lunar rotation.
 function drawMoonDayEndpoints(c, project, w, h, positionAt) {
@@ -486,7 +501,7 @@ function drawSkyScene(kind, canvas=$('sky'), display=null) {
     c.restore();
   }
   if (kind === 'sun' && state.solarDateMode && state.solarDateTrail)
-    drawAnnualSolarTrail(c, project, w, h, camera);
+    drawAnnualSolarTrail(c, project, w, h, { ...camera, view });
   if (kind === 'sun' && state.compare) {
     drawTrack(23.44, '#ff906b', 1.5);
     drawTrack(0, '#79d4bf', 1.5);
@@ -514,7 +529,7 @@ function drawSkyScene(kind, canvas=$('sky'), display=null) {
     if (kind === 'sun' && state.solarDateMode && state.solarDateTrail)
       drawAnnualShadowTrail(c, project, groundRadius);
     if (kind === 'sun') drawShadowTrace(c, project, groundRadius);
-    if (kind === 'sun' && state.shadow) drawCurrentShadow(c, project, s, groundRadius);
+    if (kind === 'sun' && state.shadow) drawCurrentShadow(c, project, s, groundRadius, view);
     if (state.angles) {
       poly(c, [origin, sun], s.alt >= 0 ? '#ffdb8366' : '#6c849644', 1, [4, 4]);
       if (view === 'orbit') {
@@ -575,14 +590,7 @@ function drawSkyScene(kind, canvas=$('sky'), display=null) {
     text(c, (shadowGroundRadius() / 2).toFixed(2) + ' m', p.x, p.y + 16, '#92aebd', 10);
   }
   if (view === 'top' && kind === 'moon')
-    text(
-      c,
-      (kind === 'moon' ? '月球' : '太阳') + '在地平面上的投影',
-      w * 0.5,
-      65,
-      '#91a5b9',
-      12,
-    );
+    text(c, '月球在地平面上的投影', w * 0.5, 65, '#91a5b9', 12);
   paintLabReferences(c, w, h, project, kind, view);
 }
 function drawSunAltitudeChart() {
@@ -890,19 +898,17 @@ function drawEarthGPU(c, cx, cy, r, p, l, sun) {
   }
 }
 
-let earthPixels = null,
+let earthLoaded = false,
+  earthPixels = null,
   earthW = 0,
   earthH = 0;
 const earth = new Image();
 earth.onload = () => {
-  const b = document.createElement('canvas');
-  b.width = earth.width;
-  b.height = earth.height;
-  const c = b.getContext('2d');
-  c.drawImage(earth, 0, 0);
-  earthPixels = c.getImageData(0, 0, b.width, b.height).data;
-  earthW = b.width;
-  earthH = b.height;
+  earthLoaded = true;
+  earthPixels = null;
+  earthW = 0;
+  earthH = 0;
+  earthSurfaceCache = null;
   render();
 };
 earth.src = 'earth.jpg';
@@ -1047,20 +1053,34 @@ function initGlobeOptions() {
 }
 
 const earthFallbackSize = 320;
-const earthRasterCanvas = document.createElement('canvas');
-earthRasterCanvas.width = earthRasterCanvas.height = earthFallbackSize;
-const earthRasterContext = earthRasterCanvas.getContext('2d'),
-  earthRasterImage = earthRasterContext.createImageData(
-    earthFallbackSize,
-    earthFallbackSize,
-  );
+let earthRasterCanvas = null,
+  earthRasterContext = null,
+  earthRasterImage = null;
 let earthSurfaceCache = null;
-// Allocate the CPU fallback buffers only if GPU rendering is unavailable.
 let earthRays = null,
   earthIndices = null,
   earthVectors = null,
   earthColors = null;
 function initEarthFallback() {
+  if (!earthRasterCanvas) {
+    earthRasterCanvas = document.createElement('canvas');
+    earthRasterCanvas.width = earthRasterCanvas.height = earthFallbackSize;
+    earthRasterContext = earthRasterCanvas.getContext('2d');
+    earthRasterImage = earthRasterContext.createImageData(
+      earthFallbackSize,
+      earthFallbackSize,
+    );
+  }
+  if (earthLoaded && !earthPixels && earth.naturalWidth && earth.naturalHeight) {
+    const b = document.createElement('canvas');
+    b.width = earth.naturalWidth;
+    b.height = earth.naturalHeight;
+    const ctx = b.getContext('2d');
+    ctx.drawImage(earth, 0, 0);
+    earthPixels = ctx.getImageData(0, 0, b.width, b.height).data;
+    earthW = b.width;
+    earthH = b.height;
+  }
   if (earthRays) return;
   // Fixed screen rays and reusable numeric buffers avoid per-drag pixel objects.
   earthRays = [];
@@ -1359,7 +1379,7 @@ function updateUI() {
     $('dayNote').textContent =
       day.length === null
         ? '极点分日的理想化临界状态'
-        : `当日最高 ${day.maxAlt.toFixed(1)}° · ${hhmm(day.peak, day.boundaryPeak)}`;
+        : `当日最高 ${day.maxAlt.toFixed(1)}° · ${hhmm(day.peak, true)}`;
   }
   if (moon) {
     const phase = lunarPhase();
@@ -1428,9 +1448,6 @@ function updateUI() {
   const name = selectedPlaceName();
   $('sceneSubtitle').textContent =
     `${name} · ${coord(state.lat, 'lat')} · ${!moon && state.manual ? '自定直射纬度' : state.date}`;
-  $('dateMode').textContent = state.manual
-    ? '理想化实验 · 太阳赤纬已手动调整'
-    : '随日期计算 · 可拖动进行理想化实验';
   solarSeasonButtons.forEach((button) => {
     const selected =
       !state.manual &&
@@ -1465,10 +1482,7 @@ function updateUI() {
     (isMoonOverlayActive() || state.view === 'observer'
       ? ' 月球轨迹只覆盖当天 00:00—24:00；月球沿轨道运动，一天后位置不同，两端通常不闭合，不是漏画。'
       : '');
-  $('shadowScale').textContent =
-    state.body === 'sun' && state.shadow && state.view !== 'horizon'
-      ? `地面圆半径 ${(6.25 * Math.max(1, state.height)).toFixed(2)} m · 箭头表示影线超出范围`
-      : '';
+  $('shadowScale').textContent = '';
   $('dateMode').textContent = state.manual
     ? '理想实验：日期不参与轨迹计算'
     : '日期观测：拖动赤纬即切换理想实验';
@@ -1568,18 +1582,23 @@ function schedule() {
   requestMotionFrame();
 }
 const monthPhaseCache = new Map();
+const lunarIlluminationCache = new Map();
+function lunarIlluminationAt(date, time = state.time, lon = state.lon) {
+  const key = [date, time, lon].join(':');
+  if (lunarIlluminationCache.has(key)) return lunarIlluminationCache.get(key);
+  const value = Astronomy.Illumination('Moon', instantUTC(time, date, lon)).phase_fraction * 100;
+  if (lunarIlluminationCache.size >= 256)
+    lunarIlluminationCache.delete(lunarIlluminationCache.keys().next().value);
+  lunarIlluminationCache.set(key, value);
+  return value;
+}
 function monthPhaseSamples() {
   const month = state.date.slice(0, 7),
     key = [month, state.time, state.lon].join(':');
   if (monthPhaseCache.has(key)) return monthPhaseCache.get(key);
   const values = [];
   for (let d = 1; d <= monthDays(state.date); d++)
-    values.push(
-      Astronomy.Illumination(
-        'Moon',
-        instantUTC(state.time, month + '-' + String(d).padStart(2, '0'), state.lon),
-      ).phase_fraction * 100,
-    );
+    values.push(lunarIlluminationAt(month + '-' + String(d).padStart(2, '0')));
   if (monthPhaseCache.size > 12) monthPhaseCache.clear();
   monthPhaseCache.set(key, values);
   return values;
@@ -1647,9 +1666,7 @@ function drawLunarMonthChart() {
     days: values.length,
     clip: [left, top, right - left, bottom - top],
     project: (day, value) => ({ x: xx(day), y: yy(value) }),
-    value: (date) =>
-      Astronomy.Illumination('Moon', instantUTC(state.time, date, state.lon))
-        .phase_fraction * 100,
+    value: (date) => lunarIlluminationAt(date),
   });
 }
 function shiftDay(delta) {
