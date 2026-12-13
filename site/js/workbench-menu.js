@@ -8,7 +8,7 @@
   menu.dataset.i18nSkip = '';
   menu.hidden = true;
   rail.append(menu);
-  const english = () => document.documentElement.lang === 'en';
+  const english = () => (document.documentElement.lang || '').toLowerCase().startsWith('en');
   const tr = (zh, en) => (english() ? en : zh);
   const linkedSettings = rail.querySelector('.ui-linked-settings');
   const tree = document.createElement('div');
@@ -24,20 +24,26 @@
       .map((view) => [view.id, ...(view.labels.sun || view.labels.moon)]),
     catalog.groupIds[group],
   ]);
+  function allowedViewIds() {
+    return new Set(
+      catalog
+        .availableViews(state.body, window.SkyCustomization?.active !== false)
+        .map((view) => view.id),
+    );
+  }
   function select(id, { toggleOverview = false } = {}) {
     if (id === 'solarCompare') {
       const api = window.skyWorkspacePresentation;
       const target = toggleOverview && api.active ? api.activeView : 'solarCompare';
       if (target === 'solarCompare') api.openOverview();
-      uiWorkspace.tabs.querySelector(`[data-route-diagram="${target}"]`).click();
-      schedule();
+      uiWorkspace.selectDiagram(target);
       return;
     }
     const layoutId = catalog.layoutId(id, state.body);
     if (!window.skyWorkspacePresentation?.selectView(layoutId)) {
-      const tab = uiWorkspace.tabs.querySelector(`[data-route-diagram="${id}"]`);
-      if (!tab || tab.hidden) return;
-      tab.click();
+      if (!allowedViewIds().has(id)) return;
+      uiWorkspace.selectDiagram(id);
+      return;
     }
     schedule();
   }
@@ -146,11 +152,9 @@
       const title = group.querySelector('summary');
       uiViewText(title, tr(group.dataset.zh, group.dataset.en));
     }
+    const allowedIds = allowedViewIds();
     for (const entry of entries) {
-      const available = uiWorkspace.tabs.querySelector(
-        `[data-route-diagram="${entry.id}"]`,
-      );
-      uiViewHidden(entry.row, !available || available.hidden);
+      uiViewHidden(entry.row, !allowedIds.has(entry.id));
       const label = catalog.label(entry.id, state.body);
       const name = entry.id === 'solarCompare' && api?.active
         ? tr('返回单图', 'Back to single view')
@@ -242,7 +246,7 @@
       menu.hidden = false;
       options.hidden = !(window.SkyCustomization?.active || window.skyWorkspacePresentation?.active);
       const revealLayout = () => {
-        const header = rail.querySelector('.motion-menu-header');
+        const header = rail.querySelector('.obs-sheet-header, .motion-menu-header');
         rail.scrollTop +=
           layout.getBoundingClientRect().top -
           (header?.getBoundingClientRect().bottom || rail.getBoundingClientRect().top) -
@@ -258,7 +262,7 @@
         matchMedia('(max-width:760px)').matches &&
         !document.getElementById('uiParameterDrawer').open
       )
-        document.getElementById('uiParametersButton').click();
+        uiWorkspace.openParameters?.();
     },
   };
   layout.addEventListener('toggle', () => {
@@ -280,7 +284,7 @@
     window.SkyDiagramTools?.selectSidebar('conditions');
     const target=document.getElementById(targetId);if(!target)return;
     for(let node=target;node&&node!==rail;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;
-    if(matchMedia('(max-width:760px)').matches&&!document.getElementById('uiParameterDrawer').open)document.getElementById('uiParametersButton').click();
+    if(matchMedia('(max-width:760px)').matches&&!document.getElementById('uiParameterDrawer').open)uiWorkspace.openParameters?.();
     requestAnimationFrame(()=>{target.scrollIntoView({block:'nearest'});const focus=target.querySelector('summary,button,input:not(.md-choice-native)');focus?.focus({preventScroll:true});});
   },{once:true});
   // The existing tabs remain the routing mechanism; the sidebar is the sole visible catalog.

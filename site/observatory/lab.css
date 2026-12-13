@@ -31,9 +31,7 @@ html body.obs-hud-lab .ui-shell {
 html body.obs-hud-lab .ui-heading,
 html body.obs-hud-lab .ui-viewbar,
 html body.obs-hud-lab .ui-parameters > h2,
-html body.obs-hud-lab .ui-parameters > .motion-menu-header,
-html body.obs-hud-lab .ui-parameters .motion-menu-toggle,
-html body.obs-hud-lab .motion-menu-edge,
+html body.obs-hud-lab .ui-parameters > .dt-rail-navigation,
 html body.obs-hud-lab #stage > .diagram-tool-launch {
   display: none !important;
 }
@@ -444,26 +442,12 @@ html body.obs-hud-lab.obs-dock-minimized .ui-parameters {
   max-height: calc(100dvh - var(--time-workbench-space, 76px) - 72px);
 }
 
-html body.obs-hud-lab .ui-shell.motion-rail-collapsed .ui-parameters.obs-sheet-open,
 html body.obs-hud-lab .ui-parameters.obs-sheet-open,
 html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-editor-view='views'] {
   display: flex !important;
   opacity: 1 !important;
   pointer-events: auto !important;
   animation: obsSheetIn 180ms var(--obs-ease-exp);
-}
-
-html body.obs-hud-lab .ui-shell.motion-rail-collapsed .ui-parameters.obs-sheet-open {
-  overflow-y: auto;
-  border: 1px solid var(--hud-border);
-}
-
-html body.obs-hud-lab .ui-shell.motion-rail-collapsed .ui-parameters.obs-sheet-open:not([data-obs-sheet='views']) {
-  transform: none;
-}
-
-html body.obs-hud-lab .ui-shell.motion-rail-collapsed .ui-parameters.obs-sheet-open:not([data-obs-sheet='annotate']:has(> .dt-panel.dt-docked:not([hidden]))) {
-  padding: 0 14px 16px;
 }
 
 /* Left-anchor Location sheet right underneath city pill */
@@ -1438,11 +1422,11 @@ html body.obs-hud-lab .time-workbench.obs-dock-mini .workbench-main {
   display: none !important;
 }
 
-html body.obs-hud-lab .time-workbench[data-obs-basis='clock'] #workbenchDatePanel {
+html body.obs-hud-lab .time-workbench[data-basis='day'] #workbenchDatePanel {
   display: none !important;
 }
 
-html body.obs-hud-lab .time-workbench[data-obs-basis='date'] #workbenchClockPanel {
+html body.obs-hud-lab .time-workbench[data-basis='date'] #workbenchClockPanel {
   display: none !important;
 }
 

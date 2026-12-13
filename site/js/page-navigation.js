@@ -3,6 +3,12 @@
  */
 /* Shared experiment layout: plot, controls and timeline occupy separate grid cells. */
 let uiWorkspace = null;
+const isObservatoryShell = () =>
+  Boolean(document.querySelector('link[href*="observatory/core.css"]')) &&
+  document.body?.dataset.embedded !== 'true';
+const isEnglishDoc = () =>
+  (document.documentElement.lang || '').toLowerCase().startsWith('en');
+const trPage = (zh, en) => (isEnglishDoc() ? en : zh);
 function uiViewHidden(node, value) {
   if (node.hidden !== value) {
     node.hidden = value;
@@ -22,7 +28,10 @@ function renderUIWorkspace() {
       $('uiPlaceText'),
       coord(state.lat, 'lat') + ' · ' + coord(state.lon, 'lon'),
     );
-  if (!uiWorkspace) return;
+  if (!uiWorkspace) {
+    window.SkyObservatory?.syncRender?.();
+    return;
+  }
   if ($('observationContext')) {
     const mode = state.body === 'sun' && state.manual ? '理想实验' : '日期观测';
     const translate = (value) =>
@@ -66,25 +75,27 @@ function renderUIWorkspace() {
         : 'contextPanel';
     }
     u.lastVisibleDiagram = u.selected;
-    u.tabs.querySelectorAll('button').forEach((b) => {
-      const labels = window.SkySiteCatalog.label(b.dataset.routeDiagram, state.body);
-      uiViewText(b, labels?.[document.documentElement.lang === 'en' ? 1 : 0] || '');
-      uiViewHidden(b, !allowed.includes(b.dataset.routeDiagram));
-      uiViewAttribute(b, 'aria-selected', String(b.dataset.routeDiagram === u.selected));
-      uiViewAttribute(
-        b,
-        'tabindex',
-        String(b.dataset.routeDiagram === u.selected ? 0 : -1),
-      );
-      if (b.dataset.routeDiagram === 'lunarOrbit')
-        uiViewAttribute(b, 'aria-busy', String(!!u.pendingLunar));
-    });
-    if (u.lastRevealedTab !== u.selected) {
-      const activeTab = u.tabs.querySelector('[aria-selected="true"]');
-      if (activeTab)
-        u.tabs.scrollLeft =
-          activeTab.offsetLeft - (u.tabs.clientWidth - activeTab.offsetWidth) / 2;
-      u.lastRevealedTab = u.selected;
+    if (u.tabs.childElementCount) {
+      u.tabs.querySelectorAll('button').forEach((b) => {
+        const labels = window.SkySiteCatalog.label(b.dataset.routeDiagram, state.body);
+        uiViewText(b, labels?.[isEnglishDoc() ? 1 : 0] || '');
+        uiViewHidden(b, !allowed.includes(b.dataset.routeDiagram));
+        uiViewAttribute(b, 'aria-selected', String(b.dataset.routeDiagram === u.selected));
+        uiViewAttribute(
+          b,
+          'tabindex',
+          String(b.dataset.routeDiagram === u.selected ? 0 : -1),
+        );
+        if (b.dataset.routeDiagram === 'lunarOrbit')
+          uiViewAttribute(b, 'aria-busy', String(!!u.pendingLunar));
+      });
+      if (u.lastRevealedTab !== u.selected) {
+        const activeTab = u.tabs.querySelector('[aria-selected="true"]');
+        if (activeTab)
+          u.tabs.scrollLeft =
+            activeTab.offsetLeft - (u.tabs.clientWidth - activeTab.offsetWidth) / 2;
+        u.lastRevealedTab = u.selected;
+      }
     }
     if (window.skyWorkspacePresentation) window.skyWorkspacePresentation.sync();
     const visibleNodes = new Set();
@@ -196,6 +207,7 @@ function renderUIWorkspace() {
     window.SkySceneBuilder?.sync();
     window.SkySolarStudy?.sync();
     window.SkyDiagramTools?.syncVisibility();
+    window.SkyObservatory?.syncRender?.();
   }
 }
 (() => {
@@ -412,6 +424,7 @@ function renderUIWorkspace() {
         b.classList.toggle('active', active);
       });
       shell.dataset.sundialKind = kind;
+      window.SkyObservatory?.syncRender?.();
       schedule();
     }
     dialTypeTabs.forEach((b) => (b.onclick = () => selectDial(b.dataset.kind)));
@@ -489,67 +502,71 @@ function renderUIWorkspace() {
       nodes: [],
       cards: {},
     };
+    const obsShell = isObservatoryShell();
+    uiWorkspace.selectDiagram = (id) => {
+      uiWorkspace.pendingLunar = false;
+      uiWorkspace.lunarRequested = id === 'lunarOrbit';
+      uiWorkspace.selected = id;
+      const entry = window.SkySiteCatalog.views.find((view) => view.id === id);
+      if (entry?.sidebar)
+        window.SkyDiagramTools?.selectSidebar(entry.sidebar, { open: false });
+      if (id === 'companionModule') state.companion = true;
+      if (id === 'lunarOrbit') stop();
+      if (location.hash !== '#' + id) {
+        if (window.SkyMotionHistory) SkyMotionHistory.setRoute('#' + id);
+        else history.pushState(null, '', '#' + id);
+      }
+      if (id === 'lunarOrbit' && uiWorkspace.lunarReady) {
+        renderUIWorkspace();
+        uiWorkspace.lunarLesson?.paint();
+      }
+      schedule();
+    };
     bar.classList.add('ui-tabs');
     bar.setAttribute('role', 'tablist');
     uiWorkspace.tabs = bar;
-    for (const [id, name] of [
-      ['skyPanel', '天空与日影'],
-      ['skyTopPanel','俯视日影'],['skyHorizonPanel','地平视角'],['skyObserverPanel','仰望天空'],
-      ['analemmaPanel', '日行迹'],
-      ['contextPanel', '地球 / 月相'],
-      ['chartPanel', '变化曲线'],
-      ['riseSetPanel', '升落方位'],
-      ['solarGeometryPanel', '地轴与地平面'],
-      ['companionModule', '行星伴月'],
-      ['lunarOrbit', '地升地落'],
-      ['solarCompare', '四图对照'],
-      ['solarStudy', '地点与时间'],
-      ['sceneBuilder', '搭建实验'],
-    ]) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.routeDiagram = id;
-      b.textContent = name;
-      b.setAttribute('role', 'tab');
-      b.onclick = () => {
-        uiWorkspace.pendingLunar = false;
-        uiWorkspace.lunarRequested = id === 'lunarOrbit';
-        uiWorkspace.selected = id;
-        const entry = window.SkySiteCatalog.views.find((view) => view.id === id);
-        if (entry?.sidebar)
-          window.SkyDiagramTools?.selectSidebar(entry.sidebar, { open: false });
-        if (id === 'companionModule') state.companion = true;
-        if (id === 'lunarOrbit') stop();
-        if (location.hash !== '#' + id) {
-          if (window.SkyMotionHistory) SkyMotionHistory.setRoute('#' + id);
-          else history.pushState(null, '', '#' + id);
-        }
-        if (id === 'lunarOrbit' && uiWorkspace.lunarReady) {
-          renderUIWorkspace();
-          uiWorkspace.lunarLesson?.paint();
-        }
-        schedule();
-      };
-      bar.append(b);
+    if (!obsShell) {
+      for (const [id, name] of [
+        ['skyPanel', '天空与日影'],
+        ['skyTopPanel','俯视日影'],['skyHorizonPanel','地平视角'],['skyObserverPanel','仰望天空'],
+        ['analemmaPanel', '日行迹'],
+        ['contextPanel', '地球 / 月相'],
+        ['chartPanel', '变化曲线'],
+        ['riseSetPanel', '升落方位'],
+        ['solarGeometryPanel', '地轴与地平面'],
+        ['companionModule', '行星伴月'],
+        ['lunarOrbit', '地升地落'],
+        ['solarCompare', '四图对照'],
+        ['solarStudy', '地点与时间'],
+        ['sceneBuilder', '搭建实验'],
+      ]) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.routeDiagram = id;
+        b.textContent = name;
+        b.setAttribute('role', 'tab');
+        b.onclick = () => uiWorkspace.selectDiagram(id);
+        bar.append(b);
+      }
+      bar.addEventListener('keydown', (event) => {
+        if (
+          !event.target.matches('[role="tab"]') ||
+          !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)
+        )
+          return;
+        event.preventDefault();
+        const tabs = [...bar.querySelectorAll('[role="tab"]')].filter((tab) => !tab.hidden);
+        const index = tabs.indexOf(event.target);
+        const next =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? tabs.length - 1
+              : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        tabs[next].focus();
+        tabs[next].click();
+      });
     }
-    bar.addEventListener('keydown', (event) => {
-      if (
-        !event.target.matches('[role="tab"]') ||
-        !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)
-      )
-        return;
-      event.preventDefault();
-      const tabs = [...bar.querySelectorAll('[role="tab"]')].filter((tab) => !tab.hidden);
-      const index = tabs.indexOf(event.target);
-      const next =
-        event.key === 'Home'
-          ? 0
-          : event.key === 'End'
-            ? tabs.length - 1
-            : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-      tabs[next].focus();
-      tabs[next].click();
-    });
     for (const id of [
       'sunContextContent',
       'phaseContent',
@@ -730,8 +747,26 @@ function renderUIWorkspace() {
     const comparisonDetails = document.createElement('div');
     comparisonDetails.className = 'ui-diagram-details';
     comparisonDetails.dataset.for = 'solarCompare';
-    comparisonDetails.innerHTML =
-      '<h2>四图对照</h2><p>四张图共用同一地点、日期和观测时刻。拖动下方时间或日期滑块，同时比较太阳高度、升落方位、昼夜分布与当地地平面。</p><p>拖动地球上的观察点可联动四图；拖动其他球面位置或地轴图只改变视角。移动地点可选择固定同一 UTC 瞬间或当地真太阳时，也可沿纬线或经线移动。地轴图中红色为地轴、紫色为赤道面、绿色为地平面、蓝色为天顶、黄色为太阳方向。点击上方单图标签可放大查看。</p><div id="uiCompareSettings"></div>';
+    const cmpHeading = document.createElement('h2');
+    const cmpLead = document.createElement('p');
+    const cmpGuide = document.createElement('p');
+    for (const el of [cmpHeading, cmpLead, cmpGuide]) el.dataset.i18nSkip = '';
+    const cmpSettings = document.createElement('div');
+    cmpSettings.id = 'uiCompareSettings';
+    const syncComparisonCopy = () => {
+      cmpHeading.textContent = trPage('四图对照', 'Four-diagram comparison');
+      cmpLead.textContent = trPage(
+        '四张图共用同一地点、日期和观测时刻。拖动下方时间或日期滑块，同时比较太阳高度、升落方位、昼夜分布与当地地平面。',
+        'All four diagrams share the same location, date and observation time. Drag the time or date slider below to compare solar altitude, rise and set azimuths, day-night coverage and the local horizon plane together.',
+      );
+      cmpGuide.textContent = trPage(
+        '拖动地球上的观察点可联动四图；拖动其他球面位置或地轴图只改变视角。移动地点可选择固定同一 UTC 瞬间或当地真太阳时，也可沿纬线或经线移动。地轴图中红色为地轴、紫色为赤道面、绿色为地平面、蓝色为天顶、黄色为太阳方向。点击图解标题栏的“专注此图”或双击画面可放大查看。',
+        'Drag the observer dot on Earth to update all four diagrams. Drag elsewhere on Earth or on the axis diagram to rotate the view only. When moving the location, keep either the same UTC instant or local apparent solar time, and optionally follow a parallel or meridian. The axis diagram uses red for the axis, purple for the equatorial plane, green for the horizon, blue for the zenith and yellow for the Sun direction. Select Focus on a diagram card or double-click a pane for a larger view.',
+      );
+    };
+    syncComparisonCopy();
+    document.addEventListener('skymotion:language', syncComparisonCopy);
+    comparisonDetails.append(cmpHeading, cmpLead, cmpGuide, cmpSettings);
     rail.prepend(comparisonDetails);
     uiWorkspace.details.push(comparisonDetails);
     for (const id of [
@@ -823,6 +858,7 @@ function renderUIWorkspace() {
   }
   // A native modal supplies focus trapping and keeps the covered laboratory inert.
   // The same parameter nodes move between the desktop rail and the mobile drawer.
+  const obsDrawer = isObservatoryShell();
   const drawerMedia = matchMedia('(max-width:760px)'),
     drawerHome = document.createComment('desktop parameter rail'),
     drawer = document.createElement('dialog'),
@@ -830,9 +866,16 @@ function renderUIWorkspace() {
   rail.before(drawerHome);
   drawer.id = 'uiParameterDrawer';
   drawer.className = 'ui-parameter-drawer';
-  drawer.setAttribute('aria-labelledby', 'uiDrawerTitle');
-  drawer.innerHTML =
-    '<header class="ui-drawer-header"><div><span>实验参数</span><h2 id="uiDrawerTitle"></h2></div><button type="button" id="uiDrawerClose" aria-label="关闭参数菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>';
+  if (obsDrawer) {
+    drawer.setAttribute('aria-label', trPage('实验参数', 'Experiment controls'));
+    document.addEventListener('skymotion:language', () => {
+      drawer.setAttribute('aria-label', trPage('实验参数', 'Experiment controls'));
+    });
+  } else {
+    drawer.setAttribute('aria-labelledby', 'uiDrawerTitle');
+    drawer.innerHTML =
+      '<header class="ui-drawer-header"><div><span>实验参数</span><h2 id="uiDrawerTitle"></h2></div><button type="button" id="uiDrawerClose" aria-label="关闭参数菜单"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>';
+  }
   document.body.append(drawer);
   let drawerAnimation = null,
     drawerClosing = false,
@@ -877,8 +920,8 @@ function renderUIWorkspace() {
       if (generation === drawerGeneration) finishDrawerClose();
     });
   }
-  function openParameters() {
-    if (!drawerMedia.matches) {
+  function openParameters(force = false) {
+    if (!force && !drawerMedia.matches) {
       rail.focus({ preventScroll: true });
       return;
     }
@@ -888,18 +931,27 @@ function renderUIWorkspace() {
     // Opening controls changes playback UI, not the scientific image.
     renderTimeWorkbench();
     drawerReturnFocus = document.activeElement;
-    $('uiDrawerTitle').textContent = title.textContent;
+    if ($('uiDrawerTitle')) $('uiDrawerTitle').textContent = title.textContent;
     drawer.showModal();
     parameterButton.setAttribute('aria-expanded', 'true');
+    window.SkyObservatory?.onDrawerOpen?.();
     animateDrawer(
       [{ transform: 'translateX(-100%)' }, { transform: 'translateX(0)' }],
       220,
     );
-    $('uiDrawerClose').focus({ preventScroll: true });
+    ($('uiDrawerClose') || drawer.querySelector('.obs-sheet-close') || drawer).focus({
+      preventScroll: true,
+    });
   }
-  parameterButton.onclick = openParameters;
-  $('settingsBtn').onclick = openParameters;
-  $('uiDrawerClose').onclick = () => closeParameters();
+  if (uiWorkspace) {
+    uiWorkspace.openParameters = openParameters;
+    uiWorkspace.closeParameters = closeParameters;
+  }
+  shell.skyOpenParameters = openParameters;
+  shell.skyCloseParameters = closeParameters;
+  parameterButton.onclick = () => openParameters();
+  $('settingsBtn').onclick = () => openParameters();
+  if ($('uiDrawerClose')) $('uiDrawerClose').onclick = () => closeParameters();
   drawer.addEventListener('cancel', (event) => {
     event.preventDefault();
     closeParameters();
@@ -921,34 +973,36 @@ function renderUIWorkspace() {
   });
   // Swipe only the header: slider drags and vertical parameter scrolling stay independent.
   const drawerHeader = drawer.querySelector('.ui-drawer-header');
-  let swipe = null;
-  drawerHeader.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('button') || drawerClosing || event.button !== 0) return;
-    drawerAnimation?.cancel();
-    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
-    drawerHeader.setPointerCapture(event.pointerId);
-  });
-  drawerHeader.addEventListener('pointermove', (event) => {
-    if (!swipe || event.pointerId !== swipe.id) return;
-    swipe.dx = event.clientX - swipe.x;
-    swipe.dy = event.clientY - swipe.y;
-    if (Math.abs(swipe.dx) > Math.abs(swipe.dy) * 1.5)
-      drawer.style.transform = `translateX(${Math.min(0, swipe.dx)}px)`;
-  });
-  function endDrawerSwipe(event) {
-    if (!swipe || event.pointerId !== swipe.id) return;
-    const shouldClose =
-      event.type === 'pointerup' && swipe.dx < -65 && Math.abs(swipe.dy) < 40;
-    swipe = null;
-    if (shouldClose) closeParameters();
-    else {
-      const from = drawer.style.transform || 'translateX(0)';
-      drawer.style.transform = '';
-      animateDrawer([{ transform: from }, { transform: 'translateX(0)' }], 150);
+  if (drawerHeader) {
+    let swipe = null;
+    drawerHeader.addEventListener('pointerdown', (event) => {
+      if (event.target.closest('button') || drawerClosing || event.button !== 0) return;
+      drawerAnimation?.cancel();
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0 };
+      drawerHeader.setPointerCapture(event.pointerId);
+    });
+    drawerHeader.addEventListener('pointermove', (event) => {
+      if (!swipe || event.pointerId !== swipe.id) return;
+      swipe.dx = event.clientX - swipe.x;
+      swipe.dy = event.clientY - swipe.y;
+      if (Math.abs(swipe.dx) > Math.abs(swipe.dy) * 1.5)
+        drawer.style.transform = `translateX(${Math.min(0, swipe.dx)}px)`;
+    });
+    function endDrawerSwipe(event) {
+      if (!swipe || event.pointerId !== swipe.id) return;
+      const shouldClose =
+        event.type === 'pointerup' && swipe.dx < -65 && Math.abs(swipe.dy) < 40;
+      swipe = null;
+      if (shouldClose) closeParameters();
+      else {
+        const from = drawer.style.transform || 'translateX(0)';
+        drawer.style.transform = '';
+        animateDrawer([{ transform: from }, { transform: 'translateX(0)' }], 150);
+      }
     }
+    for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
+      drawerHeader.addEventListener(event, endDrawerSwipe);
   }
-  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    drawerHeader.addEventListener(event, endDrawerSwipe);
   function updateParameterPresentation() {
     const mobile = drawerMedia.matches,
       changed = mobile !== previousDrawerMobile,

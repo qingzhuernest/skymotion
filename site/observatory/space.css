@@ -11,8 +11,7 @@ html body.obs-hud-space {
 }
 
 html body.obs-hud-space .space-shell > .head.ui-heading,
-html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .motion-menu-header,
-html body.obs-hud-space .motion-menu-edge {
+html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .dt-rail-navigation {
   display: none !important;
 }
 
@@ -296,7 +295,6 @@ html body.obs-hud-space .space-sidebar-host {
   display: none;
 }
 
-html body.obs-hud-space .space-shell.motion-rail-collapsed .space-sidebar-host.obs-sheet-open,
 html body.obs-hud-space .space-sidebar-host.obs-sheet-open {
   display: block;
   opacity: 1 !important;
@@ -701,7 +699,7 @@ html body.obs-hud-space .space-shell > .timeline #play {
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
 }
 
-html body.obs-hud-space .space-shell > .timeline #play[data-playing='true'] {
+html body.obs-hud-space .space-shell > .timeline #play[aria-pressed='true'] {
   background: var(--design-sun) !important;
   color: var(--design-welcome-action-ink) !important;
 }
@@ -749,7 +747,7 @@ html body.obs-hud-space.space-immersive .space-shell > .timeline {
   opacity: 0.96;
 }
 
-html body.obs-hud-space.space-immersive .space-shell > .timeline #play:not([data-playing='true']) {
+html body.obs-hud-space.space-immersive .space-shell > .timeline #play:not([aria-pressed='true']) {
   background: var(--obs-accent) !important;
   color: var(--obs-on-accent) !important;
   border: 0 !important;

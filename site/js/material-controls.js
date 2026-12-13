@@ -16,8 +16,20 @@
   function updateRanges(root = document) {
     root.querySelectorAll('input[type="range"]').forEach(updateRange);
   }
+  const observedChoices = new WeakSet();
+  function watchChoiceGroup(group) {
+    if (!group || observedChoices.has(group) || group.closest('.md-choice-field')) return;
+    observedChoices.add(group);
+    new MutationObserver(() => updateChoices(group)).observe(group, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+  }
   function updateChoices(root=document) {
     const sync=(group)=>{
+      watchChoiceGroup(group);
       const all=[...group.children].filter(n=>n.matches('button,a,md-filter-chip'));
       const visible=all.filter(n=>!n.hidden);
       for(const child of all){
@@ -86,7 +98,7 @@
       return select.getAttribute('aria-label') || (label ? [...label.childNodes]
         .filter(n => n !== select && n !== field && !n.contains?.(select) && !n.contains?.(field))
         .map(n => n.textContent).join(' ').trim() : '') ||
-        (document.documentElement.lang === 'en' ? 'Choose an option' : '选择选项');
+        ((document.documentElement.lang || '').toLowerCase().startsWith('en') ? 'Choose an option' : '选择选项');
     }
     function commit(value) {
       if (select.disabled) return;
@@ -157,9 +169,22 @@
       if (long) { widget.disabled = select.disabled; widget.value = select.value; }
       else updateChoices(widget);
     }
+    const selectObserver = new MutationObserver(() => queueChoice(select));
+    selectObserver.observe(select, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['hidden', 'style', 'disabled', 'label', 'selected', 'aria-label'],
+      characterData: true,
+    });
     select.addEventListener('change', sync);
     select.addEventListener('focus', focusWidget);
-    choices.set(select, { sync });
+    choices.set(select, {
+      sync() {
+        if (!select.isConnected) selectObserver.disconnect();
+        sync();
+      },
+    });
     select.after(field); sync();
   }
   function enhanceAll(root=document){if(root.matches?.('select'))queueChoice(root);root.querySelectorAll?.('select').forEach(queueChoice);}
@@ -184,29 +209,32 @@
     enhanceAll();
     new MutationObserver((records) => {
       for (const record of records) {
-        if(record.target.nodeType===1&&record.target.closest('.md-choice-field'))continue;
-        for(const removed of record.removedNodes){if(removed.nodeType===1){if(removed.matches('select'))queueChoice(removed);removed.querySelectorAll('select').forEach(queueChoice);}}
-        const select=record.target.nodeType===1?record.target.closest('select'):record.target.parentElement?.closest('select');if(select)queueChoice(select);
-        if (record.type === 'attributes') { updateRange(record.target);const group=record.target.closest('.md-connected-choice');if(group)updateChoices(group); }
-        else
-          for (const node of record.addedNodes) {
-            if (
-              node.nodeType !== 1 ||
-              node.namespaceURI !== 'http://www.w3.org/1999/xhtml'
-            )
-              continue;
+        if (record.target.nodeType === 1 && record.target.closest('.md-choice-field')) continue;
+        for (const removed of record.removedNodes) {
+          if (removed.nodeType !== 1) continue;
+          if (removed.tagName === 'SELECT') queueChoice(removed);
+          else if (removed.childElementCount) removed.querySelectorAll('select').forEach(queueChoice);
+        }
+        for (const node of record.addedNodes) {
+          if (
+            node.nodeType !== 1 ||
+            node.namespaceURI !== 'http://www.w3.org/1999/xhtml' ||
+            node.classList.contains('md-choice-field')
+          )
+            continue;
+          if (node.tagName === 'SELECT') queueChoice(node);
+          else if (node.tagName === 'INPUT' && node.type === 'range') updateRange(node);
+          else if (node.classList.contains('md-connected-choice')) updateChoices(node);
+          if (node.childElementCount) {
             enhanceAll(node);
-            updateRange(node);
             updateRanges(node);
             updateChoices(node);
           }
+        }
       }
     }).observe(document.body, {
       subtree: true,
       childList: true,
-      attributes: true,
-      attributeFilter: ['min', 'max', 'value', 'type', 'hidden', 'class', 'disabled', 'label', 'selected', 'aria-label'],
-      characterData:true,
     });
   }
   if (document.readyState === 'loading')

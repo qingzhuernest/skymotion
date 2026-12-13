@@ -3,6 +3,12 @@
   const reduced = (window.SkyPreferences?.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)'));
   const easing = 'cubic-bezier(.2,0,0,1)';
   const springEasing = 'linear';
+  const isObservatory = () =>
+    Boolean(document.querySelector('link[href*="observatory/core.css"]')) &&
+    document.body?.dataset.embedded !== 'true';
+  const isEnglish = () =>
+    (document.documentElement.lang || '').toLowerCase().startsWith('en');
+  const tr = (zh, en) => (isEnglish() ? en : zh);
 
   function springPanel(element, frames, duration = 350) {
     const width = element.getBoundingClientRect().width;
@@ -103,13 +109,16 @@
     reveals.set(group, animation);
   }
   function installSegments() {
-    const selector =
-      '.model-switch,.view-tabs,.context-view-switch,.globe-drag-options,.ui-viewbar,.ui-sundial-types,.sundial-view-controls,.ui-sundial-camera-tools [role="group"],.view-group';
+    const obsShell = isObservatory();
+    const selector = obsShell
+      ? '.model-switch,.view-tabs,.context-view-switch,.globe-drag-options,.ui-sundial-types,.sundial-view-controls,.ui-sundial-camera-tools [role="group"],.view-group'
+      : '.model-switch,.view-tabs,.context-view-switch,.globe-drag-options,.ui-viewbar,.ui-sundial-types,.sundial-view-controls,.ui-sundial-camera-tools [role="group"],.view-group';
     document.querySelectorAll(selector).forEach((group) => {
       const buttons = [...group.children].filter((node) => node.tagName === 'BUTTON');
       if (buttons.length < 2 || group.classList.contains('workbench-viewpoints')) return;
       group.classList.add('md-connected-choice');
     });
+    if (obsShell) return;
     document.querySelectorAll('.view-tabs').forEach((group) => {
       let visible = Boolean(group.getClientRects().length);
       new MutationObserver(() => {
@@ -140,28 +149,29 @@
     overlay = () => false,
   }) {
     if (!shell || !rail || !button || document.body.dataset.embedded === 'true') return;
+    rail.id ||= 'motionParameterRail';
+    rail.classList.add('md-parameter-rail');
+    if (isObservatory()) {
+      button.onclick = () => openDrawer();
+      return () => {};
+    }
     let collapsed = false;
     try {
       collapsed = window.SkyPreferences?.get().rememberRail !== false && localStorage.getItem('sky-menu-collapsed') === 'true';
     } catch (_) {}
     window.SkyPreferences?.subscribe((prefs) => { if (!prefs.rememberRail) { try { localStorage.removeItem('sky-menu-collapsed'); } catch {} } });
     let previousModal = mobile.matches || overlay();
-    rail.id ||= 'motionParameterRail';
-    rail.classList.add('md-parameter-rail');
     const handle = document.createElement('button');
     handle.type = 'button';
     handle.className = 'motion-menu-edge';
     handle.innerHTML =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
-    handle.setAttribute('aria-label', '展开参数菜单，也可向右拖动');
-    handle.title = '展开菜单 · 向右拖动';
     shell.append(handle);
     const grip = document.createElement('button');
     grip.type = 'button';
     grip.className = 'motion-menu-grip';
     grip.innerHTML =
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>收起菜单</span>';
-    grip.title = '点击或向左拖动收起菜单';
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span></span>';
     const menuHeader = document.createElement('div');
     menuHeader.className = 'motion-menu-header';
     menuHeader.append(grip);
@@ -192,12 +202,26 @@
         button.removeAttribute('aria-haspopup');
         button.setAttribute('aria-expanded', String(!collapsed));
       }
+      handle.setAttribute('aria-label', tr('展开参数菜单，也可向右拖动', 'Expand controls menu, or drag right'));
+      handle.title = tr('展开菜单 · 向右拖动', 'Expand menu · Drag right');
+      const gripLabel = grip.querySelector('span');
+      if (gripLabel) gripLabel.textContent = tr('收起菜单', 'Collapse menu');
+      grip.title = tr('点击或向左拖动收起菜单', 'Click or drag left to collapse menu');
       const label = button.querySelector('span');
-      if (label) label.textContent = modal ? '参数' : collapsed ? '展开菜单' : '收起菜单';
-      else button.textContent = modal ? '参数' : collapsed ? '展开菜单' : '收起菜单';
+      const buttonText = modal
+        ? tr('参数', 'Controls')
+        : collapsed
+          ? tr('展开菜单', 'Expand menu')
+          : tr('收起菜单', 'Collapse menu');
+      if (label) label.textContent = buttonText;
+      else button.textContent = buttonText;
       button.setAttribute(
         'aria-label',
-        modal ? '打开实验参数菜单' : collapsed ? '展开实验参数菜单' : '收起实验参数菜单',
+        modal
+          ? tr('打开实验参数菜单', 'Open experiment controls menu')
+          : collapsed
+            ? tr('展开实验参数菜单', 'Expand experiment controls menu')
+            : tr('收起实验参数菜单', 'Collapse experiment controls menu'),
       );
       if (previousModal !== modal) {
         previousModal = modal;
@@ -352,6 +376,7 @@
     gesture(grip, false);
     mobile.addEventListener('change', sync);
     window.addEventListener('space:layout', sync);
+    document.addEventListener('skymotion:language', sync);
     document.addEventListener(
       'close',
       (event) => {
