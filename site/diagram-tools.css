@@ -193,7 +193,7 @@ body .dt-panel .dt-tabs > [data-dt-view='library'] {
   background: var(--design-surface);
   color: var(--design-ink);
 }
-body .dt-tabs [aria-expanded='true'] {
+body .dt-panel .dt-tabs > [aria-expanded='true'] {
   background: var(--design-inset);
   border-color: var(--design-muted);
 }

@@ -16,8 +16,11 @@
   const waitForQuietStart = () => {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 100));
     return new Promise((resolve) => {
+      let settled = false;
       let timer = 0;
       const done = () => {
+        if (settled) return;
+        settled = true;
         if (timer) clearTimeout(timer);
         if (typeof document.removeEventListener === 'function')
           document.removeEventListener('pointerover', onIntent, true);
