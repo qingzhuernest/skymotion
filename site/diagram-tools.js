@@ -106,7 +106,7 @@
     const local = stateFor(current).objects.map((o) => ({ o, source: current.id }));
     if (
       current.body === 'sun' &&
-      ['lab', 'diagrams'].includes(document.body.dataset.page)
+      document.body.dataset.page === 'diagrams'
     ) {
       for (const o of comparisonList())
         if (o.source !== current.id) local.push({ o, source: o.source });
@@ -270,9 +270,9 @@
   locationApply.type = 'button';
   locationApply.dataset.observeLocation = '';
   const objectActions = E('div', 'dt-object-actions dt-actions', inspector),
-    historyActions = E('div', 'dt-history dt-actions', panel);
-  tabs.append(historyActions);
-  const help = E('button', 'dt-help-toggle', historyActions);
+    historyActions = E('div', 'dt-history dt-actions', tabs);
+  const help = E('button', 'dt-help-toggle', head);
+  head.insertBefore(help, fold);
   help.type = 'button';
   help.setAttribute('aria-expanded', 'false');
   help.setAttribute('aria-controls', 'dt-help-text');

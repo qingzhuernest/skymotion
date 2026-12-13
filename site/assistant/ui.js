@@ -65,10 +65,31 @@
     history = [],
     previousId;
   let loadPromise,
+    prepared = false,
     lastDiagnostic = null,
     pendingQuestion = '';
+  const warm = () => {
+    if (prepared) return;
+    prepared = true;
+    loading()
+      .then(() => runtime.prepare())
+      .catch(() => {
+        prepared = false;
+      });
+  };
   // Opt-in developer inspection only; no questions are logged or persisted.
-  window.SkyAssistantDebug = Object.freeze({ getLast: () => structuredClone(lastDiagnostic) });
+  window.SkyAssistantDebug = Object.freeze({
+    getLast: () => structuredClone(lastDiagnostic),
+    prepare: () => {
+      prepared = true;
+      return loading()
+        .then(() => runtime.prepare())
+        .catch((error) => {
+          prepared = false;
+          throw error;
+        });
+    },
+  });
   function loading() {
     runtimePromise ||= import(runtimeUrl.href)
       .then((module) => module.createRuntime(script.src))
@@ -380,7 +401,9 @@
       }
     }
   };
+  input.addEventListener('focus', warm);
   input.addEventListener('input', () => {
+    warm();
     input.style.height = 'auto';
     input.style.height = Math.min(96, input.scrollHeight) + 'px';
   });
@@ -390,7 +413,10 @@
       form.requestSubmit();
     }
   });
+  launch.addEventListener('pointerdown', warm, { passive: true });
+  launch.addEventListener('focus', warm);
   launch.onclick = () => {
+    warm();
     dialog.showModal();
     title.focus();
     launch.setAttribute('aria-expanded', 'true');
@@ -427,7 +453,4 @@
   addEventListener('space:layout', mountLauncher);
   mountLauncher();
   render();
-  loading()
-    .then(() => runtime.prepare())
-    .catch(() => {});
 })();

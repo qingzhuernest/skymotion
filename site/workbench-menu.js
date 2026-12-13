@@ -8,7 +8,7 @@
   menu.dataset.i18nSkip = '';
   menu.hidden = true;
   rail.append(menu);
-  const english = () => document.documentElement.lang === 'en';
+  const english = () => (window.skyLanguage?.() || document.documentElement.lang) === 'en';
   const tr = (zh, en) => (english() ? en : zh);
   const linkedSettings = rail.querySelector('.ui-linked-settings');
   const tree = document.createElement('div');

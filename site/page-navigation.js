@@ -711,8 +711,29 @@ function renderUIWorkspace() {
     const comparisonDetails = document.createElement('div');
     comparisonDetails.className = 'ui-diagram-details';
     comparisonDetails.dataset.for = 'solarCompare';
-    comparisonDetails.innerHTML =
-      '<h2>四图对照</h2><p>四张图共用同一地点、日期和观测时刻。拖动下方时间或日期滑块，同时比较太阳高度、升落方位、昼夜分布与当地地平面。</p><p>拖动地球上的观察点可联动四图；拖动其他球面位置或地轴图只改变视角。移动地点可选择固定同一 UTC 瞬间或当地真太阳时，也可沿纬线或经线移动。地轴图中红色为地轴、紫色为赤道面、绿色为地平面、蓝色为天顶、黄色为太阳方向。点击上方单图标签可放大查看。</p><div id="uiCompareSettings"></div>';
+    const comparisonTitle = document.createElement('h2');
+    const comparisonLead = document.createElement('p');
+    const comparisonBody = document.createElement('p');
+    const comparisonSettings = document.createElement('div');
+    comparisonSettings.id = 'uiCompareSettings';
+    const syncComparisonCopy = () => {
+      const en = (window.skyLanguage?.() || document.documentElement.lang) === 'en';
+      comparisonTitle.textContent = en ? 'Four-diagram comparison' : '四图对照';
+      comparisonLead.textContent = en
+        ? 'All four diagrams share one location, date and observation time. Drag the time or date slider below to compare solar altitude, rise/set bearings, daylight distribution and the local horizon together.'
+        : '四张图共用同一地点、日期和观测时刻。拖动下方时间或日期滑块，同时比较太阳高度、升落方位、昼夜分布与当地地平面。';
+      comparisonBody.textContent = en
+        ? 'Drag the observer dot on Earth to update all four diagrams. Drag elsewhere on Earth or on the axis diagram to rotate the view only. When moving the location, keep either the same UTC instant or local apparent solar time, and optionally follow a parallel or meridian. The axis diagram uses red for the axis, purple for the equatorial plane, green for the horizon, blue for the zenith and yellow for the Sun direction. Select an individual diagram tab for a larger view.'
+        : '拖动地球上的观察点可联动四图；拖动其他球面位置或地轴图只改变视角。移动地点可选择固定同一 UTC 瞬间或当地真太阳时，也可沿纬线或经线移动。地轴图中红色为地轴、紫色为赤道面、绿色为地平面、蓝色为天顶、黄色为太阳方向。点击上方单图标签可放大查看。';
+    };
+    syncComparisonCopy();
+    document.addEventListener('skymotion:language', syncComparisonCopy);
+    comparisonDetails.append(
+      comparisonTitle,
+      comparisonLead,
+      comparisonBody,
+      comparisonSettings,
+    );
     rail.prepend(comparisonDetails);
     uiWorkspace.details.push(comparisonDetails);
     for (const id of [

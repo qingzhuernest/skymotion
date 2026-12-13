@@ -587,22 +587,20 @@
   }
   window.skyPageLanguage = language;
   root.lang = language === 'en' ? 'en' : 'zh-CN';
-  root.dataset.languagePending = '';
-  const files =
-    language === 'en'
+  const fontFiles = (locale) =>
+    locale === 'en'
       ? ['charter_regular.woff2', 'charter_bold.woff2']
       : ['reading-regular.woff2', 'reading-bold.woff2'];
-  for (const file of files) {
+  const fontUrl = (locale, file) =>
+    new URL('fonts/' + file + (locale === 'zh' ? '?v=20261016-font41' : ''), base);
+  for (const file of fontFiles(language)) {
     const link = document.createElement('link');
     link.rel = 'preload';
     link.as = 'font';
     link.type = 'font/woff2';
     link.crossOrigin = 'anonymous';
     link.fetchPriority = 'high';
-    link.href = new URL(
-      'fonts/' + file + (language === 'zh' ? '?v=20261016-font41' : ''),
-      base,
-    );
+    link.href = fontUrl(language, file);
     document.head.append(link);
   }
   const preparedFonts = new Map();
@@ -610,14 +608,10 @@
     locale = locale === 'en' ? 'en' : 'zh';
     if (!preparedFonts.has(locale)) {
       const family = locale === 'en' ? 'SkyMotion Charter' : 'SkyMotion Reading';
-      const variants =
-        locale === 'en'
-          ? ['charter_regular.woff2', 'charter_bold.woff2']
-          : ['reading-regular.woff2', 'reading-bold.woff2'];
       let expired = false,
         timer;
       const loading = Promise.all(
-        variants.map((file, index) => {
+        fontFiles(locale).map((file, index) => {
           // Charter's legacy descent is positive; normalize line metrics for native text controls.
           const metrics =
             locale === 'en'
@@ -625,7 +619,7 @@
               : {};
           const face = new FontFace(
             family,
-            `url("${new URL('fonts/' + file + (locale === 'zh' ? '?v=20261016-font41' : ''), base)}")`,
+            `url("${fontUrl(locale, file)}")`,
             { weight: index ? '600 900' : '400 500', display: 'block', ...metrics },
           );
           return face.load().then((loaded) => {

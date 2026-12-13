@@ -1,6 +1,8 @@
 /** Presentation-only motion. Astronomy state and canvas gestures remain independent. */
 (() => {
   const reduced = (window.SkyPreferences?.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)'));
+  const en = () => (window.skyLanguage?.() || document.documentElement.lang) === 'en';
+  const tr = (zh, english) => (en() ? english : zh);
   const easing = 'cubic-bezier(.2,0,0,1)';
   const springEasing = 'linear';
 
@@ -153,15 +155,14 @@
     handle.className = 'motion-menu-edge';
     handle.innerHTML =
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
-    handle.setAttribute('aria-label', '展开参数菜单，也可向右拖动');
-    handle.title = '展开菜单 · 向右拖动';
     shell.append(handle);
     const grip = document.createElement('button');
     grip.type = 'button';
     grip.className = 'motion-menu-grip';
+    const gripLabel = document.createElement('span');
     grip.innerHTML =
-      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg><span>收起菜单</span>';
-    grip.title = '点击或向左拖动收起菜单';
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+    grip.append(gripLabel);
     const menuHeader = document.createElement('div');
     menuHeader.className = 'motion-menu-header';
     menuHeader.append(grip);
@@ -173,6 +174,13 @@
       const focusedBeforeSync = document.activeElement,
         focusWasOnButton = focusedBeforeSync === button,
         focusWasInRail = rail.contains(focusedBeforeSync);
+      handle.setAttribute(
+        'aria-label',
+        tr('展开参数菜单，也可向右拖动', 'Expand controls menu, or drag right'),
+      );
+      handle.title = tr('展开菜单 · 向右拖动', 'Expand menu · Drag right');
+      gripLabel.textContent = tr('收起菜单', 'Hide menu');
+      grip.title = tr('点击或向左拖动收起菜单', 'Click or drag left to hide menu');
       shell.classList.toggle('motion-rail-collapsed', collapsed && !modal);
       rail.inert = collapsed && !modal;
       rail.setAttribute('aria-hidden', String(collapsed && !modal));
@@ -192,12 +200,21 @@
         button.removeAttribute('aria-haspopup');
         button.setAttribute('aria-expanded', String(!collapsed));
       }
+      const buttonText = modal
+        ? tr('参数', 'Controls')
+        : collapsed
+          ? tr('展开菜单', 'Expand menu')
+          : tr('收起菜单', 'Hide menu');
       const label = button.querySelector('span');
-      if (label) label.textContent = modal ? '参数' : collapsed ? '展开菜单' : '收起菜单';
-      else button.textContent = modal ? '参数' : collapsed ? '展开菜单' : '收起菜单';
+      if (label) label.textContent = buttonText;
+      else button.textContent = buttonText;
       button.setAttribute(
         'aria-label',
-        modal ? '打开实验参数菜单' : collapsed ? '展开实验参数菜单' : '收起实验参数菜单',
+        modal
+          ? tr('打开实验参数菜单', 'Open experiment controls')
+          : collapsed
+            ? tr('展开实验参数菜单', 'Expand experiment controls')
+            : tr('收起实验参数菜单', 'Collapse experiment controls'),
       );
       if (previousModal !== modal) {
         previousModal = modal;
@@ -352,6 +369,7 @@
     gesture(grip, false);
     mobile.addEventListener('change', sync);
     window.addEventListener('space:layout', sync);
+    document.addEventListener('skymotion:language', sync);
     document.addEventListener(
       'close',
       (event) => {
