@@ -1,5 +1,5 @@
 /**
- * 月球星历、月相与月度观察。太阳和月球的时间管线分别处理。
+ * 太阳与月球的真实日期星历、真太阳时与 UTC 换算、月相及月度观察。
  */
 /* Astronomy Engine 2.1.19 (MIT). All horizon positions are unrefracted. */
 const lunarCache = new Map(),
@@ -12,16 +12,25 @@ function sunEquatorial(t) {
     ),
   );
 }
-function sunHourAngle(t, lon) {
-  return (
-    ((15 * (Astronomy.SiderealTime(t) + lon / 15 - sunEquatorial(t).ra) + 540) % 360) -
-    180
-  );
+function sunHourAngle(t, lon, eq = sunEquatorial(t)) {
+  const raw = 15 * (Astronomy.SiderealTime(t) + lon / 15 - eq.ra);
+  return ((((raw + 180) % 360) + 360) % 360) - 180;
 }
+const solarDateFromUTC = (utc, lon = state.lon, hourAngle = sunHourAngle(utc, lon)) => {
+  const utcMinutes =
+      utc.getUTCHours() * 60 +
+      utc.getUTCMinutes() +
+      utc.getUTCSeconds() / 60 +
+      utc.getUTCMilliseconds() / 60000,
+    meanHour = (utcMinutes + lon * 4 - 720) / 4,
+    equation = (((((hourAngle - meanHour + 180) % 360) + 360) % 360) - 180) * 4;
+  return new Date(utc.getTime() + (lon * 4 + equation) * 60000).toISOString().slice(0, 10);
+};
 function solarNoonUTC(date, lon) {
   const key = date + ':' + lon;
   if (noonCache.has(key)) return noonCache.get(key);
   const t = new Date(date + 'T12:00:00Z');
+  if (!Number.isFinite(t.getTime())) return NaN;
   t.setTime(t.getTime() - lon * 4 * 60000);
   for (let i = 0; i < 4; i++) t.setTime(t.getTime() - sunHourAngle(t, lon) * 4 * 60000);
   if (noonCache.size > 40) noonCache.delete(noonCache.keys().next().value);
@@ -37,13 +46,13 @@ function instantUTC(time = state.time, date = state.date, lon = state.lon) {
   }
   return t;
 }
-function skyRaw(body, time, date, lat, lon) {
-  const t = instantUTC(time, date, lon),
-    observer = new Astronomy.Observer(lat, lon, 0),
+const skyAtInstant = (body, instant, lat, lon, observer = new Astronomy.Observer(lat, lon, 0)) => {
+  const t = instant instanceof Date ? instant : new Date(instant),
     eq = Astronomy.Equator(body, t, observer, true, true),
     h = Astronomy.Horizon(t, observer, eq.ra, eq.dec),
-    a = h.altitude * rad,
-    z = h.azimuth * rad;
+    r = Math.PI / 180,
+    a = h.altitude * r,
+    z = h.azimuth * r;
   return {
     x: Math.cos(a) * Math.sin(z),
     y: Math.sin(a),
@@ -51,6 +60,9 @@ function skyRaw(body, time, date, lat, lon) {
     alt: h.altitude,
     az: h.azimuth,
   };
+};
+function skyRaw(body, time, date, lat, lon) {
+  return skyAtInstant(body, instantUTC(time, date, lon), lat, lon);
 }
 function refineExtremum(body, left, right, max) {
   for (let i = 0; i < 24; i++) {
@@ -178,7 +190,7 @@ function bodyPosition(time = state.time) {
   const x = a.x + (b.x - a.x) * f,
     y = a.y + (b.y - a.y) * f,
     z = a.z + (b.z - a.z) * f,
-    n = Math.hypot(x, y, z);
+    n = Math.hypot(x, y, z) || 1;
   return {
     x: x / n,
     y: y / n,
@@ -254,12 +266,7 @@ function seasonDate(angle, month) {
       new Date(year + '-' + String(month).padStart(2, '0') + '-01T00:00:00Z'),
       35,
     );
-  const utc = event.date,
-    utcMinutes = utc.getUTCHours() * 60 + utc.getUTCMinutes() + utc.getUTCSeconds() / 60,
-    meanHour = (utcMinutes + state.lon * 4 - 720) / 4,
-    equation = (((sunHourAngle(utc, state.lon) - meanHour + 540) % 360) - 180) * 4,
-    mean = new Date(utc.getTime() + (state.lon * 4 + equation) * 60000);
-  const value = mean.toISOString().slice(0, 10);
+  const value = solarDateFromUTC(event.date, state.lon);
   if (seasonCache.size > 64) seasonCache.clear();
   seasonCache.set(key, value);
   return value;
@@ -310,6 +317,7 @@ function lunarFaceTexture() {
   return lunarFace;
 }
 function drawMoon(c, x, y, r, phase, brightAngle = null) {
+  if (r <= 0) return;
   c.save();
   if (Number.isFinite(brightAngle)) {
     c.translate(x, y);
@@ -370,7 +378,7 @@ function drawPhasePanel() {
     sunX = w - 54;
   const r = Math.max(
     12,
-    Math.min(w * 0.27, Math.max(12, (h - 128) * 0.5), sunX - center.x - 32),
+    Math.min(w * 0.27, (h - 128) * 0.5, sunX - center.x - 32),
   );
   text(c, '北黄极上方俯视', w / 2, center.y - r - 46, '#b6c8dc', 11);
   text(c, '尺寸与距离为示意', w / 2, center.y - r - 30, '#b6c8dc', 10);
@@ -444,9 +452,8 @@ function drawPhasePanel() {
     c.beginPath();
     c.arc(x, y, 4, 0, Math.PI * 2);
     c.stroke();
-    const tx = angle === 0 ? x : angle === 180 ? x : x,
-      ty = angle === 0 || angle === 180 ? y + 22 : angle === 90 ? y - 14 : y + 15;
-    text(c, label, tx, ty, '#899fb9', 11);
+    const ty = angle === 0 || angle === 180 ? y + 22 : angle === 90 ? y - 14 : y + 15;
+    text(c, label, x, ty, '#899fb9', 11);
   }
   const a = phase.angle * rad,
     x = center.x + r * Math.cos(a),
@@ -457,17 +464,12 @@ function drawPhasePanel() {
   c.beginPath();
   c.arc(x, y, 8, 0, Math.PI * 2);
   c.stroke();
-  phaseOrbitLayout = {
-    center,
-    r,
-    moon: { x, y },
-    sun: { x: sunX, y: center.y },
-    sunHalo: 48,
-  };
+  phaseOrbitLayout = { center, r };
   text(c, '拖动月球', w / 2, center.y + r + 35, '#a9c4e0', 11);
   text(c, '连续调整日期与时刻', w / 2, center.y + r + 51, '#a9c4e0', 10);
   const disk = resize($('phaseDisk'));
-  drawMoon(disk.c, disk.w / 2, disk.h / 2, Math.min(disk.w, disk.h) * 0.43, phase);
+  if (disk.w > 0 && disk.h > 0)
+    drawMoon(disk.c, disk.w / 2, disk.h / 2, Math.min(disk.w, disk.h) * 0.43, phase);
   window.SkyDiagramTools?.paint('phase', {
     type: 'phase',
     canvas: $('phaseOrbit'),
@@ -522,17 +524,8 @@ function initPhaseInteraction() {
     const event = Astronomy.SearchMoonPhase(angle, new Date(estimate - 4 * 86400000), 8);
     if (!event) return;
     const utc = event.date,
-      hourAngle = sunHourAngle(utc, state.lon);
-    const utcMinutes =
-      utc.getUTCHours() * 60 +
-      utc.getUTCMinutes() +
-      utc.getUTCSeconds() / 60 +
-      utc.getUTCMilliseconds() / 60000;
-    const meanHour = (utcMinutes + state.lon * 4 - 720) / 4;
-    const equationMinutes = (((hourAngle - meanHour + 540) % 360) - 180) * 4;
-    const localDate = new Date(utc.getTime() + (state.lon * 4 + equationMinutes) * 60000)
-      .toISOString()
-      .slice(0, 10);
+      hourAngle = sunHourAngle(utc, state.lon),
+      localDate = solarDateFromUTC(utc, state.lon, hourAngle);
     if (localDate < '1900-01-01' || localDate > '2100-12-31') return;
     state.date = localDate;
     state.time = clamp(720 + hourAngle * 4, 0, 1440);

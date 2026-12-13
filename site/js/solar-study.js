@@ -330,15 +330,33 @@
       previous = null;
     for (let i = 1; i < points.length; i++) {
       const a = points[i - 1],
-        b = points[i];
+        b = points[i],
+        aAbove = a.alt >= 0,
+        bAbove = b.alt >= 0;
       let from = a,
         to = b;
-      if (a.alt >= 0 !== b.alt >= 0) {
-        const k = -a.y / (b.y - a.y),
+      if (aAbove !== bAbove) {
+        const dy = b.y - a.y;
+        if (Math.abs(dy) <= 1e-12) {
+          previous = null;
+          continue;
+        }
+        const k = -a.y / dy,
           cross = { x: a.x + (b.x - a.x) * k, y: 0, z: a.z + (b.z - a.z) * k, alt: 0 };
-        if (a.alt >= 0 === above) to = cross;
-        else from = cross;
-      } else if (a.alt >= 0 !== above) {
+        if (aAbove === above) {
+          if (k <= 1e-12) {
+            previous = null;
+            continue;
+          }
+          to = cross;
+        } else {
+          if (1 - k <= 1e-12) {
+            previous = null;
+            continue;
+          }
+          from = cross;
+        }
+      } else if (aAbove !== above) {
         previous = null;
         continue;
       }
@@ -352,18 +370,7 @@
     return d;
   }
   function at(instant, lat, lon) {
-    const observer = new Astronomy.Observer(lat, lon, 0),
-      eq = Astronomy.Equator('Sun', new Date(instant), observer, true, true),
-      h = Astronomy.Horizon(new Date(instant), observer, eq.ra, eq.dec),
-      a = (h.altitude * Math.PI) / 180,
-      z = (h.azimuth * Math.PI) / 180;
-    return {
-      x: Math.cos(a) * Math.sin(z),
-      y: Math.sin(a),
-      z: Math.cos(a) * Math.cos(z),
-      alt: h.altitude,
-      az: h.azimuth,
-    };
+    return skyAtInstant('Sun', instant, lat, lon);
   }
   function dayPath(date, lat, lon) {
     const key = JSON.stringify([date, lat, lon, state.manual, state.manual ? state.dec : 0]);
@@ -630,8 +637,9 @@
   };
   new ResizeObserver(() => {
     if (!active || uiWorkspace.tabs.classList.contains('workbench-route-tabs')) return;
-    const tab = uiWorkspace.tabs.querySelector('[data-route-diagram=solarStudy]'),
-      a = tab.getBoundingClientRect(),
+    const tab = uiWorkspace.tabs.querySelector('[data-route-diagram=solarStudy]');
+    if (!tab) return;
+    const a = tab.getBoundingClientRect(),
       b = uiWorkspace.tabs.getBoundingClientRect();
     if (a.left < b.left || a.right > b.right)
       uiWorkspace.tabs.scrollLeft += a.left - b.left - (b.width - a.width) / 2;

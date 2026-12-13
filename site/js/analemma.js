@@ -16,7 +16,12 @@ function analemmaIdealPosition(utc, options) {
     e = options.analemmaEccentricity ?? 0.0167,
     tilt = (options.analemmaTilt ?? 23.44) * rad;
   let E = M;
-  for (let i = 0; i < 8; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  if (e > 0)
+    for (let i = 0; i < 8; i++) {
+      const delta = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+      E -= delta;
+      if (Math.abs(delta) < 1e-13) break;
+    }
   const anomaly = Math.atan2(Math.sqrt(1 - e * e) * Math.sin(E), Math.cos(E) - e),
     longitude = L - M + anomaly,
     ra = Math.atan2(Math.cos(tilt) * Math.sin(longitude), Math.cos(longitude)) * deg,
@@ -38,39 +43,38 @@ function analemmaSample(date, options = state) {
     basis = options.analemmaBasis ?? 'clock',
     offset = options.analemmaOffset ?? 8,
     lat = options.lat,
-    lon = options.lon;
-  let utc =
-    basis === 'apparent'
-      ? instantUTC(clock, date, lon)
-      : new Date(new Date(date + 'T00:00:00Z').getTime() + (clock - offset * 60) * 60000);
+    lon = options.lon,
+    dayStart = Date.parse(date + 'T00:00:00Z');
   if (options.analemmaIdeal) {
+    let utc = new Date(
+      dayStart + (basis === 'apparent' ? clock - lon * 4 : clock - offset * 60) * 60000,
+    );
     if (basis === 'apparent') {
-      utc = new Date(new Date(date + 'T00:00:00Z').getTime() + (clock - lon * 4) * 60000);
       for (let i = 0; i < 4; i++) {
         const eq = analemmaIdealPosition(utc, options);
-        utc = new Date(
-          new Date(date + 'T00:00:00Z').getTime() + (clock - lon * 4 - eq.eot) * 60000,
-        );
+        utc = new Date(dayStart + (clock - lon * 4 - eq.eot) * 60000);
       }
     }
     const eq = analemmaIdealPosition(utc, options),
       h = solar(lat, eq.dec, 720 + eq.hour * 4);
     return { date, utc, ...eq, alt: h.alt, az: h.az };
   }
-  const eq = sunEquatorial(utc),
-    hour = sunHourAngle(utc, lon),
+  const utc =
+      basis === 'apparent'
+        ? instantUTC(clock, date, lon)
+        : new Date(dayStart + (clock - offset * 60) * 60000),
+    eq = sunEquatorial(utc),
+    hour = sunHourAngle(utc, lon, eq),
     meanMinutes =
       utc.getUTCHours() * 60 +
       utc.getUTCMinutes() +
       utc.getUTCSeconds() / 60 +
       utc.getUTCMilliseconds() / 60000 +
       lon * 4,
-    meanHour = (meanMinutes - 720) / 4;
-  const eot = (((hour - meanHour + 540) % 360) - 180) * 4,
-    observer = new Astronomy.Observer(lat, lon, 0),
-    topo = Astronomy.Equator('Sun', utc, observer, true, true),
-    h = Astronomy.Horizon(utc, observer, topo.ra, topo.dec);
-  return { date, utc, hour, dec: eq.dec, eot, alt: h.altitude, az: h.azimuth };
+    meanHour = (meanMinutes - 720) / 4,
+    eot = (((((hour - meanHour + 180) % 360) + 360) % 360) - 180) * 4,
+    h = skyAtInstant('Sun', utc, lat, lon);
+  return { date, utc, hour, dec: eq.dec, eot, alt: h.alt, az: h.az };
 }
 function analemmaYear(options = state) {
   const year = options.date.slice(0, 4),
@@ -129,7 +133,6 @@ function analemmaSegments(points, panorama) {
     const a = points[i - 1],
       b = points[i],
       delta = ((b.az - a.az + 540) % 360) - 180,
-      az1 = a.az + delta,
       cuts = [0, 1];
     if (a.alt * b.alt < 0) cuts.push(a.alt / (a.alt - b.alt));
     if (panorama && delta !== 0)
@@ -168,7 +171,7 @@ function drawAnalemma() {
     right = w - 20,
     top = 30,
     bottom = h - 42;
-  let project, xy, coords;
+  let project, xy;
   if (dome) {
     const R = Math.min(w * 0.38, h * 0.35) * (state.analemmaZoom ?? 1),
       C = { x: w * 0.5, y: h * 0.52 },
@@ -309,34 +312,53 @@ function drawAnalemma() {
     text(c, sky ? '太阳高度角' : '太阳赤纬', left, 13, '#c6d8eb', 12, 'left');
   }
   const plot = (p) => project(xy(p));
-  coords = points.map(xy);
-  analemmaPlot = { points, coords, project, w, h, tracks, view };
+  analemmaPlot = { points, project, w, h, tracks, view };
   c.save();
   c.lineCap = 'round';
   c.lineJoin = 'round';
   for (const track of [...tracks.slice(1), tracks[0]]) {
+    const width = track.primary ? 2.5 : 1.6,
+      strokeRun = (run, above) => {
+        if (run.length > 1)
+          poly(c, run, above ? track.color : track.color + '77', width, above ? [] : [4, 4]);
+      };
     if (dome || sky) {
+      const map = (p) => (dome ? project(p) : project({ x: p.az, y: p.alt }));
+      let run = [],
+        runAbove = null;
       for (const s of analemmaSegments(track.points, sky)) {
-        const map = (p) => (dome ? project(p) : project({ x: p.az, y: p.alt }));
-        poly(
-          c,
-          [map(s.a), map(s.b)],
-          s.above ? track.color : track.color + '77',
-          track.primary ? 2.5 : 1.6,
-          s.above ? [] : [4, 4],
-        );
+        const pa = map(s.a),
+          pb = map(s.b),
+          last = run.at(-1);
+        if (last && runAbove === s.above && Math.hypot(last.x - pa.x, last.y - pa.y) < 1e-6) {
+          run.push(pb);
+        } else {
+          strokeRun(run, runAbove);
+          run = [pa, pb];
+          runAbove = s.above;
+        }
       }
+      strokeRun(run, runAbove);
     } else {
       const qs = track.points.map(xy);
-      for (let i = 1; i < qs.length; i++)
-        if (Math.abs(qs[i].x - qs[i - 1].x) < 180)
-          poly(
-            c,
-            [project(qs[i - 1]), project(qs[i])],
-            track.points[i].alt >= 0 ? track.color : track.color + '77',
-            track.primary ? 2.5 : 1.6,
-            track.points[i].alt >= 0 ? [] : [4, 4],
-          );
+      let run = [],
+        runAbove = null;
+      for (let i = 1; i < qs.length; i++) {
+        if (Math.abs(qs[i].x - qs[i - 1].x) >= 180) {
+          strokeRun(run, runAbove);
+          run = [];
+          runAbove = null;
+          continue;
+        }
+        const above = track.points[i].alt >= 0;
+        if (run.length && runAbove === above) run.push(project(qs[i]));
+        else {
+          strokeRun(run, runAbove);
+          run = [project(qs[i - 1]), project(qs[i])];
+          runAbove = above;
+        }
+      }
+      strokeRun(run, runAbove);
     }
     const first = track.points[0],
       last = track.points.at(-1);
@@ -663,6 +685,10 @@ function initAnalemma() {
       y = e.clientY - r.top;
     let best = Infinity,
       chosen = null;
+    const center =
+      analemmaPlot.view === 'dome' || analemmaPlot.view === 'sky'
+        ? 0
+        : analemmaPlot.points[Math.floor(analemmaPlot.points.length / 2)].hour;
     for (const track of analemmaPlot.tracks)
       for (const q of track.points) {
         let position;
@@ -670,7 +696,6 @@ function initAnalemma() {
         else if (analemmaPlot.view === 'sky')
           position = analemmaPlot.project({ x: q.az, y: q.alt });
         else {
-          const center = analemmaPlot.points[Math.floor(analemmaPlot.points.length / 2)].hour;
           position = analemmaPlot.project({
             x: center + (((q.hour - center + 540) % 360) - 180),
             y: q.dec,
