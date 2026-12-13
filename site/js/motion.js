@@ -32,6 +32,12 @@ const renderPlaybackTick = () => {
   prepareObservationState();
   syncMotionTarget();
   updateUI();
+  if (state.body === 'moon') {
+    if (typeof updateLunarControls === 'function') updateLunarControls();
+    if (typeof updateWorkspaceUI === 'function') updateWorkspaceUI();
+  } else if (typeof isMoonOverlayActive === 'function' && isMoonOverlayActive()) {
+    if (typeof updateWorkspaceUI === 'function') updateWorkspaceUI();
+  }
   renderTimeWorkbench();
   const skyVisible = elementVisible($('sky'));
   if (state.body === 'sun' && (skyVisible || elementVisible($('shadowMenu')))) updateShadowUI();
