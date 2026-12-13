@@ -6,6 +6,42 @@ function workbenchIsAnalemmaEntry() {
   return document.body.dataset.entryView === 'analemmaPanel';
 }
 let workbenchLastBody = null;
+const wbLastText = new WeakMap();
+const wbLastMaterial = new WeakMap();
+function wbIsEn() {
+  return (window.skyLanguage?.() || document.documentElement.lang || '')
+    .toLowerCase()
+    .startsWith('en');
+}
+function wbSetText(el, text, langKey) {
+  if (!el) return;
+  const key = langKey + '\0' + text;
+  if (wbLastText.get(el) === key) return;
+  wbLastText.set(el, key);
+  if (el.textContent !== text) el.textContent = text;
+}
+function wbSetProp(el, prop, value) {
+  if (el && el[prop] !== value) el[prop] = value;
+}
+function wbSetValue(el, value) {
+  const next = String(value);
+  if (el && el.value !== next) el.value = next;
+}
+function wbSetAttr(el, attr, value) {
+  const next = String(value);
+  if (el && el.getAttribute(attr) !== next) el.setAttribute(attr, next);
+}
+function wbSetData(el, key, value) {
+  const next = String(value);
+  if (el && el.dataset[key] !== next) el.dataset[key] = next;
+}
+function wbSetMaterial(el, value, cacheKey = '') {
+  if (!el) return;
+  const key = cacheKey + '\0' + String(value);
+  if (wbLastMaterial.get(el) === key) return;
+  wbLastMaterial.set(el, key);
+  window.SkyMaterial.setValue(el, value);
+}
 function workbenchBasis() {
   if (workbenchIsAnalemmaEntry()) return 'date';
   return state.body === 'moon'
@@ -72,98 +108,104 @@ function renderTimeWorkbench() {
   if (!root) return;
   const moon = state.body === 'moon',
     ideal = !moon && state.manual,
+    isEn = wbIsEn(),
+    langKey = isEn ? 'en' : 'zh',
     observer =
-      (document.body.dataset.page === 'lab' ||
-        (typeof uiWorkspace !== 'undefined' &&
-          (uiWorkspace?.selected === 'skyPanel' ||
-            window.skyWorkspacePresentation?.visibleIds.has('skyPanel')))) &&
+      typeof uiWorkspace !== 'undefined' &&
+      (uiWorkspace?.selected === 'skyPanel' ||
+        window.skyWorkspacePresentation?.visibleIds.has('skyPanel')) &&
       state.view === 'observer' &&
       (state.body === 'sun' || !uiWorkspace?.moonPhase),
     basis = workbenchBasis(),
     datePanel = $('workbenchDatePanel');
   // Keep Time-of-Day permanently on the left and Date on the right across Sun and Moon.
-  root.dataset.observationBody = state.body;
+  wbSetData(root, 'observationBody', state.body);
   if (workbenchLastBody !== state.body) {
-    $('workbenchMore').open = false;
+    wbSetProp($('workbenchMore'), 'open', false);
     workbenchLastBody = state.body;
   }
-  root.dataset.observer = String(observer);
-  root.dataset.basis = basis;
-  root.dataset.ideal = String(ideal);
-  $('workbenchBearingPanel').hidden = !observer;
-  datePanel.hidden = ideal;
-  $('workbenchDate').disabled = ideal;
-  $('workbenchPrevDate').disabled = ideal || state.date === '1900-01-01';
-  $('workbenchNextDate').disabled = ideal || state.date === '2100-12-31';
+  wbSetData(root, 'observer', observer);
+  wbSetData(root, 'basis', basis);
+  wbSetData(root, 'ideal', ideal);
+  wbSetProp($('workbenchBearingPanel'), 'hidden', !observer);
+  wbSetProp(datePanel, 'hidden', ideal);
+  wbSetProp($('workbenchDate'), 'disabled', ideal);
+  wbSetProp($('workbenchPrevDate'), 'disabled', ideal || state.date === '1900-01-01');
+  wbSetProp($('workbenchNextDate'), 'disabled', ideal || state.date === '2100-12-31');
   if (document.activeElement !== $('workbenchDate'))
-    $('workbenchDate').value = state.date;
-  $('workbenchContext').textContent = moon
-    ? '月球 · ' + (basis === 'date' ? '日期变化' : '一天内的时间变化')
-    : ideal
-      ? '太阳 · 理想实验'
-      : basis === 'date'
-        ? '太阳 · 日期变化'
-        : '太阳 · 一天内的时间变化';
-  window.SkyMaterial.setValue($('workbenchBasis'), basis);
-  $('workbenchBasis').querySelector('[value="date"]').disabled = ideal;
+    wbSetValue($('workbenchDate'), state.date);
   const analemmaPage = workbenchIsAnalemmaEntry(),
     clock = analemmaPage ? state.analemmaClock : state.time;
-  $('workbenchClockLabel').textContent =
-    basis === 'date' && !(moon && elementVisible($('phaseOrbit')))
+  const contextText = analemmaPage
+    ? '日行迹 · 全年同一时刻'
+    : document.body.dataset.page === 'sundial'
+      ? '日晷 · ' + (basis === 'date' ? '固定时刻比较日期' : '一天内的影子变化')
+      : moon
+        ? '月球 · ' + (basis === 'date' ? '日期变化' : '一天内的时间变化')
+        : ideal
+          ? '太阳 · 理想实验'
+          : basis === 'date'
+            ? '太阳 · 日期变化'
+            : '太阳 · 一天内的时间变化';
+  wbSetText($('workbenchContext'), contextText, langKey);
+  const basisEl = $('workbenchBasis');
+  wbSetMaterial(basisEl, basis);
+  wbSetProp(basisEl.querySelector('[value="date"]'), 'disabled', ideal);
+  wbSetProp(basisEl, 'disabled', analemmaPage);
+  const clockLabelText = analemmaPage
+    ? '固定观测时刻 · ' + (state.analemmaBasis === 'clock' ? '钟表时' : '真太阳时')
+    : basis === 'date' && !(moon && elementVisible($('phaseOrbit')))
       ? '固定观测时刻 · 当地真太阳时'
       : '观测时刻 · 当地真太阳时';
-  $('workbenchClockText').textContent = hhmm(clock, true);
-  $('workbenchClockText').hidden = clock < 1440;
-  $('workbenchClockInput').hidden = clock >= 1440;
-  const max = workbenchTimeMax();
-  $('workbenchTime').max = max;
-  $('workbenchTime').value = clock;
-  $('workbenchTime').setAttribute('aria-valuetext', hhmm(clock, true) + ' 当地真太阳时');
+  wbSetText($('workbenchClockLabel'), clockLabelText, langKey);
+  const clockDisplay = hhmm(clock, true);
+  wbSetText($('workbenchClockText'), clockDisplay, langKey);
+  wbSetProp($('workbenchClockText'), 'hidden', clock < 1440);
+  wbSetProp($('workbenchClockInput'), 'hidden', clock >= 1440);
+  const max = workbenchTimeMax(),
+    timeSlider = $('workbenchTime');
+  wbSetProp(timeSlider, 'max', String(max));
+  wbSetValue(timeSlider, clock);
+  wbSetAttr(timeSlider, 'aria-valuetext', clockDisplay + ' 当地真太阳时');
   if (document.activeElement !== $('workbenchClockInput'))
-    $('workbenchClockInput').value = clock >= 1440 ? '' : hhmm(Math.floor(clock));
-  $('workbenchTimeBack').disabled = clock <= 0;
-  $('workbenchTimeForward').disabled = clock >= max;
-  if (analemmaPage)
-    $('workbenchClockLabel').textContent =
-      '固定观测时刻 · ' + (state.analemmaBasis === 'clock' ? '钟表时' : '真太阳时');
-  $('workbenchMonthTools').hidden = !moon;
+    wbSetValue($('workbenchClockInput'), clock >= 1440 ? '' : hhmm(Math.floor(clock)));
+  wbSetProp($('workbenchTimeBack'), 'disabled', clock <= 0);
+  wbSetProp($('workbenchTimeForward'), 'disabled', clock >= max);
+  wbSetProp($('workbenchMonthTools'), 'hidden', !moon);
   if (document.activeElement !== $('workbenchMonth'))
-    $('workbenchMonth').value = state.date.slice(0, 7);
-  $('workbenchPrevMonth').disabled = state.date.slice(0, 7) === '1900-01';
-  $('workbenchNextMonth').disabled = state.date.slice(0, 7) === '2100-12';
-  $('workbenchBearing').value = state.observerAz ?? 180;
-  $('workbenchBearingText').textContent =
-    Math.round(state.observerAz ?? 180) + '° · ' + heading(state.observerAz ?? 180);
+    wbSetValue($('workbenchMonth'), state.date.slice(0, 7));
+  wbSetProp($('workbenchPrevMonth'), 'disabled', state.date.slice(0, 7) === '1900-01');
+  wbSetProp($('workbenchNextMonth'), 'disabled', state.date.slice(0, 7) === '2100-12');
+  const observerAz = state.observerAz ?? 180;
+  wbSetValue($('workbenchBearing'), observerAz);
+  wbSetText(
+    $('workbenchBearingText'),
+    Math.round(observerAz) + '° · ' + heading(observerAz),
+    langKey,
+  );
   const year = Number(state.date.slice(0, 4)),
     span = moon ? monthDays(state.date) : yearLength(year),
-    selected = moon ? Number(state.date.slice(8)) : yearDay(state.date);
-  $('workbenchDay').max = span;
-  $('workbenchDay').value = selected;
-  $('workbenchDay').setAttribute('aria-valuetext', state.date);
-  $('workbenchDayLabel').textContent = moon ? '日期 · 本月' : '日期 · 本年';
-  $('workbenchDayText').textContent = state.date.slice(5).replace('-', '月') + '日';
-  const isEnScale = (document.documentElement.lang || '').toLowerCase().startsWith('en');
-  $('workbenchDayStart').textContent = moon
-    ? isEnScale
-      ? 'Day 1'
-      : '1日'
-    : isEnScale
-      ? 'Jan'
-      : '1月';
-  $('workbenchDayMiddle').textContent = moon
-    ? isEnScale
-      ? 'Day ' + Math.ceil(span / 2)
-      : Math.ceil(span / 2) + '日'
-    : isEnScale
-      ? 'Jul'
-      : '7月';
-  $('workbenchDayEnd').textContent = moon
-    ? isEnScale
-      ? 'Day ' + span
-      : span + '日'
-    : isEnScale
-      ? 'Dec'
-      : '12月';
+    selected = moon ? Number(state.date.slice(8)) : yearDay(state.date),
+    daySlider = $('workbenchDay');
+  wbSetProp(daySlider, 'max', String(span));
+  wbSetValue(daySlider, selected);
+  wbSetAttr(daySlider, 'aria-valuetext', state.date);
+  wbSetText($('workbenchDayLabel'), moon ? '日期 · 本月' : '日期 · 本年', langKey);
+  wbSetText($('workbenchDayText'), state.date.slice(5).replace('-', '月') + '日', langKey);
+  for (const [id, text] of [
+    ['workbenchDayStart', moon ? (isEn ? 'Day 1' : '1日') : isEn ? 'Jan' : '1月'],
+    [
+      'workbenchDayMiddle',
+      moon ? (isEn ? 'Day ' + Math.ceil(span / 2) : Math.ceil(span / 2) + '日') : isEn ? 'Jul' : '7月',
+    ],
+    ['workbenchDayEnd', moon ? (isEn ? 'Day ' + span : span + '日') : isEn ? 'Dec' : '12月'],
+  ]) {
+    const el = $(id);
+    if (el) {
+      if (el.dataset.i18nSkip === undefined) el.dataset.i18nSkip = '';
+      if (el.textContent !== text) el.textContent = text;
+    }
+  }
   const rate = $('workbenchSpeed'),
     rateKey = basis + ':' + state.body,
     choices =
@@ -194,12 +236,23 @@ function renderTimeWorkbench() {
       }),
     );
     rate.dataset.key = rateKey;
+    wbLastMaterial.delete(rate);
   }
-  window.SkyMaterial.setValue(rate, basis === 'day' ? state.speed : moon ? state.daysRate : state.solarDateRate);
-  $('workbenchLoop').checked =
-    basis === 'day' ? state.loop : moon ? state.monthLoop : state.solarDateLoop;
-  $('workbenchLoopLabel').textContent =
-    basis === 'day' ? '循环当天' : moon ? '循环本月' : '循环本年';
+  wbSetMaterial(
+    rate,
+    basis === 'day' ? state.speed : moon ? state.daysRate : state.solarDateRate,
+    rateKey,
+  );
+  wbSetProp(
+    $('workbenchLoop'),
+    'checked',
+    basis === 'day' ? state.loop : moon ? state.monthLoop : state.solarDateLoop,
+  );
+  wbSetText(
+    $('workbenchLoopLabel'),
+    basis === 'day' ? '循环当天' : moon ? '循环本月' : '循环本年',
+    langKey,
+  );
   const playLabel = analemmaPage
     ? analemmaPlaying
       ? '⏸ 暂停'
@@ -215,27 +268,21 @@ function renderTimeWorkbench() {
   const displayPlayLabel = (
     window.skyTranslate ? window.skyTranslate(playLabel) : playLabel
   ).replace(/^[▶⏸]\s*/, '');
-  if ($('workbenchPlay').textContent !== displayPlayLabel)
-    $('workbenchPlay').textContent = displayPlayLabel;
+  const playBtn = $('workbenchPlay');
+  if (playBtn.textContent !== displayPlayLabel) playBtn.textContent = displayPlayLabel;
   const isPlaying = workbenchIsPlaying();
-  $('workbenchPlay').setAttribute('aria-pressed', String(isPlaying));
-  $('workbenchPlay').dataset.playing = String(isPlaying);
-  $('workbenchPlay').setAttribute('aria-label', displayPlayLabel);
-  $('workbenchPlay').title = displayPlayLabel;
-  $('workbenchHint').textContent = ideal
-    ? '日期不参与理想实验；拖动时刻观察太阳与日影。'
-    : basis === 'date'
-      ? '日期播放保持观测时刻不变；拖动时刻滑块可随时调整这个固定时刻。'
-      : '时刻播放保持日期不变；日期可用日历或日期滑块单独选择。';
-  if (document.body.dataset.page === 'sundial')
-    $('workbenchContext').textContent =
-      '日晷 · ' + (basis === 'date' ? '固定时刻比较日期' : '一天内的影子变化');
-  if (analemmaPage) {
-    $('workbenchContext').textContent = '日行迹 · 全年同一时刻';
-    $('workbenchBasis').disabled = true;
-    $('workbenchHint').textContent =
-      '逐日播放为 20 天/秒；时刻采用上方选择的时间依据，独立于主实验台。';
-  }
+  wbSetAttr(playBtn, 'aria-pressed', isPlaying);
+  wbSetData(playBtn, 'playing', isPlaying);
+  wbSetAttr(playBtn, 'aria-label', displayPlayLabel);
+  wbSetProp(playBtn, 'title', displayPlayLabel);
+  const hintText = analemmaPage
+    ? '逐日播放为 20 天/秒；时刻采用上方选择的时间依据，独立于主实验台。'
+    : ideal
+      ? '日期不参与理想实验；拖动时刻观察太阳与日影。'
+      : basis === 'date'
+        ? '日期播放保持观测时刻不变；拖动时刻滑块可随时调整这个固定时刻。'
+        : '时刻播放保持日期不变；日期可用日历或日期滑块单独选择。';
+  wbSetText($('workbenchHint'), hintText, langKey);
   const day = bodyDay();
   for (const [suffix, key] of [
     ['Rise', 'rise'],
@@ -245,21 +292,18 @@ function renderTimeWorkbench() {
     const b = $('workbench' + suffix),
       time = day[key];
     if (!b) continue;
-    b.disabled = time === null;
-    b.textContent =
-      (key === 'rise'
-        ? moon
-          ? '月出'
-          : '日出'
-        : key === 'set'
-          ? moon
-            ? '月落'
-            : '日落'
-          : moon
-            ? '最高'
-            : '正午') +
-      ' ' +
-      (time === null ? '—' : hhmm(time, true));
+    wbSetProp(b, 'disabled', time === null);
+    const timeText = time === null ? '—' : hhmm(time, true);
+    if (key === 'peak') {
+      if (b.dataset.i18nSkip === undefined) b.dataset.i18nSkip = '';
+      const label = moon ? (isEn ? 'Peak' : '最高') : isEn ? 'Noon' : '正午';
+      const next = label + ' ' + timeText;
+      if (b.textContent !== next) b.textContent = next;
+    } else {
+      const label =
+        key === 'rise' ? (moon ? '月出' : '日出') : moon ? '月落' : '日落';
+      wbSetText(b, label + ' ' + timeText, langKey);
+    }
   }
 }
 function initTimeWorkbench() {
@@ -386,5 +430,6 @@ function initTimeWorkbench() {
         Math.ceil(h + 24) + 'px',
       );
   });
+  document.addEventListener('skymotion:language', renderTimeWorkbench);
   resize.observe($('timeWorkbench'));
 }

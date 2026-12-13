@@ -1,6 +1,6 @@
 /** Transfer edit intent once on internal navigation; refreshing stays in normal mode. */
 (() => {
-  if(!['lab','diagrams'].includes(document.body.dataset.page))return;
+  if(document.body.dataset.page!=='diagrams')return;
   const key='sky-customization-next-page';
   // GPT Site redirects static filenames to clean URLs. Treat both as one route.
   const route=path=>typeof path==='string'?path.replace(/\.html$/,'').replace(/\/$/,''):'';

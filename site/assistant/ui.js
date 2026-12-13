@@ -1,4 +1,4 @@
-/* One shared, preloaded, read-only search. Questions stay in this page's memory. */
+/* One shared, lazy-loaded, read-only search. Questions stay in this page's memory. */
 (() => {
   const isEmbedded = () => {
     if (document.body?.dataset.embedded === 'true') return true;
@@ -73,8 +73,21 @@
   let loadPromise,
     lastDiagnostic = null,
     pendingQuestion = '';
+  let prepareStarted = false;
+  function ensurePrepared() {
+    if (prepareStarted) return;
+    prepareStarted = true;
+    loading()
+      .then(() => runtime.prepare())
+      .catch(() => {
+        prepareStarted = false;
+      });
+  }
   // Opt-in developer inspection only; no questions are logged or persisted.
-  window.SkyAssistantDebug = Object.freeze({ getLast: () => structuredClone(lastDiagnostic) });
+  window.SkyAssistantDebug = Object.freeze({
+    getLast: () => structuredClone(lastDiagnostic),
+    prepare: () => loading().then(() => runtime.prepare()),
+  });
   function loading() {
     runtimePromise ||= import(runtimeUrl.href)
       .then((module) => module.createRuntime(script.src))
@@ -391,7 +404,9 @@
       }
     }
   };
+  input.addEventListener('focus', ensurePrepared, { once: true });
   input.addEventListener('input', () => {
+    ensurePrepared();
     input.style.height = 'auto';
     input.style.height = Math.min(96, input.scrollHeight) + 'px';
   });
@@ -405,6 +420,7 @@
     dialog.showModal();
     title.focus();
     launch.setAttribute('aria-expanded', 'true');
+    ensurePrepared();
   };
   close.onclick = () => dialog.close();
   dialog.addEventListener('close', () => {
@@ -460,7 +476,4 @@
   addEventListener('space:layout', mountLauncher);
   mountLauncher();
   render();
-  loading()
-    .then(() => runtime.prepare())
-    .catch(() => {});
 })();

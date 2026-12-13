@@ -32,7 +32,7 @@
     appearance:['theme','nightStart','nightEnd','pureBlack','palette','primary','surfaceMode','surfaceColor','canvasMode','canvasColor','contrast'],
     reading:['uiScale','readingScale','leading','width','language'],layout:['density'],
     animation:['motion','welcomeMotion','smoothScroll'],space:['orbits','names','stars','quality'],
-    operation:['zoom','rememberRail'],data:[]};
+    operation:['zoom'],data:[]};
   const subscribers = new Set(), motionListeners = new Set();
   const systemDark = matchMedia('(prefers-color-scheme: dark)'), systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let storageOK = true, dialog, launcher, message, pendingImport = null, pendingReset = null, activeGroup = 'appearance', syncNavFade = null;
@@ -244,7 +244,7 @@
     readingScale:['文档字号','Document text size'],leading:['文档行距','Document line spacing'],width:['文档正文宽度','Document width'],language:['语言','Language'],
     density:['界面密度','Interface density'],motion:['减少动画','Reduced motion'],welcomeMotion:['欢迎页背景动效','Welcome background motion'],
     smoothScroll:['平滑滚动','Smooth scrolling'],orbits:['轨道线','Orbit lines'],names:['天体名称','Body labels'],stars:['背景星点','Background stars'],
-    quality:['渲染质量','Rendering quality'],zoom:['三维缩放灵敏度','3D zoom sensitivity'],rememberRail:['记住桌面侧栏状态','Remember desktop sidebar']};
+    quality:['渲染质量','Rendering quality'],zoom:['三维缩放灵敏度','3D zoom sensitivity']};
   const values={theme:['跟随主题','Follow theme'],light:['浅色','Light'],dark:['深色','Dark'],system:['跟随系统','System'],schedule:['定时','Scheduled'],sage:['星海青','Celestial Teal'],blue:['松林青','Observatory Pine'],gray:['星岩灰','Lunar Slate'],custom:['自选','Custom'],standard:['标准','Standard'],high:['增强／高','High'],low:['低／省电','Low'],loose:['宽松','Relaxed'],narrow:['窄','Narrow'],wide:['宽','Wide'],compact:['紧凑','Compact'],reduce:['减少','Reduce'],zh:['中文','中文'],en:['English','English']};
   const copy = pair=>t(...pair);
   let confirmation, confirmTrigger;
