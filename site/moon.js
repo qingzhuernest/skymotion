@@ -14,7 +14,8 @@ function sunEquatorial(t) {
 }
 function sunHourAngle(t, lon) {
   return (
-    ((15 * (Astronomy.SiderealTime(t) + lon / 15 - sunEquatorial(t).ra) + 540) % 360) -
+    ((((15 * (Astronomy.SiderealTime(t) + lon / 15 - sunEquatorial(t).ra) + 540) % 360) + 360) %
+      360) -
     180
   );
 }
@@ -37,8 +38,30 @@ function instantUTC(time = state.time, date = state.date, lon = state.lon) {
   }
   return t;
 }
-function skyRaw(body, time, date, lat, lon) {
-  const t = instantUTC(time, date, lon),
+function solarDateFromUTC(instant, lon) {
+  const t = instant instanceof Date ? instant : new Date(instant),
+    ms = t.getTime();
+  if (!Number.isFinite(ms)) return null;
+  const time = 720 + 4 * sunHourAngle(t, lon),
+    estimate = new Date(ms + lon * 240000).toISOString().slice(0, 10),
+    validDate = (date) =>
+      typeof SkyMotionSession !== 'undefined' && SkyMotionSession?.validDate
+        ? SkyMotionSession.validDate(date)
+        : date >= '1900-01-01' && date <= '2100-12-31';
+  let best = null;
+  for (const offset of [0, -1, 1]) {
+    const d = new Date(estimate + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + offset);
+    const date = d.toISOString().slice(0, 10);
+    if (!validDate(date)) continue;
+    const error = Math.abs(instantUTC(time, date, lon).getTime() - ms);
+    if (!best || error < best.error) best = { date, time, error };
+    if (error < 2) return best;
+  }
+  return best && best.error < 1000 ? best : null;
+}
+function skyAtInstant(body, instant, lat, lon) {
+  const t = instant instanceof Date ? instant : new Date(instant),
     observer = new Astronomy.Observer(lat, lon, 0),
     eq = Astronomy.Equator(body, t, observer, true, true),
     h = Astronomy.Horizon(t, observer, eq.ra, eq.dec),
@@ -51,6 +74,9 @@ function skyRaw(body, time, date, lat, lon) {
     alt: h.altitude,
     az: h.azimuth,
   };
+}
+function skyRaw(body, time, date, lat, lon) {
+  return skyAtInstant(body, instantUTC(time, date, lon), lat, lon);
 }
 function refineExtremum(body, left, right, max) {
   for (let i = 0; i < 24; i++) {
@@ -254,12 +280,8 @@ function seasonDate(angle, month) {
       new Date(year + '-' + String(month).padStart(2, '0') + '-01T00:00:00Z'),
       35,
     );
-  const utc = event.date,
-    utcMinutes = utc.getUTCHours() * 60 + utc.getUTCMinutes() + utc.getUTCSeconds() / 60,
-    meanHour = (utcMinutes + state.lon * 4 - 720) / 4,
-    equation = (((sunHourAngle(utc, state.lon) - meanHour + 540) % 360) - 180) * 4,
-    mean = new Date(utc.getTime() + (state.lon * 4 + equation) * 60000);
-  const value = mean.toISOString().slice(0, 10);
+  const clock = solarDateFromUTC(event.date, state.lon),
+    value = clock ? clock.date : event.date.toISOString().slice(0, 10);
   if (seasonCache.size > 64) seasonCache.clear();
   seasonCache.set(key, value);
   return value;
@@ -368,10 +390,7 @@ function drawPhasePanel() {
   if (!w || !h) return;
   const center = { x: w * 0.37, y: h * 0.5 },
     sunX = w - 54;
-  const r = Math.max(
-    12,
-    Math.min(w * 0.27, Math.max(12, (h - 128) * 0.5), sunX - center.x - 32),
-  );
+  const r = Math.max(12, Math.min(w * 0.27, (h - 128) * 0.5, sunX - center.x - 32));
   text(c, '北黄极上方俯视', w / 2, center.y - r - 46, '#b6c8dc', 11);
   text(c, '尺寸与距离为示意', w / 2, center.y - r - 30, '#b6c8dc', 10);
   // Parallel rays are a local approximation of the distant Sun, not convergent beams.
@@ -444,9 +463,8 @@ function drawPhasePanel() {
     c.beginPath();
     c.arc(x, y, 4, 0, Math.PI * 2);
     c.stroke();
-    const tx = angle === 0 ? x : angle === 180 ? x : x,
-      ty = angle === 0 || angle === 180 ? y + 22 : angle === 90 ? y - 14 : y + 15;
-    text(c, label, tx, ty, '#899fb9', 11);
+    const ty = angle === 0 || angle === 180 ? y + 22 : angle === 90 ? y - 14 : y + 15;
+    text(c, label, x, ty, '#899fb9', 11);
   }
   const a = phase.angle * rad,
     x = center.x + r * Math.cos(a),
@@ -521,21 +539,10 @@ function initPhaseInteraction() {
       drag.originUTC.getTime() + (drag.travel / 360) * 29.530588 * 86400000;
     const event = Astronomy.SearchMoonPhase(angle, new Date(estimate - 4 * 86400000), 8);
     if (!event) return;
-    const utc = event.date,
-      hourAngle = sunHourAngle(utc, state.lon);
-    const utcMinutes =
-      utc.getUTCHours() * 60 +
-      utc.getUTCMinutes() +
-      utc.getUTCSeconds() / 60 +
-      utc.getUTCMilliseconds() / 60000;
-    const meanHour = (utcMinutes + state.lon * 4 - 720) / 4;
-    const equationMinutes = (((hourAngle - meanHour + 540) % 360) - 180) * 4;
-    const localDate = new Date(utc.getTime() + (state.lon * 4 + equationMinutes) * 60000)
-      .toISOString()
-      .slice(0, 10);
-    if (localDate < '1900-01-01' || localDate > '2100-12-31') return;
-    state.date = localDate;
-    state.time = clamp(720 + hourAngle * 4, 0, 1440);
+    const clock = solarDateFromUTC(event.date, state.lon);
+    if (!clock) return;
+    state.date = clock.date;
+    state.time = clamp(clock.time, 0, 1440);
     state.manual = false;
     motionTransition = null;
     // Let the shared scheduler paint once after this coalesced input update.

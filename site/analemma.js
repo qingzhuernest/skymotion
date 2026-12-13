@@ -66,11 +66,9 @@ function analemmaSample(date, options = state) {
       utc.getUTCMilliseconds() / 60000 +
       lon * 4,
     meanHour = (meanMinutes - 720) / 4;
-  const eot = (((hour - meanHour + 540) % 360) - 180) * 4,
-    observer = new Astronomy.Observer(lat, lon, 0),
-    topo = Astronomy.Equator('Sun', utc, observer, true, true),
-    h = Astronomy.Horizon(utc, observer, topo.ra, topo.dec);
-  return { date, utc, hour, dec: eq.dec, eot, alt: h.altitude, az: h.azimuth };
+  const eot = (((((hour - meanHour + 540) % 360) + 360) % 360) - 180) * 4,
+    h = skyAtInstant('Sun', utc, lat, lon);
+  return { date, utc, hour, dec: eq.dec, eot, alt: h.alt, az: h.az };
 }
 function analemmaYear(options = state) {
   const year = options.date.slice(0, 4),
@@ -129,7 +127,6 @@ function analemmaSegments(points, panorama) {
     const a = points[i - 1],
       b = points[i],
       delta = ((b.az - a.az + 540) % 360) - 180,
-      az1 = a.az + delta,
       cuts = [0, 1];
     if (a.alt * b.alt < 0) cuts.push(a.alt / (a.alt - b.alt));
     if (panorama && delta !== 0)

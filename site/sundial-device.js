@@ -145,7 +145,8 @@ function drawSundialDevice(kind, model) {
     shadowAnnotation = { end, label: outside ? '影子延伸至盘外' : '影尖' };
     c.restore();
   }
-  const needle = project(local(device.needle));
+  const needleLocal = local(device.needle),
+    needle = project(needleLocal);
   c.save();
   c.lineCap = 'round';
   poly(c, [center, needle], '#163c39', 6);
@@ -158,9 +159,9 @@ function drawSundialDevice(kind, model) {
   if (model.daylight && device.available) {
     const sunLocal = local(model.position),
       start = project({
-        u: local(device.needle).u + sunLocal.u * 0.15,
-        v: local(device.needle).v + sunLocal.v * 0.15,
-        n: local(device.needle).n + sunLocal.n * 0.15,
+        u: needleLocal.u + sunLocal.u * 0.15,
+        v: needleLocal.v + sunLocal.v * 0.15,
+        n: needleLocal.n + sunLocal.n * 0.15,
       });
     poly(c, [start, needle], '#bf852eaa', 1.5, [4, 3]);
     if (h >= 180)
@@ -220,6 +221,14 @@ function sundialSetTime(time) {
   state.time = clamp(time, 0, workbenchTimeMax());
   schedule();
 }
+function sundialUVToMinutes(kind, model, u, v) {
+  if (Math.hypot(u, v) < 0.025) return null;
+  const angle =
+    kind === 'horizontal'
+      ? Math.atan2(u / Math.abs(Math.sin(model.phi)), v / model.hemisphere)
+      : Math.atan2(u / model.equatorial.face, v);
+  return Math.round((((720 + angle * deg * 4) % 1440) + 1440) % 1440);
+}
 function sundialDragTime(kind, x, y) {
   const plot = sundialPlots.get(kind);
   if (!plot?.frame) return null;
@@ -232,29 +241,20 @@ function sundialDragTime(kind, x, y) {
     ay = a.y - o.y,
     bx = b.x - o.x,
     by = b.y - o.y,
-    det = ax * by - ay * bx,
-    dx = x - o.x,
+    det = ax * by - ay * bx;
+  if (Math.abs(det) < 1e-12) return null;
+  const dx = x - o.x,
     dy = y - o.y,
     u = (dx * by - dy * bx) / det,
     v = (ax * dy - ay * dx) / det;
-  if (Math.hypot(u, v) < 0.025) return null;
-  const H =
-    kind === 'horizontal'
-      ? Math.atan2(u / Math.abs(Math.sin(model.phi)), v / model.hemisphere)
-      : Math.atan2(u / model.equatorial.face, v);
-  return Math.round((((720 + H * deg * 4) % 1440) + 1440) % 1440);
+  return sundialUVToMinutes(kind, model, u, v);
 }
 function sundialPlateDragTime(kind, x, y) {
   const plot = sundialPlots.get(kind);
   if (!plot?.center || (kind === 'horizontal' && plot.model.horizontal.degenerate)) return null;
   const u = ((x - plot.center.x) * sundialRadius) / plot.R,
     v = ((plot.center.y - y) * sundialRadius) / plot.R;
-  if (Math.hypot(u, v) < 0.025) return null;
-  const angle =
-    kind === 'horizontal'
-      ? Math.atan2(u / Math.abs(Math.sin(plot.model.phi)), v / plot.model.hemisphere)
-      : Math.atan2(u / plot.model.equatorial.face, v);
-  return Math.round((((720 + angle * deg * 4) % 1440) + 1440) % 1440);
+  return sundialUVToMinutes(kind, plot.model, u, v);
 }
 function initSundialDevice() {
   const panel = $('sundialPanel');

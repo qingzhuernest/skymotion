@@ -32,26 +32,10 @@ function clipShadowSegment(a, b, radius) {
   const at = (f) => ({ x: a.x + f * dx, y: 0, z: a.z + f * dz, t: a.t + (b.t - a.t) * f });
   return { a: at(start), b: at(end), start, end };
 }
-function shadowTipSegments() {
-  const radius = shadowGroundRadius(),
-    key = [
-      state.manual ? 'ideal' : 'date',
-      state.manual ? state.dec : state.date,
-      state.lat,
-      state.manual ? '' : state.lon,
-      state.height,
-      radius,
-    ].join(':');
-  if (shadowTraceCache.has(key)) return shadowTraceCache.get(key);
-  const groups = [],
-    samples = [];
+function clippedShadowGroups(tips, radius) {
+  const groups = [];
   let previous = null;
-  for (let t = 0; t <= 1440; t += 2) {
-    const p = shadowTip(bodyPosition(t));
-    if (p) {
-      p.t = t;
-      samples.push(p);
-    }
+  for (const p of tips) {
     if (p && previous) {
       const cut = clipShadowSegment(previous, p, radius);
       if (cut) {
@@ -69,7 +53,30 @@ function shadowTipSegments() {
     }
     previous = p;
   }
-  const result = { groups, samples, radius };
+  return groups;
+}
+function shadowTipSegments() {
+  const radius = shadowGroundRadius(),
+    key = [
+      state.manual ? 'ideal' : 'date',
+      state.manual ? state.dec : state.date,
+      state.lat,
+      state.manual ? '' : state.lon,
+      state.height,
+      radius,
+    ].join(':');
+  if (shadowTraceCache.has(key)) return shadowTraceCache.get(key);
+  const tips = [],
+    samples = [];
+  for (let t = 0; t <= 1440; t += 2) {
+    const p = shadowTip(bodyPosition(t));
+    if (p) {
+      p.t = t;
+      samples.push(p);
+    }
+    tips.push(p);
+  }
+  const result = { groups: clippedShadowGroups(tips, radius), samples, radius };
   if (shadowTraceCache.size >= 12) shadowTraceCache.delete(shadowTraceCache.keys().next().value);
   shadowTraceCache.set(key, result);
   return result;
@@ -102,7 +109,7 @@ function drawShadowTrace(c, project, radius) {
   }
   c.restore();
   if (!data.groups.length) {
-    const box = $('sky').getBoundingClientRect();
+    const box = c.canvas.getBoundingClientRect();
     text(
       c,
       data.samples.length ? '影迹在圆外，可减小放大倍数' : '当天无有限直射日影',
@@ -114,7 +121,7 @@ function drawShadowTrace(c, project, radius) {
   }
   shadowPlot = { points: clickable };
 }
-function drawCurrentShadow(c, project, position, radius) {
+function drawCurrentShadow(c, project, position, radius, view = state.view) {
   const tip = shadowTip(position);
   if (!tip) return;
   const origin = project({ x: 0, y: 0, z: 0 }),
@@ -148,7 +155,7 @@ function drawCurrentShadow(c, project, position, radius) {
     c.arc(end.x, end.y, 5.5, 0, Math.PI * 2);
     c.fill();
     c.stroke();
-    if (state.view === 'top' && tip.length / radius > 0.12)
+    if (view === 'top' && tip.length / radius > 0.12)
       text(c, tip.length.toFixed(2) + ' m', end.x + 10, end.y + 13, '#ffe1a0', 12, 'left');
   }
   c.restore();

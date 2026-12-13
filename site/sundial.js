@@ -216,7 +216,7 @@ function drawSundial(kind, model) {
         major = hour % 3 === 0;
       poly(c, [inner, outer], lit ? '#96774799' : '#b6ad9c55', major ? 1.3 : 0.7);
       const label = { x: center.x + ray.x * R * 0.83, y: center.y - ray.v * R * 0.83 };
-      if (major && (Math.abs(model.latitude) >= 10 || kind === 'equatorial' || hour % 6 === 0))
+      if (major && (Math.abs(model.latitude) > 10 || kind === 'equatorial' || hour % 6 === 0))
         text(c, String(hour).padStart(2, '0'), label.x, label.y, lit ? '#665332' : '#aa9d84', 11);
       ticks.push({ ...outer, time: hour * 60 });
     }

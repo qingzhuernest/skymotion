@@ -73,14 +73,15 @@ function annualSolarPosition(fraction) {
   return mixDirection(points[i], points[i + 1], index - i);
 }
 function drawAnnualSolarTrail(c, project, w, h, camera) {
-  const key = [annualSolarKey(), state.view, w, h, camera.yaw, camera.pitch, camera.zoom].join(':');
+  const view = camera?.view ?? state.view,
+    key = [annualSolarKey(), view, w, h, camera.yaw, camera.pitch, camera.zoom].join(':');
   if (annualSolarProjection?.key !== key)
     annualSolarProjection = {
       key,
       segments: skyTrackSegments(
         (t) => annualSolarPosition(t / 1440),
         project,
-        state.view === 'horizon',
+        view === 'horizon',
         40,
         w - 40,
       ),
@@ -102,27 +103,14 @@ function annualShadowSegments(radius = shadowGroundRadius()) {
   const key = [annualSolarKey(), state.height, radius].join(':');
   if (annualShadowGeometry?.key === key) return annualShadowGeometry.data;
   const points = annualSolarSamples(),
-    groups = [];
-  let previous = null;
-  for (let i = 0; i < points.length; i++) {
-    const q = shadowTip(points[i]);
-    if (q) q.t = i;
-    if (q && previous) {
-      const clipped = clipShadowSegment(previous, q, radius);
-      if (clipped) {
-        const last = groups.at(-1),
-          end = last?.points.at(-1);
-        if (
-          last &&
-          Math.hypot(end.x - clipped.a.x, end.z - clipped.a.z) < 1e-7 &&
-          Math.abs(end.t - clipped.a.t) < 1e-7
-        )
-          last.points.push(clipped.b);
-        else groups.push({ points: [clipped.a, clipped.b] });
-      }
-    }
-    previous = q;
-  }
+    groups = clippedShadowGroups(
+      points.map((p, i) => {
+        const q = shadowTip(p);
+        if (q) q.t = i;
+        return q;
+      }),
+      radius,
+    );
   const data = { points, groups, radius };
   annualShadowGeometry = { key, data };
   return data;
@@ -253,7 +241,7 @@ function renderSolarDateUI() {
     ' · 太阳高度 ' +
     s.alt.toFixed(2) +
     '° · ' +
-    (Math.abs(state.lat) > 89.99999999 || s.alt > 89.99
+    (Math.abs(state.lat) > 89.99999999 || Math.abs(s.alt) > 89.99
       ? '方位按特殊位置判读'
       : '方位 ' + s.az.toFixed(2) + '°') +
     ' · ' +

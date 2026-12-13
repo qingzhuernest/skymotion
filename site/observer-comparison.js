@@ -12,28 +12,13 @@
     cache.set(key, value);
     return value;
   }
-  function at(instant, lat, lon) {
-    const date = new Date(instant),
-      observer = new Astronomy.Observer(lat, lon, 0),
-      eq = Astronomy.Equator('Sun', date, observer, true, true),
-      h = Astronomy.Horizon(date, observer, eq.ra, eq.dec),
-      a = h.altitude * R,
-      z = h.azimuth * R;
-    return {
-      alt: h.altitude,
-      az: h.azimuth,
-      x: Math.cos(a) * Math.sin(z),
-      y: Math.sin(a),
-      z: Math.cos(a) * Math.cos(z),
-    };
-  }
   function basis() {
     return !state.manual && state.observerTimeBasis === 'utc' ? 'utc' : 'solar';
   }
   function sample(o, time = state.time) {
     if (state.manual) return solar(o.lat, state.dec, time);
     return basis() === 'utc'
-      ? at(instantUTC(time, state.date, state.lon).getTime(), o.lat, o.lon)
+      ? skyAtInstant('Sun', instantUTC(time, state.date, state.lon), o.lat, o.lon)
       : skyRaw('Sun', time, state.date, o.lat, o.lon);
   }
   const siteColors = new Map();
@@ -48,7 +33,7 @@
   }
   function enabled() {
     return (
-      ['lab', 'diagrams'].includes(document.body.dataset.page) &&
+      document.body.dataset.page === 'diagrams' &&
       state.body === 'sun' &&
       window.SkyCustomization?.active === true
     );
@@ -284,14 +269,20 @@
           }
         } else if (m.type === 'geometry') geometryRay(c, m, o, true);
         else {
-          const ps = points(o);
-          for (let i = 1; i < ps.length; i++)
-            stroke(
-              c,
-              [m.projectSky(ps[i - 1]), m.projectSky(ps[i])],
-              o.color,
-              ps[i].alt < 0 ? [3, 4] : [],
-            );
+          const ps = points(o),
+            projected = ps.map((p) => m.projectSky(p));
+          let run = [projected[0]],
+            runBelow = null;
+          for (let i = 1; i < ps.length; i++) {
+            const below = ps[i].alt < 0;
+            if (runBelow !== null && below !== runBelow) {
+              stroke(c, run, o.color, runBelow ? [3, 4] : []);
+              run = [projected[i - 1]];
+            }
+            runBelow = below;
+            run.push(projected[i]);
+          }
+          if (run.length > 1) stroke(c, run, o.color, runBelow ? [3, 4] : []);
           dot(c, m.projectSky(o.position), o.color, 4);
         }
       }
@@ -303,8 +294,8 @@
             eq = utc ? sunEquatorial(utc) : null,
             lat = eq?.dec ?? state.dec,
             lon = utc
-              ? ((eq.ra * 15 - Astronomy.SiderealTime(utc) * 15 + 540) % 360) - 180
-              : ((state.lon - (o.time - 720) / 4 + 540) % 360) - 180,
+              ? ((((eq.ra * 15 - Astronomy.SiderealTime(utc) * 15 + 540) % 360) + 360) % 360) - 180
+              : ((((state.lon - (o.time - 720) / 4 + 540) % 360) + 360) % 360) - 180,
             p = m.project(lat, lon);
           if (!p.hidden) {
             c.strokeStyle = o.color;
