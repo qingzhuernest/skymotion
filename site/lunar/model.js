@@ -17,8 +17,8 @@
       earthVector = [-D - position[0], 0, -position[2]];
     const distance = Math.hypot(...earthVector);
     const altitudeDeg = deg(Math.asin(clamp((D * Math.cos(t) - r) / distance, -1, 1)));
-    const depression = deg(Math.acos(R / r)),
-      angularRadius = deg(Math.asin(E / distance));
+    const depression = deg(Math.acos(clamp(R / r, -1, 1))),
+      angularRadius = deg(Math.asin(clamp(E / distance, -1, 1)));
     const clearance = altitudeDeg + depression;
     return {
       position,

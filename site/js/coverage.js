@@ -73,7 +73,8 @@ const worldShadeContext = worldShadeCanvas.getContext('2d'),
   worldCosLon = Array.from({ length: 360 }, (_, x) => Math.cos(((x - 179.5) * Math.PI) / 180));
 // Exact geometric terminator as an antialiased vector contour.
 // The coarse raster is used only for the continuous daytime brightness gradient.
-let worldNightCache = null;
+let worldNightCache = null,
+  worldShadeKey = null;
 function worldNightLatitude(lon, context) {
   return (
     Math.atan(
@@ -124,22 +125,26 @@ function drawWorldMap() {
   c.fillStyle = '#203b52';
   c.fillRect(g.left, g.top, mw, mh);
   if (earthPixels) c.drawImage(earth, g.left, g.top, mw, mh);
-  const data = worldShadeImage.data,
-    sd = Math.sin(context.dec * rad),
-    cd = Math.cos(context.dec * rad),
-    sl = Math.sin(context.lon * rad),
-    cl = Math.cos(context.lon * rad);
-  for (let y = 0; y < 180; y++)
-    for (let x = 0; x < 360; x++) {
-      const light =
-          worldSinLat[y] * sd + worldCosLat[y] * cd * (worldCosLon[x] * cl + worldSinLon[x] * sl),
-        j = (y * 360 + x) * 4;
-      data[j] = 5;
-      data[j + 1] = 14;
-      data[j + 2] = 30;
-      data[j + 3] = Math.round(45 * (1 - Math.sqrt(Math.max(0, light))));
-    }
-  worldShadeContext.putImageData(worldShadeImage, 0, 0);
+  const shadeKey = `${context.dec}:${context.lon}`;
+  if (worldShadeKey !== shadeKey) {
+    const data = worldShadeImage.data,
+      sd = Math.sin(context.dec * rad),
+      cd = Math.cos(context.dec * rad),
+      sl = Math.sin(context.lon * rad),
+      cl = Math.cos(context.lon * rad);
+    for (let y = 0; y < 180; y++)
+      for (let x = 0; x < 360; x++) {
+        const light =
+            worldSinLat[y] * sd + worldCosLat[y] * cd * (worldCosLon[x] * cl + worldSinLon[x] * sl),
+          j = (y * 360 + x) * 4;
+        data[j] = 5;
+        data[j + 1] = 14;
+        data[j + 2] = 30;
+        data[j + 3] = Math.round(45 * (1 - Math.sqrt(Math.max(0, light))));
+      }
+    worldShadeContext.putImageData(worldShadeImage, 0, 0);
+    worldShadeKey = shadeKey;
+  }
   c.drawImage(worldShadeCanvas, g.left, g.top, mw, mh);
   c.save();
   c.beginPath();
@@ -236,8 +241,12 @@ function drawWorldMap() {
 function updateEarthView(paint = true) {
   renderGlobeOptions();
   const map = state.earthView === 'map';
+  const globeRevealed = $('earthGlobeView').hidden && !map;
+  const mapRevealed = $('earthMapView').hidden && map;
   $('earthGlobeView').hidden = map;
   $('earthMapView').hidden = !map;
+  if (globeRevealed) refreshMotionVisibility($('earthGlobeView'));
+  if (mapRevealed) refreshMotionVisibility($('earthMapView'));
   document.querySelectorAll('[data-earth-view]').forEach((b) => {
     const on = b.dataset.earthView === state.earthView;
     b.classList.toggle('active', on);
@@ -726,6 +735,7 @@ function initGeometryCamera() {
   });
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
     canvas.addEventListener(event, (e) => pointers.delete(e.pointerId));
+  window.addEventListener('blur', () => pointers.clear());
   canvas.addEventListener(
     'wheel',
     (e) => {
@@ -872,7 +882,6 @@ function drawEarthGeometry() {
     date: state.date,
     time: state.time,
     lat: state.lat,
-    lon: state.lon,
     ...m,
     lon: state.lon,
     project,
@@ -905,9 +914,11 @@ function useReferenceObserver(location) {
 }
 // Invert the apparent-solar clock at a fixed UTC instant, including local date rollover.
 function observerClockAt(instant, lon) {
+  if (!Number.isFinite(instant) || !Number.isFinite(lon)) return null;
   const t = new Date(instant),
-    time = 720 + 4 * sunHourAngle(t, lon),
-    estimate = new Date(instant + lon * 240000).toISOString().slice(0, 10);
+    hourAngle = sunHourAngle(t, lon),
+    time = 720 + 4 * hourAngle,
+    estimate = solarDateFromUTC(t, lon, hourAngle);
   let best = null;
   for (const offset of [0, -1, 1]) {
     const d = new Date(estimate + 'T12:00:00Z');
@@ -950,6 +961,7 @@ function chooseMapObserver(location, options = {}) {
     state.date = clock.date;
     state.time = clock.time;
     state.dec = dateDec(state.date);
+    if ($('date')) $('date').value = state.date;
   }
   window.SkyMaterial.setValue($('place'), 'custom');
   schedule();
