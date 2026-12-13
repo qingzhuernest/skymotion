@@ -246,7 +246,7 @@ function drawMotionCanvases() {
   } else {
     if (canPaint($('sky'))) drawLunarSky();
     if (canPaint($('chart'))) drawLunarMonthChart();
-    if (canPaint($('phaseOrbit'))) drawPhasePanel();
+    if (canPaint($('phaseOrbit')) || canPaint($('phaseDisk'))) drawPhasePanel();
     if (state.companion && canPaint($('companionSky'))) drawCompanionSky(companionSnapshot());
   }
   window.SkyPerspectives?.draw();
