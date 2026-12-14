@@ -12,7 +12,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
   await name.fill('独立的对象名字');await name.press('Tab');assert.equal(await annotation.inputValue(),original);assert.equal(await page.locator('.dt-list [data-reference-id]').last().textContent(),'独立的对象名字');
   await annotation.fill('独立的图上文字');await annotation.press('Tab');assert.equal(await name.inputValue(),'独立的对象名字');assert.equal(await page.locator('.dt-list [data-reference-id]').last().textContent(),'独立的对象名字');
   const data=await page.evaluate(()=>SkyDiagramTools.snapshotExperiment());assert(JSON.stringify(data).includes('独立的对象名字'));assert(JSON.stringify(data).includes('独立的图上文字'));const normalized=await page.evaluate(snapshot=>SkyDiagramTools.prepareExperiment(snapshot),data);assert(JSON.stringify(normalized).includes('独立的对象名字'));
-  assert.equal(await page.locator('.dt-inspector').evaluate(e=>getComputedStyle(e).borderRadius),'16px');await page.screenshot({path:'/tmp/settings122-object-inspector.png'});
+  assert.equal(await page.locator('.dt-inspector').evaluate(e=>getComputedStyle(e).borderRadius),'12px');await page.screenshot({path:'/tmp/settings122-object-inspector.png'});
   await page.goto(base+'project-guide.html?lang=zh');await page.waitForSelector('html[data-fonts-ready]');
   if(await page.locator('.entrance-continue').isVisible()){
     for(const viewport of [{width:1280,height:1000},{width:1280,height:800},{width:390,height:844}]){
@@ -23,7 +23,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
     }
     await page.setViewportSize({width:1280,height:1000});await page.locator('.entrance-continue').click();
   }
-  assert(await page.locator('.document-table').first().locator('tbody tr:last-child td').first().evaluate(e=>parseFloat(getComputedStyle(e).borderBottomLeftRadius)>0));
+  assert(await page.locator('.document-table').first().evaluate(t=>parseFloat(getComputedStyle(t).borderBottomLeftRadius)>0 || parseFloat(getComputedStyle(t.querySelector('tbody tr:last-child td')).borderBottomLeftRadius)>0));
   await page.locator('#conditions a[href*="control=conditionsMenu"]').click();await page.waitForSelector('html[data-fonts-ready]');assert(await page.locator('#conditionsMenu').evaluate(e=>e.open));assert.equal(await page.locator('[data-rail-section=conditions]').getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('input[type=search]').count(),0);
   assert.deepEqual(errors,[]);console.log('PASS independent object names and plot annotations, separated inspector sections, bottom-right reading action, rounded table corners and direct Lab control links');

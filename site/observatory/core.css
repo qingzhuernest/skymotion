@@ -2903,3 +2903,12 @@ html body .sky-assistant .assistant-dialog::backdrop {
   }
 }
 
+@media print {
+  :root,
+  html[data-theme='dark'] {
+    --design-ink: #000000;
+    --design-paper: #ffffff;
+    --design-surface: #ffffff;
+    --obs-text: #000000;
+  }
+}

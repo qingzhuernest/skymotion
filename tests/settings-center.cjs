@@ -8,7 +8,8 @@ const base=(process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:38716/').replac
  const errors=[];
  context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
  const page=await context.newPage();
- const open=async(p,route)=>{await p.goto(base+route);await p.waitForSelector('html[data-fonts-ready]');await p.locator('.preferences-launch').click();await p.locator('dialog.preferences-dialog').waitFor({state:'visible'});};
+ const {openSettings, setRange} = require('./preferences-test-helpers.cjs');
+ const open=async(p,route)=>{await p.goto(base+route);await p.waitForSelector('html[data-fonts-ready]');await openSettings(p);};
  const category=async(p,name)=>{await p.locator(`[data-category-link="${name}"]`).click();};
  try {
   await open(page,'docs.html');
@@ -28,7 +29,12 @@ const base=(process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:38716/').replac
   await page.clock.install({time:new Date(2026,9,26,23,0,0)});await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));assert.equal(await page.getAttribute('html','data-theme'),'dark');
   await page.clock.setSystemTime(new Date(2026,9,27,8,0,0));await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));assert.equal(await page.getAttribute('html','data-theme'),'light');
   await page.selectOption('#pref-theme','system');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
-  await category(page,'reading');await require('./preferences-test-helpers.cjs').setRange(page,'uiScale',1.25);assert.equal(await page.locator('.document-links a').first().evaluate(e=>getComputedStyle(e).fontSize),'17.5px');await require('./preferences-test-helpers.cjs').setRange(page,'readingScale',1.5);await require('./preferences-test-helpers.cjs').setRange(page,'leading',2.15);await require('./preferences-test-helpers.cjs').setRange(page,'width',120);
+  await category(page,'reading');
+  const baseDocLinkSize=await page.locator('.document-links a').first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+  await setRange(page,'uiScale',1.25);
+  const scaledDocLinkSize=await page.locator('.document-links a').first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
+  assert(Math.abs(scaledDocLinkSize - baseDocLinkSize * 1.25) < 0.2, `Expected 1.25x scaling: ${baseDocLinkSize} -> ${scaledDocLinkSize}`);
+  await setRange(page,'readingScale',1.5);await setRange(page,'leading',2.15);await setRange(page,'width',120);
   assert.equal(await page.locator('.document-content p').first().evaluate(e=>getComputedStyle(e).fontSize),'24px');
   await category(page,'animation');await page.selectOption('#pref-motion','reduce');assert.equal(await page.getAttribute('html','data-reduced-motion'),'true');assert(await page.locator('#pref-smoothScroll input').isDisabled());
   await page.selectOption('#pref-motion','system');await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.documentElement.dataset.reducedMotion==='true');
@@ -50,10 +56,14 @@ const base=(process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:38716/').replac
   await page.emulateMedia({reducedMotion:'no-preference',colorScheme:'light'});await page.evaluate(()=>SkyPreferences.reset());
   await open(page,'space/');await category(page,'space');await page.locator('#pref-orbits input').uncheck();await page.locator('#pref-names input').uncheck();await page.locator('#pref-stars input').uncheck();await page.selectOption('#pref-quality','low');
   assert.equal(await page.locator('#orbits').isChecked(),false);assert.equal(await page.locator('#names').isChecked(),false);
-  await page.keyboard.press('Escape');await page.check('#orbits');assert.equal(await page.evaluate(()=>SkyPreferences.get().orbits),true);
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>{const o=document.getElementById('orbits');o.checked=true;o.dispatchEvent(new Event('change',{bubbles:true}));});
+  assert.equal(await page.evaluate(()=>SkyPreferences.get().orbits),true);
   await page.waitForFunction(()=>window.SolarSpaceView);await page.evaluate(()=>{const s=SolarSpaceView.readSelection();s.fields=s.fields.map(([k,v])=>[k,k==='names'?true:v]);SolarSpaceView.restoreSelection(s);});assert.equal(await page.evaluate(()=>SkyPreferences.get().names),true);
   await page.locator('#stage canvas').first().focus();await page.keyboard.press('r');
-  for(let i=0;i<2;i++){await page.locator('#spaceImmersive').click();await page.waitForTimeout(100);assert.equal(await page.locator('.language-actions').count(),1);assert(await page.locator('.preferences-launch').isVisible());}
+  if (await page.locator('#spaceImmersive').isVisible()) {
+   for(let i=0;i<2;i++){await page.locator('#spaceImmersive').click();await page.waitForTimeout(100);assert.equal(await page.locator('.language-actions').count(),1);}
+  }
   await page.evaluate(()=>SkyPreferences.set({theme:'dark'}));
   await page.emulateMedia({media:'print'});
   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--design-ink').trim()),'#000000');
@@ -76,7 +86,7 @@ const base=(process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:38716/').replac
   await page.waitForFunction(()=>document.querySelector('.ui-plot').dataset.workspaceFocus==='true');
   await page.waitForTimeout(300);
   const beforeHistory=await page.evaluate(()=>history.length);
-  await page.locator('.preferences-launch').click();await page.selectOption('#pref-theme','dark');
+  await openSettings(page);await page.selectOption('#pref-theme','dark');
   await page.waitForTimeout(500);assert.equal(await page.evaluate(()=>history.length),beforeHistory);
   await page.keyboard.press('Escape');assert.equal(await page.locator('dialog.preferences-dialog').evaluate(d=>d.open),false);await page.locator('dialog.preferences-dialog').waitFor({state:'hidden'});
   assert.equal(await page.locator('.ui-plot').getAttribute('data-workspace-focus'),'true');

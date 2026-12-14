@@ -1,5 +1,60 @@
-/* Use the same tab navigation a person uses in the reference workbench. */
+/* Use the same HUD and sheet navigation a person uses in v2 Observatory and legacy shells. */
+const hasObservatoryLab = (page) =>
+  page.evaluate(() => document.body.classList.contains('obs-hud-lab'));
+
+exports.openSheet = async (page, mode) => {
+  const current = await page.evaluate(() => document.body.dataset.obsSheet || '');
+  if (current === mode) return;
+  const modalOpen = await page.evaluate(() => !!document.getElementById('uiParameterDrawer')?.open);
+  const trigger = page.locator(`[data-sheet-trigger="${mode}"]`).first();
+  if (!modalOpen && (await trigger.count()) && (await trigger.isVisible())) {
+    await trigger.click();
+  } else {
+    await page.evaluate((m) => window.SkyObservatory?.openSheet?.(m), mode);
+  }
+  await page.waitForFunction((m) => document.body.dataset.obsSheet === m, mode);
+};
+
+exports.closeSheet = async (page) => {
+  const current = await page.evaluate(() => document.body.dataset.obsSheet || '');
+  if (!current) return;
+  const close = page.locator('.obs-sheet-close:visible').first();
+  if (await close.count()) {
+    await close.click();
+  } else {
+    await page.evaluate(() => window.SkyObservatory?.closeSheet?.());
+  }
+  await page.waitForFunction(() => !document.body.dataset.obsSheet);
+};
+
 exports.selectDiagram = async (page, id) => {
+  if (await hasObservatoryLab(page)) {
+    if (id === 'skyPanel') {
+      const rememberedView = await page.evaluate(() => state.view || 'orbit');
+      const perspBtn = page.locator(`.obs-stage-persp button[data-obs-persp="${rememberedView}"]`);
+      if ((await perspBtn.count()) && (await perspBtn.isVisible())) {
+        await perspBtn.click();
+        await exports.closeSheet(page);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        return;
+      }
+    }
+    await exports.openSheet(page, 'views');
+    const rememberedView = id === 'skyPanel' ? await page.evaluate(() => state.view) : null;
+    const entry =
+      id === 'skyPanel'
+        ? page.locator(`.workbench-viewpoints button[data-view=${JSON.stringify(rememberedView)}]`)
+        : page.locator(`[data-diagram="${id}"]`);
+    await entry.evaluate((node) => {
+      const group = node.closest('details');
+      if (group) group.open = true;
+    });
+    if (id !== 'solarCompare' || !(await page.evaluate(() => window.skyWorkspacePresentation?.active)))
+      await entry.click();
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    await exports.closeSheet(page);
+    return;
+  }
   const viewTab = page.locator('[data-rail-section="views"]');
   if (await viewTab.count()) {
     if (await page.evaluate(() => matchMedia('(max-width:760px)').matches))
@@ -17,7 +72,6 @@ exports.selectDiagram = async (page, id) => {
       const group = node.closest('details');
       if (group) group.open = true;
     });
-    // Selecting an already-open combination must not activate its return action.
     if (id !== 'solarCompare' || !(await page.evaluate(() => window.skyWorkspacePresentation?.active)))
       await entry.click();
     await page.evaluate(
@@ -31,6 +85,7 @@ exports.selectDiagram = async (page, id) => {
     await page.waitForFunction(() => !document.getElementById('uiParameterDrawer').open);
   } else await page.locator(`[data-diagram="${id}"]`).click();
 };
+
 exports.openWorkbench = async (page) => {
   if (await page.evaluate(() => window.SkyCustomization?.active === false))
     await page.locator('.layout-launch').click();
@@ -40,8 +95,14 @@ exports.openWorkbench = async (page) => {
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       ),
   );
+  if (await hasObservatoryLab(page)) {
+    if (!(await page.locator('.dt-panel').isVisible())) {
+      await exports.openSheet(page, 'annotate');
+    }
+    if (await page.locator('.dt-panel').isVisible()) return;
+  }
   const references = page.locator('[data-rail-section="references"]');
-  if (await page.locator('#workbenchViews').count()) {
+  if ((await page.locator('#workbenchViews').count()) && (await references.isVisible())) {
     if (await page.evaluate(() => matchMedia('(max-width:760px)').matches))
       await exports.openDrawer(page);
     await references.click();
@@ -51,13 +112,17 @@ exports.openWorkbench = async (page) => {
   if (
     !(await page.locator('.dt-panel').isVisible()) ||
     (source && !(await page.locator('#' + source).isVisible()))
-  )
-    await page.locator('.diagram-tool-launch:visible').first().click();
+  ) {
+    const launch = page.locator('.diagram-tool-launch:visible').first();
+    if (await launch.count()) await launch.click();
+  }
 };
+
 exports.addTool = async (page, type) => {
   await exports.openWorkbench(page);
   const fold = page.locator('.dt-collapse');
-  if ((await fold.getAttribute('aria-expanded')) === 'false') await fold.click();
+  if ((await fold.count()) && (await fold.isVisible()) && (await fold.getAttribute('aria-expanded')) === 'false')
+    await fold.click();
   if (
     (await page.locator('[data-dt-view=library]').getAttribute('aria-current')) !== 'page'
   )
@@ -82,8 +147,11 @@ exports.enterCustomization = async (page) => {
   );
   await page.locator('.layout-launch').click();
   await page.waitForTimeout(60);
-  if (await page.locator('.dt-panel').isVisible())
+  if (await hasObservatoryLab(page)) {
+    await exports.closeSheet(page);
+  } else if (await page.locator('.dt-panel').isVisible()) {
     await page.locator('.dt-head button').last().click();
+  }
   if (!selected) return;
   const tab = page.locator(`[data-diagram="${selected}"]`);
   if (await tab.count()) {
@@ -133,6 +201,20 @@ exports.builderAction = async (page, kind) => {
 
 /* Secondary layout actions live in the existing Layout & saved views panel. */
 exports.layoutAction = async (page, word) => {
+  if (await hasObservatoryLab(page)) {
+    const sheetWasOpen = await page.evaluate(() => document.body.dataset.obsSheet || '');
+    await exports.openSheet(page, 'views');
+    const trigger = page.locator('[data-word="options"]');
+    const wasOpen = (await trigger.getAttribute('aria-expanded')) === 'true';
+    if (!wasOpen) await trigger.click();
+    const target =
+      word === 'add'
+        ? page.locator('.workbench-add-view[aria-pressed="false"]:visible').first()
+        : page.locator(`#workspaceOptions [data-word="${word}"]`);
+    await target.click();
+    if (!sheetWasOpen) await exports.closeSheet(page);
+    return;
+  }
   const drawerWasOpen = await page
     .locator('#uiParameterDrawer')
     .evaluate((node) => node.open);
@@ -163,26 +245,32 @@ exports.openLibrary = async (page) => {
   const tools = page.locator('.dt-advanced');
   if (!(await tools.evaluate((node) => node.open)))
     await tools.locator('summary').click();
-  // The native disclosure can animate before its children become visible.
-  // Wait for the tools a user can actually see, rather than only its open attribute.
   await tools.locator('[data-tool-type]').first().waitFor({ state: 'visible' });
 };
 
-// Phone editors live in the original modal parameter drawer. Close it before
-// using the main navigation or plot, just as a person returns to the canvas.
 exports.closeDrawer = async (page) => {
+  if (await hasObservatoryLab(page)) {
+    await exports.closeSheet(page);
+  }
   const drawer = page.locator('#uiParameterDrawer');
   if ((await drawer.count()) && (await drawer.evaluate((node) => node.open))) {
-    await page.locator('#uiDrawerClose').click();
+    const closeBtn = page.locator('#uiDrawerClose:visible');
+    if (await closeBtn.count()) await closeBtn.click();
+    else await drawer.evaluate((node) => node.close());
     await page.waitForFunction(() => !document.getElementById('uiParameterDrawer').open);
   }
 };
+
 exports.toggleCustomization = async (page) => {
   await exports.closeDrawer(page);
   await page.locator('.layout-launch').click();
 };
 
 exports.openDrawer = async (page) => {
+  if (await hasObservatoryLab(page)) {
+    await exports.openSheet(page, 'location');
+    return;
+  }
   await page.locator('#uiParameterDrawer').evaluate(async (node) => {
     await Promise.all(
       node.getAnimations().map((animation) => animation.finished.catch(() => {})),
@@ -200,10 +288,23 @@ exports.openDrawer = async (page) => {
   });
 };
 
-// Native viewpoints now live in the content tree. Follow that navigation and
-// return to the previous sidebar category so subsequent form interactions match
-// the user's original task.
 exports.selectViewpoint = async (page, view) => {
+  if (await hasObservatoryLab(page)) {
+    const hudBtn = page.locator(`.obs-stage-persp button[data-obs-persp="${view}"]`);
+    if ((await hudBtn.count()) && (await hudBtn.isVisible())) {
+      await hudBtn.click();
+      return;
+    }
+    await exports.openSheet(page, 'views');
+    const viewpoints = page.locator('.workbench-viewpoints');
+    await viewpoints.evaluate((node) => {
+      const d = node.closest('details');
+      if (d) d.open = true;
+    });
+    await viewpoints.locator(`[data-view="${view}"]`).click();
+    await exports.closeSheet(page);
+    return;
+  }
   const viewpoints = page.locator('.workbench-viewpoints');
   if (!(await viewpoints.count())) {
     await page.locator(`[data-view="${view}"]`).click();

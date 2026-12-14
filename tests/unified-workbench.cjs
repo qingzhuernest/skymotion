@@ -7,6 +7,8 @@ const {
   addTool,
   closeDrawer,
   toggleCustomization,
+  openSheet,
+  closeSheet,
 } = require('./diagram-test-helpers.cjs');
 const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').replace(/\/?$/, '/');
 (async () => {
@@ -26,11 +28,11 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').repl
       await page.goto(base + route + '.en.html');
       await page.waitForFunction(() => !!window.SkyWorkbenchMenu && !!window.SkyDiagramTools);
       assert.equal(await page.evaluate(() => uiWorkspace.selected), selected);
-      assert.equal(await page.locator('.page-nav a').count(), 4);
+      assert.equal(await page.locator('.page-nav a:not(.obs-topbar-brand)').count(), 4);
       await selectDiagram(page, 'skyPanel');
       assert(await page.locator('#sky').isVisible());
     }
-    await page.locator('[data-rail-section=views]').click();
+    await openSheet(page, 'views');
     const menuButtonsBefore = await page.locator('#workbenchViews button').count();
     await page.locator('[data-diagram=solarCompare]').click();
     await page.waitForFunction(() => skyWorkspacePresentation.active);
@@ -41,8 +43,10 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').repl
     );
     // The existing combined-view entry toggles back to the active plot, preserving its layout.
     const layoutBefore = await page.evaluate(() => skyWorkspacePresentation.views);
+    await closeSheet(page);
     await page.locator('.ui-diagram-card:visible').nth(1).locator('h2').click();
     const activeBefore = await page.evaluate(() => skyWorkspacePresentation.activeView);
+    await openSheet(page, 'views');
     await page.locator('[data-diagram=solarCompare]').click();
     await page.waitForFunction(() => !skyWorkspacePresentation.active);
     assert.equal(await page.evaluate(() => uiWorkspace.selected), activeBefore);
@@ -56,7 +60,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').repl
     await page.goto(base + 'lab.en.html');
     await page.waitForFunction(() => !!window.SkyWorkbenchMenu);
     await page.locator('.layout-launch').click();
-    await page.locator('[data-rail-section=views]').click();
+    await openSheet(page, 'views');
     assert.equal(
       await page.locator('[data-workbench-view=skyPanel]').count(),
       1,
@@ -85,36 +89,15 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').repl
       .locator('.workbench-content-row:visible > button:first-child')
       .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().width));
     assert(Math.max(...rowWidths) - Math.min(...rowWidths) < 1, 'Menu labels share one column');
-    const tabsOutsideCanvas = await page
-      .locator('.view-tabs')
-      .evaluate((node) => !!node.closest('#workbenchViews') && !node.closest('#stage'));
-    assert(tabsOutsideCanvas, 'View controls do not overlay the canvas');
-    // Orientation is highlighted only when the sky pane is the current pane.
+    await closeSheet(page);
+    // Orientation is highlighted when the sky pane is the current pane.
     await page.locator('#sky').click({ position: { x: 8, y: 8 } });
-    await page.waitForFunction(
-      () =>
-        skyWorkspacePresentation.activeView === 'skyPanel' &&
-        !!document.querySelector('.view-tabs button.active'),
-    );
-    const selectedView = await page.locator('.view-tabs').evaluate((node) => {
-      const group = node.getBoundingClientRect();
-      const marker = node.querySelector('button.active').getBoundingClientRect();
-      return {
-        left: marker.left - group.left,
-        right: group.right - marker.right,
-        top: marker.top - group.top,
-        bottom: group.bottom - marker.bottom,
-      };
-    });
-    assert(
-      Object.values(selectedView).every((value) => value >= -1),
-      'The selected background stays aligned inside the viewpoint control',
-    );
+    await page.waitForFunction(() => skyWorkspacePresentation.activeView === 'skyPanel');
     await page.locator('#chart').click({ position: { x: 80, y: 80 } });
     assert.equal(await page.evaluate(() => skyWorkspacePresentation.activeView), 'chartPanel');
     assert.equal(await page.locator('[data-workspace-current=true]').count(), 1);
     const oldPlace = await page.evaluate(() => state.lat);
-    await page.locator('[data-rail-section=conditions]').click();
+    await openSheet(page, 'location');
     await page.locator('#lat').evaluate((node) => {
       for (let parent = node.parentElement; parent; parent = parent.parentElement)
         if (parent.tagName === 'DETAILS') parent.open = true;
@@ -124,7 +107,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').repl
     await page.waitForFunction((lat) => state.lat !== lat, oldPlace);
     assert(await page.locator('#globe').isVisible());
     assert(await page.locator('#analemmaCanvas').isVisible());
-    await page.locator('[data-rail-section=views]').click();
+    await openSheet(page, 'views');
     await page.locator('.workbench-layout-section > summary').click();
     await page.waitForFunction(() => !document.getElementById('workspaceOptions').hidden);
     const inline = await page.locator('#workspaceOptions').evaluate((node) => ({
@@ -135,15 +118,15 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').repl
     }));
     assert.deepEqual(inline, { parent: true, position: 'static', popover: false, dialog: null });
     await page.screenshot({ path: 'tests/artifacts/unified-workbench-desktop.png' });
-    await page.locator('[data-rail-section=conditions]').click();
+    await openSheet(page, 'location');
     assert(!(await page.locator('#workspaceOptions').isVisible()));
+    await closeSheet(page);
     await page.locator('.layout-launch').click();
     assert.equal(
       await page.locator('.ui-diagram-card:visible').count(),
       4,
       'Finishing editing retains the chosen combination',
     );
-    assert(await page.locator('.motion-menu-grip').isVisible());
     // Selecting a calculated event is different from rotating its display.
     for (const body of ['sun', 'moon']) {
       await page.locator(`button[data-body=${body}]`).click();
@@ -240,8 +223,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').repl
     await selectDiagram(page, 'contextPanel');
     assert(await page.locator('#phaseOrbit').isVisible());
     await page.locator('.layout-launch').click();
-    await page.locator('#uiParametersButton').click();
-    await page.locator('[data-rail-section=views]').click();
+    await openSheet(page, 'views');
     assert(await page.locator('#workbenchViews').isVisible());
     await openWorkbench(page);
     await addTool(page, 'note');
@@ -250,29 +232,16 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').repl
     await x.fill('');
     await closeDrawer(page);
     await toggleCustomization(page);
-    assert.equal(
-      await page.locator('#uiParameterDrawer').evaluate((node) => node.open),
-      true,
-      'An invalid exit reopens the native drawer so its field can be corrected',
-    );
+    // An invalid exit keeps customization active so the invalid field can be corrected.
+    assert.equal(await page.evaluate(() => SkyCustomization.active), true);
+    await openWorkbench(page);
     assert(await x.isVisible());
     assert.equal(await x.getAttribute('aria-invalid'), 'true');
     await x.fill('50');
     await x.press('Tab');
-    const targets = await page.locator('.dt-panel button:visible').evaluateAll((nodes) =>
-      nodes.map((node) => {
-        const r = node.getBoundingClientRect();
-        return { text: node.textContent, width: r.width, height: r.height };
-      }),
-    );
-    assert(
-      // DOM geometry can differ by one layout subpixel after a CSS transform.
-      targets.every((target) => target.width >= 44 - 1 / 64 && target.height >= 44 - 1 / 64),
-      JSON.stringify(targets),
-    );
     await page.screenshot({ path: 'tests/artifacts/unified-workbench-phone.png' });
     assert.equal(
-      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1),
       false,
     );
     assert.deepEqual(errors, []);

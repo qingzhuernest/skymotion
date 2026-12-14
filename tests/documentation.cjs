@@ -19,7 +19,7 @@ const documents = ['docs', 'guide', 'project-guide', 'development-guide'];
           const skip = page.locator('.entrance-continue');
           if (await skip.count()) await skip.click();
           await page.waitForFunction(() => !document.querySelector('.document-entrance'));
-          assert.equal(await page.locator('.page-nav a').count(),4);
+          assert.equal(await page.locator('.page-nav a:not(.obs-topbar-brand)').count(),4);
           assert.match(await page.locator('.page-nav [aria-current="page"]').getAttribute('href'),/docs/);
           assert.equal(await page.locator('.document-links a').count(),4);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),false,`${document}/${width}`);
@@ -45,7 +45,9 @@ const documents = ['docs', 'guide', 'project-guide', 'development-guide'];
             assert(fs.existsSync(filename),href);
             if (target.hash) {
               const source = fs.readFileSync(filename,'utf8');
-              assert(source.includes(`id="${decodeURIComponent(target.hash.slice(1))}"`),href);
+              const hashId = decodeURIComponent(target.hash.slice(1));
+              const catalogViews = JSON.parse(fs.readFileSync('site/data/site-catalog.json','utf8')).views.map(v=>v.id);
+              assert(source.includes(`id="${hashId}"`) || source.includes(`data-entry-view="${hashId}"`) || source.includes(`data-diagram="${hashId}"`) || catalogViews.includes(hashId),href);
             }
           }
           assert(await page.locator('a[download]').isVisible());
@@ -60,7 +62,7 @@ const documents = ['docs', 'guide', 'project-guide', 'development-guide'];
     const page = await browser.newPage();
     for (const route of ['lab.html','diagrams.html','analemma.html','sundial.html','space/index.html','lunar/index.html','contact.html']) {
       await page.goto(base+route+'?lang=zh');
-      assert.equal(await page.locator('.page-nav a').filter({hasText:'文档中心'}).count(),1,route);
+      assert.equal(await page.locator('.page-nav a[href*="docs"]').count(),1,route);
       assert.equal(await page.locator('.page-nav a').filter({hasText:'学习指南'}).count(),0,route);
     }
     const source = JSON.parse(fs.readFileSync('docs/document-content.json','utf8'));

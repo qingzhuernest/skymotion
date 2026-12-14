@@ -15,11 +15,11 @@
 | 生成、数据维护与发布工具 | 26 | 118,152 | 2,336 |
 | 生成输出（修改原稿或构建入口） | 4 | 1,828,537 | 590 |
 | 生成页面（修改双语原稿） | 18 | 1,112,361 | 4,562 |
-| 界面样式（手写） | 31 | 625,135 | 23,498 |
+| 界面样式（手写） | 31 | 625,305 | 23,507 |
 | 第三方运行库（保留原许可） | 3 | 903,285 | 4,487 |
 | 结构化资料、目录与生成元数据 | 28 | 4,681,738 | 39,915 |
 | 页面原稿（含目录生成区段） | 11 | 343,973 | 6,660 |
-| 验证与测试工具 | 94 | 583,160 | 8,927 |
+| 验证与测试工具 | 94 | 587,080 | 9,039 |
 | 影像、字体与媒体 | 23 | 5,751,868 | — |
 | 文档、许可与其他说明 | 71 | 942,602 | — |
 | 模型、WASM与向量二进制 | 3 | 47,211,541 | — |
@@ -323,7 +323,7 @@
 | [tests/diagram-overlay-gestures.cjs](../../tests/diagram-overlay-gestures.cjs) | 回归验证：diagram-overlay-gestures |
 | [tests/diagram-reference-store.cjs](../../tests/diagram-reference-store.cjs) | 回归验证：Reference transactions and old saves work without a browser or a second state model. |
 | [tests/diagram-release-candidate.cjs](../../tests/diagram-release-candidate.cjs) | 回归验证：diagram-release-candidate |
-| [tests/diagram-test-helpers.cjs](../../tests/diagram-test-helpers.cjs) | 回归验证：Use the same tab navigation a person uses in the reference workbench. |
+| [tests/diagram-test-helpers.cjs](../../tests/diagram-test-helpers.cjs) | 回归验证：Use the same HUD and sheet navigation a person uses in v2 Observatory and legacy shells. |
 | [tests/diagram-tools.cjs](../../tests/diagram-tools.cjs) | 回归验证：diagram-tools |
 | [tests/diagram-workbench.cjs](../../tests/diagram-workbench.cjs) | 回归验证：diagram-workbench |
 | [tests/disclosure-motion.cjs](../../tests/disclosure-motion.cjs) | 回归验证：Regression for first-open height measurement, reversal and reduced motion. |
@@ -349,7 +349,7 @@
 | [tests/narrow-workspace-controls.cjs](../../tests/narrow-workspace-controls.cjs) | 回归验证：Small multi-view cards keep the chooser readable and actions on their own row. |
 | [tests/observer-heading.cjs](../../tests/observer-heading.cjs) | 回归验证：Ground bearings must follow the same visible world directions as the sky. |
 | [tests/parameter-controls.cjs](../../tests/parameter-controls.cjs) | 回归验证：Browser regression: switch alignment, uniform related-link gaps and responsive visibility. |
-| [tests/preferences-test-helpers.cjs](../../tests/preferences-test-helpers.cjs) | 回归验证：Shared, visible settings flow replacing the retired top-bar language shortcut. |
+| [tests/preferences-test-helpers.cjs](../../tests/preferences-test-helpers.cjs) | 回归验证：Shared, visible settings flow supporting v2 Observatory HUD popover and reading top bar. |
 | [tests/release-selection.cjs](../../tests/release-selection.cjs) | 回归验证：Scope release checks without letting an empty/unknown diff run the full suite. |
 | [tests/reported-layout.cjs](../../tests/reported-layout.cjs) | 回归验证：Current reported object editing and document navigation behavior. |
 | [tests/reported-ui.cjs](../../tests/reported-ui.cjs) | 回归验证：Reproduce the reported nested border, tall Moon pane and exclusive-choice defects. |

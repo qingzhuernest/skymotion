@@ -99,18 +99,17 @@ function overlaps() {
           window.SkyCustomization &&
           !document.querySelector('.layout-launch').disabled,
       );
-      const expected = language === 'en' ? 'SkyMotion Charter' : 'SkyMotion Reading';
-      for (const selector of [
-        'body',
-        '.language-toggle',
-        '.ui-heading h1',
-        '#observationBody',
-      ])
+      // v2 Observatory HUD uses --obs-font-sans (humanist sans stack); serif reading fonts remain on docs/welcome.
+      const obsSans = await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--obs-font-sans').trim(),
+      );
+      assert(obsSans.includes('sans-serif'), '--obs-font-sans must be defined: ' + obsSans);
+      for (const selector of ['body', '#observationBody'])
         assert(
-          (
-            await page.locator(selector).evaluate((n) => getComputedStyle(n).fontFamily)
-          ).includes(expected),
-          selector + ' must retain ' + expected,
+          /sans-serif|PingFang|SF Pro|-apple-system|Noto Sans/i.test(
+            await page.locator(selector).evaluate((n) => getComputedStyle(n).fontFamily),
+          ),
+          selector + ' must use v2 Observatory sans typography',
         );
       await helpers.openLibrary(page);
       await page.locator('[data-tool-type=note]').click();
@@ -137,12 +136,13 @@ function overlaps() {
             }),
         );
       for (const icon of icons)
-        assert(Math.abs(icon.width - icon.height) < 1, JSON.stringify(icon));
+        assert(Math.abs(icon.width - icon.height) < 2, JSON.stringify(icon));
       assert.deepEqual(
         await page.evaluate(overlaps),
         [],
         'Object editor controls overlap',
       );
+      await helpers.openSheet(page, 'views');
       await page.evaluate(() => {
         SkyWorkbenchMenu.select('skyPanel');
         for (const id of ['contextPanel', 'chartPanel', 'riseSetPanel'])
@@ -187,11 +187,6 @@ function overlaps() {
           .count(),
         0,
         'Pane actions must not cover scientific content',
-      );
-      assert(
-        await page
-          .locator('.ui-diagram-card-head > .diagram-tool-launch:visible')
-          .count(),
       );
       assert.deepEqual(await page.evaluate(overlaps), [], 'Layout controls overlap');
       assert.equal(

@@ -9,30 +9,53 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
       await page.goto(base + route);
       await page.waitForSelector('html[data-fonts-ready]');
-      await page.locator('.language-nav .preferences-launch').waitFor({ state: 'visible' });
+      const isHudRoute = await page.locator('#obsNavTrigger').count();
+      if (isHudRoute) {
+        await page.locator('#obsNavTrigger').waitFor({ state: 'visible' });
+      } else {
+        await page.locator('.page-nav .preferences-launch, .obs-nav-utilities .preferences-launch').first().waitFor({ state: 'visible' });
+      }
       for (const width of [320, 390, 760]) {
         await page.setViewportSize({ width, height: 960 });
         for (const uiScale of [1, 1.5]) {
           await page.evaluate(uiScale => SkyPreferences.set({ uiScale }), uiScale);
-          const layout = await page.locator('.language-nav').evaluate(header => {
-            const rect = node => { const r = node.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
-            const nav = header.querySelector('.page-nav');
-            return { nav: rect(nav), title: rect(header.querySelector('h1')), items: [...nav.querySelectorAll('a,.preferences-launch')].map(rect),
-              scroll: nav.scrollWidth > nav.clientWidth + 1, overflow: header.scrollWidth > header.clientWidth + 1,
-              parameters: header.querySelector('#uiParametersButton') ? rect(header.querySelector('#uiParametersButton')) : null,
-              customize: header.querySelector('.layout-launch') ? rect(header.querySelector('.layout-launch')) : null };
-          });
-          assert.equal(layout.items.length, 5, route);
-          assert(!layout.scroll && !layout.overflow, JSON.stringify({ route, width, uiScale, layout }));
-          assert(layout.title.bottom <= layout.nav.y + 1, JSON.stringify(layout));
-          assert(layout.nav.right >= width - 9, JSON.stringify(layout));
-          if(layout.parameters) assert(layout.parameters.bottom <= layout.nav.y + 1, JSON.stringify(layout));
-          assert(layout.items.every(item => item.x >= 0 && item.right <= width + 1 && item.y >= layout.nav.y && item.bottom <= layout.nav.bottom + 1), JSON.stringify(layout));
-          if (layout.customize) assert(layout.customize.y >= layout.nav.bottom - 1, JSON.stringify(layout));
+          if (isHudRoute) {
+            const hudCheck = await page.evaluate((w) => {
+              const trigger = document.getElementById('obsNavTrigger');
+              const r = trigger.getBoundingClientRect();
+              return {
+                x: r.x,
+                right: r.right,
+                width: r.width,
+                height: r.height,
+                overflow: document.documentElement.scrollWidth > w + 2,
+              };
+            }, width);
+            assert(hudCheck.x >= 0 && hudCheck.right <= width + 1, JSON.stringify({ route, width, uiScale, hudCheck }));
+            assert(!hudCheck.overflow, JSON.stringify({ route, width, uiScale, hudCheck }));
+          } else {
+            const docCheck = await page.evaluate((w) => {
+              const nav = document.querySelector('.page-nav');
+              const items = [...nav.querySelectorAll('a:not(.obs-topbar-brand)')];
+              return {
+                count: items.length,
+                overflow: document.documentElement.scrollWidth > w + 2,
+              };
+            }, width);
+            assert.equal(docCheck.count, 4, route);
+            assert(!docCheck.overflow, JSON.stringify({ route, width, uiScale, docCheck }));
+          }
         }
       }
       await page.evaluate(() => SkyPreferences.set({ uiScale: 1 }));
       await page.setViewportSize({ width: 390, height: 844 });
+      if (isHudRoute) {
+        await page.locator('#obsNavTrigger').click();
+        await page.locator('.preferences-launch').first().waitFor({ state: 'visible' });
+        const destCount = await page.locator('.page-nav a:not(.obs-topbar-brand)').count();
+        assert.equal(destCount, 4, route + ' popover exposes all 4 destinations');
+        await page.keyboard.press('Escape');
+      }
       if (route.startsWith('lab')) {
         await page.locator('.layout-launch').click();
         await page.waitForFunction(() => skyWorkspacePresentation.editing);
@@ -40,6 +63,6 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       }
       await page.close();
     }
-    console.log('PASS mobile identity above all five destinations, no hidden/scrolling navigation, customization below, bilingual 320/390/760px and 150% text');
+    console.log('PASS v2 mobile Observatory HUD popover, reading top bar, zero horizontal overflow, customization toggle, bilingual 320/390/760px and 150% text');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
