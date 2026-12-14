@@ -150,6 +150,21 @@
   const reducedMotion = window.SkyPreferences?.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)');
   const target = new THREE.Vector3();
   const smoothTarget = new THREE.Vector3();
+  const _prevTarget = new THREE.Vector3();
+  const _v1 = new THREE.Vector3();
+  const _v2 = new THREE.Vector3();
+  const _v3 = new THREE.Vector3();
+  const _upY = new THREE.Vector3(0, 1, 0);
+  const _proj = new THREE.Vector3();
+  const _rim = new THREE.Vector3();
+  const _camUp = new THREE.Vector3();
+  const _m4 = new THREE.Matrix4();
+  const _mouse = new THREE.Vector2();
+  const _raycaster = new THREE.Raycaster();
+  _raycaster.layers.enable(1);
+  const _oldColor = new THREE.Color(0x426887);
+  const _nowColor = new THREE.Color(0xffd08a);
+  const _tmpColor = new THREE.Color();
   let trackedBody = '';
   const orbitGroup = new THREE.Group();
   scene.add(orbitGroup);
@@ -160,17 +175,38 @@
   function utcDate() {
     return new Date(Date.UTC(year, 0, 1, 12) + day * Model.DAY_MS);
   }
+  function setGeometryPoints(geometry, points) {
+    const count = points.length;
+    const existing = geometry.getAttribute('position');
+    let array;
+    if (existing && existing.count === count) {
+      array = existing.array;
+    } else {
+      array = new Float32Array(count * 3);
+      geometry.setAttribute('position', new THREE.BufferAttribute(array, 3));
+    }
+    for (let i = 0; i < count; i++) {
+      const p = points[i];
+      array[i * 3] = p.x;
+      array[i * 3 + 1] = p.y;
+      array[i * 3 + 2] = p.z;
+    }
+    geometry.getAttribute('position').needsUpdate = true;
+    geometry.computeBoundingSphere();
+  }
   function line(points, color, opacity) {
+    const geometry = new THREE.BufferGeometry();
+    setGeometryPoints(geometry, points);
     return new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(
-        points.map((p) => new THREE.Vector3(p.x, p.y, p.z)),
-      ),
+      geometry,
       new THREE.LineBasicMaterial({ color, transparent: true, opacity }),
     );
   }
   const leaders = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   leaders.classList.add('label-leaders');
   stage.append(leaders);
+  const leaderPool = [];
+  let leaderCount = 0;
   const planets = Model.bodies.map((spec, i) => {
     const appearance = SolarSpaceAppearance.create(spec, THREE, renderer, invalidate);
     const mesh = new THREE.Mesh(appearance.geometry, appearance.material);
@@ -189,6 +225,8 @@
     $('labels').append(label);
     return { spec, mesh, orbit, label, path };
   });
+  const populationHosts = planets.map((p) => ({ position: p.mesh.position, scale: 1 }));
+  const planetOrbitPaths = planets.map((p) => p.path);
   // Earth and Moon use parallel sunlight independent of the compressed display distance.
   planets[2].mesh.traverse((object) => object.layers.set(1));
   const earthReference = new THREE.Group();
@@ -265,8 +303,14 @@
     0.25,
     0.12,
   );
+  const solarRayPositions = new Float32Array(7 * 2 * 3);
+  const solarRaysGeometry = new THREE.BufferGeometry();
+  solarRaysGeometry.setAttribute(
+    'position',
+    new THREE.BufferAttribute(solarRayPositions, 3),
+  );
   const solarRays = new THREE.LineSegments(
-    new THREE.BufferGeometry(),
+    solarRaysGeometry,
     new THREE.LineBasicMaterial({ color: 0xffcf80, transparent: true, opacity: 0.22 }),
   );
   scene.add(moon, lunarOrbit, solarArrow, solarRays);
@@ -291,6 +335,9 @@
   referencePlane.material.transparent = true;
   referencePlane.material.opacity = 0.18;
   scene.add(referencePlane);
+  const parallelRaysLabel = $('parallelRays').closest('label');
+  const longMoonOption = $('trailDays').querySelector('[value="365"]');
+  const cameraButtons = [...document.querySelectorAll('[data-camera]')];
 
   for (const [index, spec] of Model.bodies.entries()) {
     const option = document.createElement('option');
@@ -321,7 +368,7 @@
     'earthReference',
   ])
     $(id).onchange = invalidate;
-  for (const button of document.querySelectorAll('[data-camera]')) {
+  for (const button of cameraButtons) {
     button.onclick = () => {
       cameraPreset = button.dataset.camera;
       azimuth = cameraPreset === 'side' ? 0 : -0.22;
@@ -633,103 +680,101 @@
   surface.addEventListener('click', (event) => {
     if (moved) return;
     const bounds = stage.getBoundingClientRect();
-    const mouse = new THREE.Vector2(
+    _mouse.set(
       ((event.clientX - bounds.left) / bounds.width) * 2 - 1,
       (-(event.clientY - bounds.top) / bounds.height) * 2 + 1,
     );
-    const ray = new THREE.Raycaster();
-    ray.layers.enable(1);
-    ray.setFromCamera(mouse, camera);
-    const hit = ray.intersectObjects(
-      [
-        ...planets.filter((p) => p.mesh.visible).map((p) => p.mesh),
-        ...(moon.visible ? [moon] : []),
-      ],
-      false,
-    )[0];
+    _raycaster.setFromCamera(_mouse, camera);
+    const pickTargets = [];
+    for (const p of planets) if (p.mesh.visible) pickTargets.push(p.mesh);
+    if (moon.visible) pickTargets.push(moon);
+    const hit = _raycaster.intersectObjects(pickTargets, false)[0];
     if (hit?.object === moon) focusMoon();
     else if (hit) select(planets.findIndex((p) => p.mesh === hit.object));
   });
 
-  function updateScience() {
-    physical = Model.snapshot(utcDate());
+  function setText(id, value) {
+    const node = $(id);
+    if (node.textContent !== value) node.textContent = value;
+  }
+  function formatDistance(reading) {
+    return reading.unit === 'km'
+      ? Math.round(reading.value).toLocaleString('zh-CN') + ' km'
+      : reading.value.toFixed(3) + ' AU';
+  }
+
+  function updateScience(date = utcDate()) {
+    physical = Model.snapshot(date);
     lastScienceDay = year + ':' + day;
-    earthFrame = SolarSpaceEarthFrame.frame(utcDate(), physical);
-    const vector = (v) => new THREE.Vector3(v.x, v.y, v.z);
+    earthFrame = SolarSpaceEarthFrame.frame(date, physical);
     const basis = earthFrame.localToScene;
-    planets[2].mesh.quaternion.setFromRotationMatrix(
-      new THREE.Matrix4().makeBasis(vector(basis.x), vector(basis.y), vector(basis.z)),
-    );
+    _v1.set(basis.x.x, basis.x.y, basis.x.z);
+    _v2.set(basis.y.x, basis.y.y, basis.y.z);
+    _v3.set(basis.z.x, basis.z.y, basis.z.z);
+    planets[2].mesh.quaternion.setFromRotationMatrix(_m4.makeBasis(_v1, _v2, _v3));
     // The enlarged Moon is shown only in the local Earth view with parallel solar light.
     moon.position.set(
       physical.moon.x * Model.MOON_DISPLAY_SCALE,
       physical.moon.y * Model.MOON_DISPLAY_SCALE,
       physical.moon.z * Model.MOON_DISPLAY_SCALE,
     );
-    earthLight.position.set(
-      physical.earthToSun.x * 10,
-      physical.earthToSun.y * 10,
-      physical.earthToSun.z * 10,
-    );
-    solarArrow.setDirection(
-      new THREE.Vector3(
-        physical.earthToSun.x,
-        physical.earthToSun.y,
-        physical.earthToSun.z,
-      ),
-    );
-    const towardSun = new THREE.Vector3(
-      physical.earthToSun.x,
-      physical.earthToSun.y,
-      physical.earthToSun.z,
-    );
-    const across = new THREE.Vector3()
-      .crossVectors(towardSun, new THREE.Vector3(0, 1, 0))
-      .normalize();
-    const rays = [];
+    const sx = physical.earthToSun.x;
+    const sy = physical.earthToSun.y;
+    const sz = physical.earthToSun.z;
+    earthLight.position.set(sx * 10, sy * 10, sz * 10);
+    _v1.set(sx, sy, sz);
+    solarArrow.setDirection(_v1);
+    _v2.crossVectors(_v1, _upY).normalize();
+    let idx = 0;
     for (let offset = -3; offset <= 3; offset++) {
-      const center = across.clone().multiplyScalar(offset);
-      rays.push(
-        center.clone().addScaledVector(towardSun, 5),
-        center.clone().addScaledVector(towardSun, -5),
-      );
+      const cx = _v2.x * offset;
+      const cy = _v2.y * offset;
+      const cz = _v2.z * offset;
+      solarRayPositions[idx++] = cx + sx * 5;
+      solarRayPositions[idx++] = cy + sy * 5;
+      solarRayPositions[idx++] = cz + sz * 5;
+      solarRayPositions[idx++] = cx - sx * 5;
+      solarRayPositions[idx++] = cy - sy * 5;
+      solarRayPositions[idx++] = cz - sz * 5;
     }
-    solarRays.geometry.setFromPoints(rays);
-    $('moonReadout').textContent =
+    solarRaysGeometry.getAttribute('position').needsUpdate = true;
+    solarRaysGeometry.computeBoundingSphere();
+    setText(
+      'moonReadout',
       '地心月面照明比例：' +
-      (physical.moonIllumination * 100).toFixed(1) +
-      '%。箭头仅表示太阳方向，不表示太阳距离。';
+        (physical.moonIllumination * 100).toFixed(1) +
+        '%。箭头仅表示太阳方向，不表示太阳距离。',
+    );
   }
   let lunarPoints = [];
-  function lunarPath() {
-    const date = utcDate();
-    const points = [];
+  function lunarPath(date = utcDate()) {
+    const points = new Array(129);
+    const t0 = date.getTime();
     for (let i = 0; i <= 128; i++) {
       const vector = Model.sceneVector(
-        Astronomy.GeoMoon(new Date(date.getTime() + (i / 128) * 27.32 * Model.DAY_MS)),
+        Astronomy.GeoMoon(new Date(t0 + (i / 128) * 27.32 * Model.DAY_MS)),
       );
-      points.push(
-        new THREE.Vector3(
-          vector.x * Model.MOON_DISPLAY_SCALE,
-          vector.y * Model.MOON_DISPLAY_SCALE,
-          vector.z * Model.MOON_DISPLAY_SCALE,
-        ),
-      );
+      points[i] = {
+        x: vector.x * Model.MOON_DISPLAY_SCALE,
+        y: vector.y * Model.MOON_DISPLAY_SCALE,
+        z: vector.z * Model.MOON_DISPLAY_SCALE,
+      };
     }
     lunarPoints = points;
-    lunarOrbit.geometry.dispose();
-    lunarOrbit.geometry = new THREE.BufferGeometry().setFromPoints(points);
+    setGeometryPoints(lunarOrbit.geometry, points);
   }
   let previousView = '';
   let orbitEpoch = year;
   let lunarOrbitStamp = null;
-  function updateObjects() {
-    if (lastScienceDay !== year + ':' + day) updateScience();
+  function updateObjects(date = utcDate()) {
+    if (lastScienceDay !== year + ':' + day) updateScience(date);
+    const planetScale = view === 'overview' ? 1.5 : view === 'earthmoon' ? 1.3 : 1;
     for (let i = 0; i < planets.length; i++) {
       const p = planets[i];
       const v = physical.planets[i].display;
       p.mesh.position.set(v.x, v.y, v.z);
-      p.mesh.scale.setScalar(view === 'overview' ? 1.5 : view === 'earthmoon' ? 1.3 : 1);
+      p.mesh.scale.setScalar(planetScale);
+      populationHosts[i].scale = planetScale;
       p.mesh.visible =
         view === 'overview' ||
         (view === 'focus' && i === selected) ||
@@ -737,27 +782,25 @@
       p.orbit.visible = view === 'overview';
       p.orbit.material.color.setHex(i === selected ? 0xd4b06e : 0x6383a6);
       p.orbit.material.opacity = i === selected ? 0.55 : 0.2;
-      p.label.classList.toggle('selected', i === selected && !inspectingMoon);
-      p.label.setAttribute('aria-pressed', String(i === selected && !inspectingMoon));
+      const isSelected = i === selected && !inspectingMoon;
+      p.label.classList.toggle('selected', isSelected);
+      p.label.setAttribute('aria-pressed', String(isSelected));
     }
     if (view === 'earthmoon') planets[2].mesh.position.set(0, 0, 0);
     sun.visible = sunGlow.visible = view === 'overview';
     moon.visible = solarArrow.visible = view === 'earthmoon';
     earthLight.visible = true;
-    earthLight.target.position.copy(planets[2].mesh.position);
-    earthLight.position
-      .copy(planets[2].mesh.position)
-      .add(
-        new THREE.Vector3(
-          physical.earthToSun.x,
-          physical.earthToSun.y,
-          physical.earthToSun.z,
-        ).multiplyScalar(10),
-      );
+    const earthPos = planets[2].mesh.position;
+    earthLight.target.position.copy(earthPos);
+    earthLight.position.set(
+      earthPos.x + physical.earthToSun.x * 10,
+      earthPos.y + physical.earthToSun.y * 10,
+      earthPos.z + physical.earthToSun.z * 10,
+    );
     earthReference.visible = $('earthReference').checked;
     solarLight.visible = view !== 'earthmoon';
     solarRays.visible = view === 'earthmoon' && $('parallelRays').checked;
-    $('parallelRays').closest('label').hidden = view !== 'earthmoon';
+    parallelRaysLabel.hidden = view !== 'earthmoon';
     orbitGroup.visible = $('orbits').checked && view === 'overview';
     lunarOrbit.visible = $('orbits').checked && view === 'earthmoon';
     $('moonReadout').hidden = view !== 'earthmoon';
@@ -765,34 +808,32 @@
     moonLabel.setAttribute('aria-pressed', String(inspectingMoon));
     referencePlane.visible = $('referencePlane').checked && view !== 'focus';
     referencePlane.scale.setScalar(view === 'earthmoon' ? 0.15 : 1);
-    const longMoonOption = $('trailDays').querySelector('[value="365"]');
     longMoonOption.disabled = view === 'earthmoon';
     if (view === 'earthmoon' && $('trailDays').value === '365')
       window.SkyMaterial.setValue($('trailDays'), '30');
-    updateHistory();
+    updateHistory(date);
     updateInspection();
     const stamp = playing
       ? year + ':' + Math.floor(day / 30)
-      : utcDate().toISOString().slice(0, 10);
+      : date.toISOString().slice(0, 10);
     if (view === 'earthmoon' && (view !== previousView || lunarOrbitStamp !== stamp)) {
-      lunarPath();
+      lunarPath(date);
       lunarOrbitStamp = stamp;
     }
     if (year !== orbitEpoch) {
-      for (const p of planets) {
-        p.orbit.geometry.dispose();
-        p.path = Model.orbitalPath(p.spec, utcDate());
-        p.orbit.geometry = new THREE.BufferGeometry().setFromPoints(
-          p.path.map((v) => new THREE.Vector3(v.x, v.y, v.z)),
-        );
+      for (let i = 0; i < planets.length; i++) {
+        const p = planets[i];
+        p.path = Model.orbitalPath(p.spec, date);
+        planetOrbitPaths[i] = p.path;
+        setGeometryPoints(p.orbit.geometry, p.path);
       }
       orbitEpoch = year;
     }
     population.update({
-      date: utcDate(),
+      date,
       view,
       selected,
-      hosts: planets.map((p) => ({ position: p.mesh.position, scale: p.mesh.scale.x })),
+      hosts: populationHosts,
       physical,
       active: document.body.classList.contains('space-immersive'),
       showSatellites: $('satellitePoints').checked,
@@ -806,11 +847,13 @@
     else target.copy(planets[selected].mesh.position);
   }
 
-  function updateHistory() {
+  function updateHistory(date = utcDate()) {
     history.visible = $('trailEnabled').checked;
     if (!history.visible) {
-      $('trailNote').textContent =
-        '开启后回溯当前UTC；蓝灰端较早，亮端为当前时刻。黄道参考面是固定J2000平面。';
+      setText(
+        'trailNote',
+        '开启后回溯当前UTC；蓝灰端较早，亮端为当前时刻。黄道参考面是固定J2000平面。',
+      );
       return;
     }
     const localMoon = view === 'earthmoon';
@@ -845,14 +888,14 @@
         z: endpoint.z,
         physical: localMoon ? physical.moon : physical.planets[selected].physical,
       };
-      historyData.end = utcDate();
+      historyData.end = date;
       history.geometry.computeBoundingSphere();
       return;
     }
     historyConfiguration = configuration;
     historyRefreshTime = now;
     historyData = SolarSpaceExploration.trail({
-      date: utcDate(),
+      date,
       bodyId,
       days,
       segments,
@@ -861,87 +904,95 @@
     historyData.bodyId = bodyId;
     historyCalculations++;
     historyKey = key;
-    const geometry = new THREE.BufferGeometry().setFromPoints(
-      historyData.points.map((p) => new THREE.Vector3(p.x, p.y, p.z)),
-    );
-    const colors = [];
-    const oldColor = new THREE.Color(0x426887);
-    const nowColor = new THREE.Color(0xffd08a);
-    for (let i = 0; i < historyData.points.length; i++) {
-      const color = oldColor.clone().lerp(nowColor, i / segments);
-      colors.push(color.r, color.g, color.b);
+    const pts = historyData.points;
+    setGeometryPoints(history.geometry, pts);
+    const existingColor = history.geometry.getAttribute('color');
+    let colorArray;
+    if (existingColor && existingColor.count === pts.length) {
+      colorArray = existingColor.array;
+    } else {
+      colorArray = new Float32Array(pts.length * 3);
+      history.geometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
     }
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    history.geometry.dispose();
-    history.geometry = geometry;
-    $('trailNote').textContent =
+    for (let i = 0; i < pts.length; i++) {
+      _tmpColor.copy(_oldColor).lerp(_nowColor, i / segments);
+      colorArray[i * 3] = _tmpColor.r;
+      colorArray[i * 3 + 1] = _tmpColor.g;
+      colorArray[i * 3 + 2] = _tmpColor.b;
+    }
+    history.geometry.getAttribute('color').needsUpdate = true;
+    setText(
+      'trailNote',
       (localMoon ? '月球地心' : Model.bodies[selected].name + '日心') +
-      '轨迹：过去' +
-      days +
-      '天，亮端为当前UTC。距离按教学尺度显示。';
+        '轨迹：过去' +
+        days +
+        '天，亮端为当前UTC。距离按教学尺度显示。',
+    );
   }
 
   function updateInspection() {
-    if (document.activeElement !== $('inspectBody'))
-      window.SkyMaterial.setValue($('inspectBody'), inspectingMoon
+    if (document.activeElement !== $('inspectBody')) {
+      const nextInspect = inspectingMoon
         ? 'moon'
         : view === 'overview'
           ? ''
-          : String(selected));
+          : String(selected);
+      if ($('inspectBody').value !== nextInspect)
+        window.SkyMaterial.setValue($('inspectBody'), nextInspect);
+    }
     const current = SolarSpaceExploration.actualDistance(
       physical,
       inspectingMoon ? 'Moon' : selected,
     );
-    const formatDistance = (reading) =>
-      reading.unit === 'km'
-        ? Math.round(reading.value).toLocaleString('zh-CN') + ' km'
-        : reading.value.toFixed(3) + ' AU';
-    $('actualDistance').textContent = formatDistance(current);
+    setText('actualDistance', formatDistance(current));
     $('inspectionReadout').hidden = !$('inspectInfo').checked;
     const localMoon = view === 'earthmoon';
     const reading = localMoon
       ? SolarSpaceExploration.actualDistance(physical, 'Moon')
       : current;
-    $('inspectTitle').textContent = inspectingMoon
-      ? '月球'
-      : localMoon
-        ? '日地月'
-        : Model.bodies[selected].name;
-    $('inspectDistance').textContent =
+    setText(
+      'inspectTitle',
+      inspectingMoon ? '月球' : localMoon ? '日地月' : Model.bodies[selected].name,
+    );
+    setText(
+      'inspectDistance',
       (reading.reference === 'earth' ? '月球距地球 ' : '距太阳 ') +
-      formatDistance(reading);
+        formatDistance(reading),
+    );
     $('inspectPhase').hidden = !localMoon;
     if (localMoon)
-      $('inspectPhase').textContent =
+      setText(
+        'inspectPhase',
         '太阳直射 ' +
-        Math.abs(earthFrame.subsolar.lat).toFixed(1) +
-        '°' +
-        (earthFrame.subsolar.lat >= 0 ? 'N' : 'S') +
-        ' · 月面照明 ' +
-        (physical.moonIllumination * 100).toFixed(1) +
-        '%';
-    for (const button of document.querySelectorAll('[data-camera]'))
+          Math.abs(earthFrame.subsolar.lat).toFixed(1) +
+          '°' +
+          (earthFrame.subsolar.lat >= 0 ? 'N' : 'S') +
+          ' · 月面照明 ' +
+          (physical.moonIllumination * 100).toFixed(1) +
+          '%',
+      );
+    for (const button of cameraButtons)
       button.setAttribute('aria-pressed', String(button.dataset.camera === cameraPreset));
   }
-  function placeLabel(label, position, radius = 0) {
-    const projected = position.clone().project(camera);
-    const width = stage.clientWidth;
-    const height = stage.clientHeight;
+  function placeLabel(label, position, radius, width, height, showNames) {
+    if (!showNames) {
+      label.hidden = true;
+      return;
+    }
+    _proj.copy(position).project(camera);
     if (
-      !$('names').checked ||
-      projected.z > 1 ||
-      projected.z < -1 ||
-      Math.abs(projected.x) > 1 ||
-      Math.abs(projected.y) > 1
+      _proj.z > 1 ||
+      _proj.z < -1 ||
+      Math.abs(_proj.x) > 1 ||
+      Math.abs(_proj.y) > 1
     ) {
       label.hidden = true;
       return;
     }
-    let x = ((projected.x + 1) / 2) * width;
-    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1);
-    const rim = position.clone().addScaledVector(up, radius).project(camera);
-    const radiusPixels = (Math.abs(rim.y - projected.y) * height) / 2;
-    let y = ((-projected.y + 1) / 2) * height + radiusPixels + 10;
+    let x = ((_proj.x + 1) / 2) * width;
+    _rim.copy(position).addScaledVector(_camUp, radius).project(camera);
+    const radiusPixels = (Math.abs(_rim.y - _proj.y) * height) / 2;
+    let y = ((-_proj.y + 1) / 2) * height + radiusPixels + 10;
     const anchorX = x,
       anchorY = y - 10;
     x = Math.max(26, Math.min(width - 26, x));
@@ -958,15 +1009,18 @@
     label.style.left = x + 'px';
     label.style.top = y + 'px';
     labelBounds.push({ x, y });
-    const leader = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-    for (const [key, v] of Object.entries({
-      x1: anchorX,
-      y1: anchorY,
-      x2: x,
-      y2: y,
-    }))
-      leader.setAttribute(key, v);
-    leaders.append(leader);
+    let leader = leaderPool[leaderCount];
+    if (!leader) {
+      leader = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      leaderPool.push(leader);
+      leaders.append(leader);
+    }
+    leaderCount++;
+    leader.style.display = '';
+    leader.setAttribute('x1', anchorX);
+    leader.setAttribute('y1', anchorY);
+    leader.setAttribute('x2', x);
+    leader.setAttribute('y2', y);
   }
   function overviewDistance() {
     return Math.min(250, 90 / Math.min(1, camera.aspect));
@@ -1061,23 +1115,28 @@
     $('viewTitle').textContent = '三维画面已恢复';
     invalidate();
   });
+  let lastDateIso = '';
   function frame(now) {
     handle = null;
-    if (document.hidden || !stage.clientWidth || !stage.clientHeight) return;
+    const stageWidth = stage.clientWidth;
+    const stageHeight = stage.clientHeight;
+    if (document.hidden || !stageWidth || !stageHeight) return;
     const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 1 / 60;
     previous = now;
     if (playing) {
       day += dt * Number($('spaceSpeed').value);
-      if (day > Number($('day').max)) {
+      const maxDay = Number($('day').max);
+      if (day > maxDay) {
         if ($('spaceLoop').checked) day = 0;
         else {
-          day = Number($('day').max);
+          day = maxDay;
           pause();
         }
       }
     }
-    const previousTarget = target.clone();
-    updateObjects();
+    const date = utcDate();
+    _prevTarget.copy(target);
+    updateObjects(date);
     const nextTrackedBody = inspectingMoon
       ? 'Moon'
       : view === 'focus'
@@ -1085,9 +1144,9 @@
         : '';
     if (nextTrackedBody && nextTrackedBody === trackedBody) {
       // Follow physical displacement immediately; only entry into a new closeup is eased.
-      smoothTarget.x += target.x - previousTarget.x;
-      smoothTarget.y += target.y - previousTarget.y;
-      smoothTarget.z += target.z - previousTarget.z;
+      smoothTarget.x += target.x - _prevTarget.x;
+      smoothTarget.y += target.y - _prevTarget.y;
+      smoothTarget.z += target.z - _prevTarget.z;
     }
     trackedBody = nextTrackedBody;
     const amount = reducedMotion.matches ? 1 : 1 - Math.exp(-dt * 9);
@@ -1096,10 +1155,11 @@
     if (Math.abs(distance - targetDistance) < Math.max(0.0001, targetDistance * 0.0001))
       distance = targetDistance;
     if (smoothTarget.distanceTo(target) < 0.0001) smoothTarget.copy(target);
+    const cosEl = Math.cos(elevation);
     camera.position.set(
-      smoothTarget.x + Math.sin(azimuth) * Math.cos(elevation) * distance,
+      smoothTarget.x + Math.sin(azimuth) * cosEl * distance,
       smoothTarget.y + Math.sin(elevation) * distance,
-      smoothTarget.z + Math.cos(azimuth) * Math.cos(elevation) * distance,
+      smoothTarget.z + Math.cos(azimuth) * cosEl * distance,
     );
     camera.lookAt(smoothTarget);
     nebulae.update(
@@ -1118,36 +1178,39 @@
     camera.layers.set(1);
     renderer.render(scene, camera);
     camera.layers.enable(0);
+    const showNames = $('names').checked;
     if (comparing) {
       if (reference === 'plane')
         comparison.render({
           snapshot: physical,
-          date: utcDate(),
+          date,
           view,
           selected,
-          orbitPaths: planets.map((p) => p.path),
+          orbitPaths: planetOrbitPaths,
           lunarPath: lunarPoints,
           orbits: $('orbits').checked,
-          names: $('names').checked,
+          names: showNames,
           parallelRays: $('parallelRays').checked,
         });
       else
         observerDiagram.render({
           snapshot: physical,
-          date: utcDate(),
+          date,
           view,
           selected,
           observer,
-          names: $('names').checked,
+          names: showNames,
         });
     }
+    const iso = date.toISOString();
+    const isoDate = iso.slice(0, 10);
     if (window.SkyDiagramTools && !comparing) {
       const project = (p) => {
-        const q = new THREE.Vector3(...p).project(camera);
+        _v1.set(p[0], p[1], p[2]).project(camera);
         return {
-          x: ((q.x + 1) * stage.clientWidth) / 2,
-          y: ((1 - q.y) * stage.clientHeight) / 2,
-          hidden: q.z > 1 || q.z < -1,
+          x: ((_v1.x + 1) * stageWidth) / 2,
+          y: ((1 - _v1.y) * stageHeight) / 2,
+          hidden: _v1.z > 1 || _v1.z < -1,
         };
       };
       window.SkyDiagramTools.overlay('solar-system', {
@@ -1155,20 +1218,19 @@
         pause,
         canvas: renderer.domElement,
         body: 'space',
-        date: utcDate().toISOString().slice(0, 10),
+        date: isoDate,
         time: 720,
         lat: 0,
         lon: 0,
         project,
         planet: (id) => {
-          const q = physical.planets.find((p) => p.id === id);
-          if (!q) return null;
-          const position = planets[
-            Model.bodies.findIndex((p) => p.id === id)
-          ].mesh.getWorldPosition(new THREE.Vector3());
+          const idx = Model.bodies.findIndex((p) => p.id === id);
+          if (idx < 0) return null;
+          const q = physical.planets[idx];
+          planets[idx].mesh.getWorldPosition(_v1);
           return {
             physical: [q.physical.x, q.physical.y, q.physical.z],
-            display: [position.x, position.y, position.z],
+            display: [_v1.x, _v1.y, _v1.z],
           };
         },
         captureCamera: () => ({
@@ -1191,22 +1253,33 @@
       });
     }
     frames++;
-    labelBounds = [];
-    leaders.replaceChildren();
+    labelBounds.length = 0;
+    leaderCount = 0;
+    _camUp.setFromMatrixColumn(camera.matrixWorld, 1);
     for (const p of planets) {
       p.label.hidden = !p.mesh.visible;
       if (p.mesh.visible)
-        placeLabel(p.label, p.mesh.position, p.spec.size * p.mesh.scale.x);
+        placeLabel(
+          p.label,
+          p.mesh.position,
+          p.spec.size * p.mesh.scale.x,
+          stageWidth,
+          stageHeight,
+          showNames,
+        );
     }
     moonLabel.hidden = !moon.visible;
-    if (moon.visible) placeLabel(moonLabel, moon.position, 0.16);
-    const date = utcDate();
-    $('day').value = day;
-    window.SkyMaterial?.updateRanges();
-    $('dayText').textContent =
-      date.toISOString().slice(0, 10) + ' · ' + date.toISOString().slice(11, 16);
-    if (document.activeElement !== $('date'))
-      $('date').value = date.toISOString().slice(0, 10);
+    if (moon.visible) placeLabel(moonLabel, moon.position, 0.16, stageWidth, stageHeight, showNames);
+    for (let i = leaderCount; i < leaderPool.length; i++)
+      leaderPool[i].style.display = 'none';
+    if (iso !== lastDateIso) {
+      lastDateIso = iso;
+      $('day').value = day;
+      window.SkyMaterial?.updateRanges();
+      setText('dayText', isoDate + ' · ' + iso.slice(11, 16));
+      if (document.activeElement !== $('date') && $('date').value !== isoDate)
+        $('date').value = isoDate;
+    }
     if (
       playing ||
       Math.abs(distance - targetDistance) > 0.0001 ||

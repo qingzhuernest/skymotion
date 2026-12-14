@@ -20,8 +20,12 @@
       width = Math.max(1, bounds.width);
       height = Math.max(1, bounds.height);
       const ratio = Math.min(global.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
+      const targetWidth = Math.round(width * ratio);
+      const targetHeight = Math.round(height * ratio);
+      if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+      }
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       if (latest) render(latest);
     }
@@ -191,13 +195,12 @@
         label('地球', origin, 11, '#b9d7f0');
         label('月球', moon, 6, '#e7edf5');
         ctx.setLineDash([4, 5]);
-        const sunLength2 = Math.hypot(snapshot.earthToSun.x, snapshot.earthToSun.z);
-        if (sunLength2 > 1e-8)
+        if (sunLength > 1e-8)
           arrow(
             origin,
             {
-              x: origin.x + (snapshot.earthToSun.x / sunLength2) * extent * 0.83,
-              y: origin.y + (snapshot.earthToSun.z / sunLength2) * extent * 0.83,
+              x: origin.x + (snapshot.earthToSun.x / sunLength) * extent * 0.83,
+              y: origin.y + (snapshot.earthToSun.z / sunLength) * extent * 0.83,
             },
             '#e9d09f',
           );
@@ -209,11 +212,17 @@
         );
         if (!compact) text('黄道投影省略倾角；圆点不表示月相', 16, height - 17, '#91a7bd');
       } else {
-        const maxRadius = Math.max(
-          ...snapshot.planets.map((planet) => Math.hypot(planet.display.x, planet.display.z)),
-          ...orbitPaths.flatMap((points) => points.map((v) => Math.hypot(v.x, v.z))),
-          1,
-        );
+        let maxRadius = 1;
+        for (const planet of snapshot.planets) {
+          const r = Math.hypot(planet.display.x, planet.display.z);
+          if (r > maxRadius) maxRadius = r;
+        }
+        for (const points of orbitPaths) {
+          for (const v of points) {
+            const r = Math.hypot(v.x, v.z);
+            if (r > maxRadius) maxRadius = r;
+          }
+        }
         const scale = extent / maxRadius;
         if (orbits) orbitPaths.forEach((points) => path(points, scale, '#7890ac55'));
         disc(origin, compact ? 5 : 8, '#f6cd7c', false);
