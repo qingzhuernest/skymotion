@@ -9,6 +9,11 @@ const companionPlanets = {
   Jupiter: '木星',
   Saturn: '土星',
 };
+const companionIsEn = () =>
+  (window.skyLanguage?.() || document.documentElement.lang || '')
+    .toLowerCase()
+    .startsWith('en');
+const companionTr = (zh, en) => (companionIsEn() ? en : zh);
 const companionPositionCache = new Map();
 function companionSnapshot(
   date = state.date,
@@ -84,7 +89,7 @@ function renderCompanion() {
     $(prefix + 'Direction').textContent = atPole
       ? '极点方位不唯一'
       : Math.abs(p.alt) > 89.99
-        ? '天顶附近方位不宜判读'
+        ? companionTr('天顶附近方位不宜判读', 'Azimuth is unreliable near the zenith')
         : p.az.toFixed(1) + '° · ' + heading(p.az);
   }
   if (m.moon.alt <= 0 || m.planet.alt <= 0) {
@@ -111,14 +116,25 @@ function renderCompanion() {
       r.body === state.planet &&
       r.lat === state.lat &&
       r.lon === state.lon;
-  $('companionSearchStatus').textContent = match
-    ? '已选 ' +
-      r.fromDate +
-      ' 至 ' +
-      r.toDate +
-      ' 中，固定时刻角距最小的一天（' +
-      r.separation.toFixed(2) +
-      '°）；并非精确合相时刻。'
+  const searchStatus = $('companionSearchStatus');
+  if (searchStatus.dataset.i18nSkip === undefined) searchStatus.dataset.i18nSkip = '';
+  searchStatus.textContent = match
+    ? companionTr(
+        '已选 ' +
+          r.fromDate +
+          ' 至 ' +
+          r.toDate +
+          ' 中，固定时刻角距最小的一天（' +
+          r.separation.toFixed(2) +
+          '°）；并非精确合相时刻。',
+        'Selected the day with the smallest angular separation at this fixed time between ' +
+          r.fromDate +
+          ' and ' +
+          r.toDate +
+          ' (' +
+          r.separation.toFixed(2) +
+          '°); not the exact conjunction instant.',
+      )
     : '';
 }
 function drawCompanionSky(m) {
@@ -179,7 +195,7 @@ function drawCompanionSky(m) {
     text(
       c,
       Math.abs(state.lat) > 89.99999999
-        ? az.toFixed(0) + '°参考'
+        ? az.toFixed(0) + companionTr('°参考', '° ref')
         : heading(az) + ' ' + az.toFixed(0) + '°',
       x,
       h - 13,
@@ -217,20 +233,37 @@ function drawCompanionSky(m) {
   text(c, companionPlanets[state.planet], px, clamp(labelY, top + 6, bottom - 5), '#ffdb9e', 12);
   text(
     c,
-    (local ? '局部放大' : '方位展开') + ' · 以月球方位为中心 · 地平线 0°',
+    local
+      ? companionTr(
+          '局部放大 · 以月球方位为中心 · 地平线 0°',
+          'Local zoom · Centered on Moon azimuth · Horizon 0°',
+        )
+      : companionTr(
+          '方位展开 · 以月球方位为中心 · 地平线 0°',
+          'Azimuth view · Centered on Moon azimuth · Horizon 0°',
+        ),
     left,
     14,
     '#a4bad0',
     11,
     'left',
   );
-  $('companionSky').setAttribute(
+  const skyCanvas = $('companionSky');
+  if (skyCanvas.dataset.i18nSkip === undefined) skyCanvas.dataset.i18nSkip = '';
+  skyCanvas.setAttribute(
     'aria-label',
-    '月球与' +
-      companionPlanets[state.planet] +
-      '的方位高度展开图，角距 ' +
-      m.separation.toFixed(2) +
-      ' 度',
+    companionTr(
+      '月球与' +
+        companionPlanets[state.planet] +
+        '的方位高度展开图，角距 ' +
+        m.separation.toFixed(2) +
+        ' 度',
+      'Moon and ' +
+        state.planet +
+        ' azimuth–altitude diagram, angular separation ' +
+        m.separation.toFixed(2) +
+        '°',
+    ),
   );
   window.SkyDiagramTools?.paint('companion',{type:'companion',canvas:$('companionSky'),c,w,h,body:state.body,date:state.date,time:state.time,lat:state.lat,lon:state.lon,clip:[left,top,right-left,bottom-top],project:q=>({x:xx(q.az),y:yy(q.alt),wrap:((q.az-view.center+540)%360)-180}),sample:(date,time)=>companionSnapshot(date,time,state.planet,state.lat,state.lon),trail:o=>SkyDiagramSampling.memo(JSON.stringify(['companion-trail',o.date,o.time,o.hours,o.step,state.planet,state.lat,state.lon]),()=>{const values=[];for(let h=-o.hours;h<=o.hours+.0001;h+=o.step)values.push(companionSnapshot(o.date,o.time+h*60,state.planet,state.lat,state.lon));return values;})});
 
@@ -255,4 +288,8 @@ function initCompanion() {
     state.companionSearchResult = result;
     schedule();
   };
+  document.addEventListener('skymotion:language', () => {
+    renderCompanion();
+    if (state.body === 'moon' && state.companion) drawCompanionSky(companionSnapshot());
+  });
 }

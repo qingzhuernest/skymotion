@@ -81,7 +81,18 @@
     if (grip.title !== tip) grip.title = tip;
   }
 
-  function ensureGrip(host, subtle, onReset) {
+  let languageBound = false;
+  function bindGlobalLanguage() {
+    if (languageBound) return;
+    languageBound = true;
+    document.addEventListener('skymotion:language', () => {
+      for (const entry of items) {
+        for (const grip of entry.grips) syncGripTitle(grip);
+      }
+    });
+  }
+
+  function ensureGrip(host, subtle, onReset, entry) {
     if (!host) return null;
     let grip = host.querySelector(':scope > .obs-drag-grip');
     if (!grip) {
@@ -92,6 +103,7 @@
       host.prepend(grip);
     }
     syncGripTitle(grip);
+    entry?.grips.add(grip);
     if (grip.dataset.obsBound !== '1') {
       grip.dataset.obsBound = '1';
       grip.addEventListener('dblclick', (e) => {
@@ -99,7 +111,6 @@
         e.stopPropagation();
         onReset();
       });
-      document.addEventListener('skymotion:language', () => syncGripTitle(grip));
     }
     return grip;
   }
@@ -284,11 +295,13 @@
     if (!el) return null;
     if (registered.has(el)) return registered.get(el);
     bindGlobalResize();
+    bindGlobalLanguage();
 
     const entry = {
       el,
       opts,
       states: new Map(),
+      grips: new Set(),
       slotEl: null,
       snapTimer: null,
     };
@@ -302,7 +315,7 @@
     };
 
     const gripHost = opts.gripHost || el;
-    ensureGrip(gripHost, !!opts.subtleGrip, resetCurrent);
+    ensureGrip(gripHost, !!opts.subtleGrip, resetCurrent, entry);
 
     if (opts.handleSelector) {
       el.addEventListener('dblclick', (e) => {
@@ -347,12 +360,15 @@
       const pid = e.pointerId;
       let moved = false;
       let latestSnap = null;
+      let dragW = startRect.width;
+      let dragH = startRect.height;
 
       const cleanup = () => {
         window.removeEventListener('pointermove', onMove, true);
         window.removeEventListener('pointerup', onUp, true);
         window.removeEventListener('pointercancel', onCancel, true);
         window.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('blur', onBlur);
         delete el.dataset.obsDragging;
         delete el.dataset.obsMagnet;
         hideGuide();
@@ -381,13 +397,13 @@
           el.classList.remove('obs-float-snapping');
           el.dataset.obsFloated = 'true';
           el.dataset.obsDragging = 'true';
+          const floatedRect = el.getBoundingClientRect();
+          dragW = floatedRect.width || startRect.width;
+          dragH = floatedRect.height || startRect.height;
         }
         ev.preventDefault();
 
-        const curRect = el.getBoundingClientRect();
-        const w = curRect.width || startRect.width;
-        const h = curRect.height || startRect.height;
-        latestSnap = computeSnap(entry, startRect.left + dx, startRect.top + dy, w, h);
+        latestSnap = computeSnap(entry, startRect.left + dx, startRect.top + dy, dragW, dragH);
 
         const liveLeft = latestSnap.engaged
           ? latestSnap.left + (latestSnap.snapLeft - latestSnap.left) * 0.62
@@ -400,7 +416,7 @@
         el.style.setProperty('--obs-float-top', Math.round(liveTop) + 'px');
         if (latestSnap.engaged) {
           el.dataset.obsMagnet = 'true';
-          showGuide(latestSnap.snapLeft, latestSnap.snapTop, w, h, borderRadius);
+          showGuide(latestSnap.snapLeft, latestSnap.snapTop, dragW, dragH, borderRadius);
         } else {
           delete el.dataset.obsMagnet;
           hideGuide();
@@ -462,10 +478,16 @@
         }
       };
 
+      const onBlur = () => {
+        cleanup();
+        if (moved) applyStateToDom(entry, prevState, true);
+      };
+
       window.addEventListener('pointermove', onMove, { capture: true, passive: false });
       window.addEventListener('pointerup', onUp, true);
       window.addEventListener('pointercancel', onCancel, true);
       window.addEventListener('keydown', onKey, true);
+      window.addEventListener('blur', onBlur);
     });
 
     const api = {
@@ -480,7 +502,7 @@
         return !!st?.floated && isDesktop();
       },
       reset: resetCurrent,
-      ensureGrip: (host, subtle) => ensureGrip(host, subtle, resetCurrent),
+      ensureGrip: (host, subtle) => ensureGrip(host, subtle, resetCurrent, entry),
     };
     registered.set(el, api);
     return api;

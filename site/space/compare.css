@@ -1,3 +1,4 @@
+@layer components {
 /* One workspace, one scientific clock; the companion is a projection, not a second lab. */
 body[data-page='space'] .space-scenes {
   min-height: 0;
@@ -37,4 +38,5 @@ body[data-page='space'] .space-scenes .stage {
   body[data-page='space'] .space-scenes.is-comparing .stage-footer {
     display: none;
   }
+}
 }

@@ -1,3 +1,4 @@
+@layer components {
 html:lang(en) {
   --design-font: 'SkyMotion Charter', Charter, 'Bitstream Charter', Georgia, serif;
   --design-reading-font: var(--design-font);
@@ -378,4 +379,5 @@ body[data-page='space'].space-immersive
   html:lang(en) .document-page {
     --document-reading-width: 1280px;
   }
+}
 }

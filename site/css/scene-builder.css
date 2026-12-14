@@ -1,3 +1,4 @@
+@layer components {
 /* Preview construction tools: existing paper controls and the original scientific plot palette. */
 .sb-controls {
   display: none;
@@ -530,4 +531,5 @@ body .sb-mobile-props:hover {
     background: var(--design-night-surface);
     border-color: var(--design-night-line);
   }
+}
 }

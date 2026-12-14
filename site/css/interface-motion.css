@@ -1,3 +1,4 @@
+@layer components {
 /* Shared motion and geometry; never fade or scale the scientific canvas. */
 .motion-disclosure::details-content {
   transition: none;
@@ -157,7 +158,7 @@ body :is(button.motion-menu-grip, button.motion-menu-edge)[hidden] {
 /* Wide screens use the rail handle only; the heading button opens modal menus. */
 #uiParametersButton[hidden],
 #spaceParameters[hidden] {
-  display: none !important;
+  display: none;
 }
 
 /* Elastic feedback for interactive surfaces, never for physical celestial positions. */
@@ -170,7 +171,7 @@ body :is(button.motion-menu-grip, button.motion-menu-edge)[hidden] {
   transform: scale(0.97);
 }
 .ui-parameters details > summary::after {
-  transition: transform 320ms cubic-bezier(0.22, 1.3, 0.36, 1) !important;
+  transition: transform 320ms cubic-bezier(0.22, 1.3, 0.36, 1);
 }
 @media (prefers-reduced-motion: reduce) {
   :is(button, .page-action, .welcome-document-link, .document-links a, .page-nav a) {
@@ -224,4 +225,5 @@ body[data-page='space'] #spaceDrawer[open] {
 body[data-page='space'] #spaceDrawer::backdrop {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+}
 }

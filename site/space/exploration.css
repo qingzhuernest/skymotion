@@ -1,3 +1,4 @@
+@layer components {
 /* Compact observation controls stay inside the 3D pane, including linked diagrams. */
 body[data-page='space'] .stage {
   container-type: size;
@@ -156,4 +157,5 @@ body[data-page='space'] .tools-note {
     max-height: calc(100cqh - 48px);
     padding: 4px 8px;
   }
+}
 }

@@ -1,3 +1,4 @@
+@layer pages {
 /* Page frame and shared Material controls. No floating timeline or overlay menu. */
 :root {
   --ui-radius: var(--design-radius-surface, 28px);
@@ -51,8 +52,8 @@ a:focus-visible {
   justify-content: center;
   min-height: 44px;
   padding: 8px 12px;
-  margin: 0 !important;
-  font-size: calc(12px * var(--ui-font-scale, 1)) !important;
+  margin: 0;
+  font-size: calc(12px * var(--ui-font-scale, 1));
   line-height: 1.5;
   text-align: center;
   color: #a9bfdc;
@@ -68,7 +69,6 @@ a:focus-visible {
   min-height: 100dvh;
 }
 body:is(
-  [data-page='lab'],
   [data-page='diagrams'],
   [data-page='analemma'],
   [data-page='sundial']
@@ -76,14 +76,13 @@ body:is(
   height: 100dvh;
 }
 body:is(
-    [data-page='lab'],
     [data-page='diagrams'],
     [data-page='analemma'],
     [data-page='sundial']
   )
   #labShell {
   height: calc(100dvh - var(--ui-header-height, var(--ui-nav-height)));
-  padding: 0 !important;
+  padding: 0;
 }
 .ui-shell {
   height: 100%;
@@ -251,15 +250,15 @@ body:is(
 }
 .ui-plot > canvas {
   display: block;
-  height: 100% !important;
-  min-height: 0 !important;
+  height: 100%;
+  min-height: 0;
   flex: 1;
-  border-radius: 0 !important;
+  border-radius: 0;
 }
 .ui-plot > #stage {
   width: 100%;
-  height: 100% !important;
-  min-height: 0 !important;
+  height: 100%;
+  min-height: 0;
   flex: 1;
   border: 0;
   border-radius: 0;
@@ -267,8 +266,8 @@ body:is(
 }
 .ui-plot #sky {
   display: block;
-  height: 100% !important;
-  min-height: 0 !important;
+  height: 100%;
+  min-height: 0;
   width: 100%;
 }
 .ui-plot .stage-top {
@@ -527,7 +526,7 @@ body:is(
   font-size: calc(12px * var(--ui-font-scale, 1));
 }
 .ui-parameters .observer-control-row {
-  display: none !important;
+  display: none;
 }
 .ui-parameters .observer-bodies {
   gap: 6px;
@@ -551,7 +550,7 @@ body:is(
   scroll-margin: 12px;
 }
 body[data-page='sundial'] #sundialPanel {
-  display: none !important;
+  display: none;
 }
 body[data-page='analemma'] .workbench-extra > label:has(#workbenchBasis),
 body[data-page='analemma'] .workbench-extra > label:has(#workbenchSpeed),
@@ -639,7 +638,7 @@ body[data-page='analemma'] .workbench-events {
   }
   .welcome-corner-links > :is(a,button) {
     padding: 8px 6px;
-    font-size: calc(11px * var(--ui-font-scale, 1)) !important;
+    font-size: calc(11px * var(--ui-font-scale, 1));
   }
 }
 @media (max-height: 500px) {
@@ -670,7 +669,7 @@ body[data-page='analemma'] .workbench-events {
   }
 }
 .ui-parameters .controls {
-  display: block !important;
+  display: block;
 }
 
 .ui-body-host {
@@ -710,8 +709,8 @@ body[data-page='analemma'] .workbench-events {
   align-items: stretch;
 }
 .ui-plot #globe {
-  height: 100% !important;
-  width: 100% !important;
+  height: 100%;
+  width: 100%;
   flex: 1;
 }
 .ui-parameters .coordinate-editor input {
@@ -1081,8 +1080,8 @@ body[data-page='analemma'] .workbench-events {
 }
 /* Legacy miniature canvas widths must not constrain the shared plotting area. */
 .ui-plot > canvas {
-  width: 100% !important;
-  max-width: none !important;
+  width: 100%;
+  max-width: none;
   align-self: stretch;
   flex-shrink: 1;
 }
@@ -1186,7 +1185,6 @@ body[data-page='analemma'] .workbench-events {
 /* Keep document focus/scroll helpers from shifting the viewport; panels scroll inside. */
 html:has(
   body:is(
-    [data-page='lab'],
     [data-page='diagrams'],
     [data-page='analemma'],
     [data-page='sundial']
@@ -1196,7 +1194,6 @@ html:has(
   overflow: hidden;
 }
 body:is(
-  [data-page='lab'],
   [data-page='diagrams'],
   [data-page='analemma'],
   [data-page='sundial']
@@ -1209,11 +1206,11 @@ body:is(
 .welcome-corner-links > :is(a,button),
 .welcome-corner-links > :is(a,button):hover,
 .welcome-corner-links > :is(a,button):visited {
-  text-decoration: none !important;
+  text-decoration: none;
   border-bottom: 1px solid #89a8d044;
 }
 .welcome-corner-links > :is(a,button)::after {
-  content: none !important;
+  content: none;
 }
 
 .development-entry {
@@ -1266,8 +1263,8 @@ body:is(
   color: var(--design-on-action);
 }
 .globe-drag-settings p {
-  font-size: calc(11px * var(--ui-font-scale, 1)) !important;
-  color: var(--design-muted) !important;
+  font-size: calc(11px * var(--ui-font-scale, 1));
+  color: var(--design-muted);
   line-height: 1.7;
   margin: 8px 0;
 }
@@ -1457,12 +1454,12 @@ body[data-page='analemma'] .ui-parameters .analemma-results {
 }
 .ui-diagram-surface > canvas {
   display: block;
-  width: 100% !important;
-  height: 100% !important;
-  max-width: none !important;
-  min-height: 0 !important;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  min-height: 0;
   flex: 1;
-  border-radius: 0 !important;
+  border-radius: 0;
 }
 .ui-diagram-surface #earthGeometry {
   touch-action: none;
@@ -2169,7 +2166,7 @@ body[data-page='welcome']
   border: 1px solid #b8c5d329;
   background: #101b2bd9;
   color: #d0dbea;
-  font-size: calc(12px * var(--ui-font-scale, 1)) !important;
+  font-size: calc(12px * var(--ui-font-scale, 1));
   font-weight: 400;
   line-height: 1.5;
   text-decoration: none;
@@ -2234,7 +2231,7 @@ body[data-page='welcome'] .welcome-quote {
       .welcome-corner-links > :is(a,button):visited
     ) {
     min-height: var(--md-sys-size-target, 40px);
-    font-size: calc(11px * var(--ui-font-scale, 1)) !important;
+    font-size: calc(11px * var(--ui-font-scale, 1));
     padding: 3px 8px;
   }
 }
@@ -2513,4 +2510,5 @@ body[data-page='welcome'] :is(.welcome-sky-actions button, .welcome-corner-links
   font-size: calc(12px * var(--ui-font-scale, 1));
   line-height: 1.65;
   overflow-wrap: anywhere;
+}
 }

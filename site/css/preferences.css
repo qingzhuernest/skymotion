@@ -1,3 +1,4 @@
+@layer components {
 /* Shared settings surface; component colors come only from the global role palette. */
 html {scroll-behavior:auto}
 html[data-smooth-scroll='true'] {scroll-behavior:smooth}
@@ -94,3 +95,4 @@ html[data-custom-canvas='true'] body #stage {background:var(--canvas-background)
   --md-outlined-button-label-text-line-height: calc(20px * var(--ui-font-scale, 1));
 }
 .preferences-confirm md-outlined-button {margin-inline-end:8px}
+}

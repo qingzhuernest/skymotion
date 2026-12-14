@@ -8,6 +8,7 @@
   const { stateFor, clean, persist, nextId, duplicate: duplicateReference,
     save: saveReferences, travel: travelReferences } = references;
   const en = () => document.documentElement.lang === 'en';
+  const isDiagramsPage = () => document.body.dataset.page === 'diagrams';
   const tr = (x) =>
     typeof x === 'string' ? x.split('|')[en() ? 1 : 0] || x.split('|')[0] : String(x);
   const { textLayout, helper, drawObject, anchor, hitAnchor, trackColors } =
@@ -106,7 +107,7 @@
     const local = stateFor(current).objects.map((o) => ({ o, source: current.id }));
     if (
       current.body === 'sun' &&
-      ['lab', 'diagrams'].includes(document.body.dataset.page)
+      isDiagramsPage()
     ) {
       for (const o of comparisonList())
         if (o.source !== current.id) local.push({ o, source: o.source });
@@ -841,7 +842,7 @@
       return;
     }
     const linked =
-      m.body === 'sun' && ['lab', 'diagrams'].includes(document.body.dataset.page);
+      m.body === 'sun' && isDiagramsPage();
     if (linked) {
       basisNode = document.querySelector('.observer-link-settings');
       if (basisNode) {
@@ -1406,7 +1407,7 @@
     const choices = [['', '选择实验目的|Choose an experiment']];
     if (
       current.body === 'sun' &&
-      ['lab', 'diagrams'].includes(document.body.dataset.page)
+      isDiagramsPage()
     )
       choices.push(['places', '同一时间 · 不同地点|Same instant · different places']);
     if (available.some((d) => d.id === 'time'))
@@ -1422,7 +1423,7 @@
       ]);
     if (
       window.SkySceneBuilder &&
-      ['lab', 'diagrams'].includes(document.body.dataset.page)
+      isDiagramsPage()
     )
       choices.push(['shadow', '摆放竖杆 · 观察影子|Place a rod · observe its shadow']);
     for (const [value, title] of choices) {
@@ -1490,7 +1491,7 @@
     }
     if (
       window.SkySceneBuilder &&
-      ['lab', 'diagrams'].includes(document.body.dataset.page)
+      isDiagramsPage()
     ) {
       const heading = E('h4', 'dt-add-group', add);
       heading.textContent = tr(
@@ -1603,7 +1604,7 @@
     }
     if (
       window.SkySceneBuilder &&
-      ['lab', 'diagrams'].includes(document.body.dataset.page)
+      isDiagramsPage()
     ) {
       const physical = SkySceneBuilder.listObjects();
       objectTitle.textContent =
@@ -1777,7 +1778,7 @@
     objectActions.hidden = !o || s.objects.length < 2;
     if (
       o?.type === 'observer' &&
-      ['lab', 'diagrams'].includes(document.body.dataset.page) &&
+      isDiagramsPage() &&
       current.body === 'sun'
     ) {
       referenceHelp.hidden = false;
@@ -1980,7 +1981,7 @@
     addAnother.textContent = tr('添加对象|Add object');
     cityPicker.hidden = !(
       current.body === 'sun' &&
-      ['lab', 'diagrams'].includes(document.body.dataset.page) &&
+      isDiagramsPage() &&
       citySelect.options.length
     );
     cityCaption.textContent = tr('新增观察点的地点|Location for the new observer');

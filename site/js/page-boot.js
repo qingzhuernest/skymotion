@@ -590,27 +590,35 @@
   }
   window.skyPageLanguage = language;
   root.lang = language === 'en' ? 'en' : 'zh-CN';
-  const files =
-    language === 'en'
-      ? ['charter_regular.woff2', 'charter_bold.woff2']
-      : ['reading-regular.woff2', 'reading-bold.woff2'];
-  for (const file of files) {
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = 'font';
-    link.type = 'font/woff2';
-    link.crossOrigin = 'anonymous';
-    link.fetchPriority = 'high';
-    link.href = new URL(
-      'fonts/' + file + (language === 'zh' ? '?v=20261016-font41' : ''),
-      base,
-    );
-    document.head.append(link);
+  const hasObservatoryCss = () =>
+    Boolean(document.querySelector('link[rel="stylesheet"][href*="observatory/core.css"]'));
+  const preloadedLocales = new Set();
+  function preloadSerifFonts(locale) {
+    if (preloadedLocales.has(locale)) return;
+    preloadedLocales.add(locale);
+    const files =
+      locale === 'en'
+        ? ['charter_regular.woff2', 'charter_bold.woff2']
+        : ['reading-regular.woff2', 'reading-bold.woff2'];
+    for (const file of files) {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'font';
+      link.type = 'font/woff2';
+      link.crossOrigin = 'anonymous';
+      link.fetchPriority = 'high';
+      link.href = new URL(
+        'fonts/' + file + (locale === 'zh' ? '?v=20261016-font41' : ''),
+        base,
+      );
+      document.head.append(link);
+    }
   }
   const preparedFonts = new Map();
-  window.skyPrepareFonts = (locale) => {
+  function loadSerifFonts(locale) {
     locale = locale === 'en' ? 'en' : 'zh';
     if (!preparedFonts.has(locale)) {
+      preloadSerifFonts(locale);
       const family = locale === 'en' ? 'SkyMotion Charter' : 'SkyMotion Reading';
       const variants =
         locale === 'en'
@@ -651,13 +659,45 @@
       });
     }
     return preparedFonts.get(locale);
-  };
-  window.skyFirstFontsReady = window.skyPrepareFonts(language).then(() => {
+  }
+  window.skyPrepareFonts = (locale) =>
+    hasObservatoryCss() ? Promise.resolve() : loadSerifFonts(locale);
+  function markFontsReady() {
     // Static content already has the right language. It need not wait for experiments to initialize.
     delete root.dataset.languagePending;
-    root.dataset.fontsReady = '';
+    root.dataset.fontsReady = 'true';
     document.dispatchEvent(new Event('skymotion:fonts-ready'));
     performance.mark('skymotion-fonts-visible');
+  }
+  const waitObservatoryCheck = () => {
+    if (hasObservatoryCss()) return Promise.resolve(true);
+    if (document.readyState !== 'loading') return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (value) => {
+        if (settled) return;
+        settled = true;
+        observer?.disconnect();
+        document.removeEventListener('DOMContentLoaded', onReady);
+        resolve(value);
+      };
+      const onReady = () => done(hasObservatoryCss());
+      const observer =
+        typeof MutationObserver === 'function' && document.head
+          ? new MutationObserver(() => {
+              if (hasObservatoryCss()) done(true);
+            })
+          : null;
+      observer?.observe(document.head, { childList: true });
+      document.addEventListener('DOMContentLoaded', onReady, { once: true });
+    });
+  };
+  window.skyFirstFontsReady = waitObservatoryCheck().then((observatory) => {
+    if (observatory) {
+      markFontsReady();
+      return;
+    }
+    return loadSerifFonts(language).then(markFontsReady);
   });
   function showFontFailure() {
     root.dataset.fontLoadError = '';
@@ -683,7 +723,7 @@
             document.documentElement.lang === 'en' ? 'en' : 'zh',
           );
           delete root.dataset.fontLoadError;
-          root.dataset.fontsReady = '';
+          root.dataset.fontsReady = 'true';
           notice.remove();
           document.dispatchEvent(new Event('skymotion:fonts-ready'));
           if (typeof schedule === 'function') schedule();

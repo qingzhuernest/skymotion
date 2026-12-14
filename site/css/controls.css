@@ -1,3 +1,4 @@
+@layer components {
 /* Shared parameter geometry. Scoped away from welcome, diagrams and inline playback actions. */
 :is(.ui-parameters, .ui-timeline-host, body[data-page='space'] .side, .scene-tools-panel, .preferences-dialog)
   :is(.toggle-row, .overlay-toggle, .toggles > label, .tools-check, .workbench-loop, .preference-row:has(input[type='checkbox'])) {
@@ -188,4 +189,5 @@ body[data-page='space'] .scene-tools-panel .tools-field select {
     > input[type='checkbox']::after {
     transition: none;
   }
+}
 }
