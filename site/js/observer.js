@@ -72,12 +72,15 @@ function moonBrightLimbAngle(moon, sun, frame) {
 function observerBodies() {
   const bodies =
     state.body === "sun" && state.manual ? ["Sun"] : Object.keys(observerNames);
-  return bodies.map((body) => ({
-    body,
-    name: observerNames[body],
-    exact: observerPosition(body),
-    position: visualPosition(body, observerPosition(body)),
-  }));
+  return bodies.map((body) => {
+    const exact = observerPosition(body);
+    return {
+      body,
+      name: observerNames[body],
+      exact,
+      position: visualPosition(body, exact),
+    };
+  });
 }
 function observerDayPosition(body, time) {
   if (state.body === "sun" && state.manual && body === "Sun")
@@ -95,16 +98,21 @@ function drawObserverCurve(c, positionAt, frame, color) {
     run = [];
   };
   for (let time = 0; time <= 1440; time += 3) {
-    const p = positionAt(time),
-      visible = p.y >= 0 && frame.front(p) >= 0;
+    const p = positionAt(time);
     if (previous) {
-      const a = previous.p,
-        cuts = [0, 1];
-      for (const f of [
-        a.y / (a.y - p.y),
-        frame.front(a) / (frame.front(a) - frame.front(p)),
-      ])
+      const a = previous,
+        cuts = [0, 1],
+        dy = a.y - p.y,
+        fa = frame.front(a),
+        df = fa - frame.front(p);
+      if (Math.abs(dy) > 1e-12) {
+        const f = a.y / dy;
         if (f > 0 && f < 1) cuts.push(f);
+      }
+      if (Math.abs(df) > 1e-12) {
+        const f = fa / df;
+        if (f > 0 && f < 1) cuts.push(f);
+      }
       cuts.sort((a, b) => a - b);
       for (let i = 1; i < cuts.length; i++) {
         const f = cuts[i - 1],
@@ -118,7 +126,7 @@ function drawObserverCurve(c, positionAt, frame, color) {
         } else flush();
       }
     }
-    previous = { p, visible };
+    previous = p;
   }
   flush();
 }
@@ -411,7 +419,6 @@ function renderObserverControls() {
       : sunAltitude >= -18
         ? "暮光 · 地面观察"
         : "夜空 · 地面观察";
-  $("sky").style.touchAction = "none";
 }
 function initObserver() {
   const bearingPanel = document.querySelector(".observer-bearing-panel"),

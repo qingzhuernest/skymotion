@@ -237,7 +237,11 @@ function skyTrackSegments(positionAt, project, panorama = false, left = 40, righ
       if (north.z > 0) cuts.push(f);
     }
     cuts.sort((a, b) => a - b);
-    const unique = cuts.filter((f, i) => !i || f - cuts[i - 1] > 1e-10);
+    const unique = [];
+    for (const f of cuts) {
+      if (!unique.length || f - unique.at(-1) > 1e-10) unique.push(f);
+      else if (f === 1) unique[unique.length - 1] = 1;
+    }
     for (let i = 1; i < unique.length; i++) {
       const f = unique[i - 1],
         g = unique[i];
@@ -486,7 +490,7 @@ function drawSkyScene(kind, canvas=$('sky'), display=null) {
     c.restore();
   }
   if (kind === 'sun' && state.solarDateMode && state.solarDateTrail)
-    drawAnnualSolarTrail(c, project, w, h, camera);
+    drawAnnualSolarTrail(c, project, w, h, camera, view);
   if (kind === 'sun' && state.compare) {
     drawTrack(23.44, '#ff906b', 1.5);
     drawTrack(0, '#79d4bf', 1.5);
@@ -514,7 +518,7 @@ function drawSkyScene(kind, canvas=$('sky'), display=null) {
     if (kind === 'sun' && state.solarDateMode && state.solarDateTrail)
       drawAnnualShadowTrail(c, project, groundRadius);
     if (kind === 'sun') drawShadowTrace(c, project, groundRadius);
-    if (kind === 'sun' && state.shadow) drawCurrentShadow(c, project, s, groundRadius);
+    if (kind === 'sun' && state.shadow) drawCurrentShadow(c, project, s, groundRadius, view);
     if (state.angles) {
       poly(c, [origin, sun], s.alt >= 0 ? '#ffdb8366' : '#6c849644', 1, [4, 4]);
       if (view === 'orbit') {
@@ -577,7 +581,7 @@ function drawSkyScene(kind, canvas=$('sky'), display=null) {
   if (view === 'top' && kind === 'moon')
     text(
       c,
-      (kind === 'moon' ? '月球' : '太阳') + '在地平面上的投影',
+      '月球在地平面上的投影',
       w * 0.5,
       65,
       '#91a5b9',
@@ -1047,13 +1051,9 @@ function initGlobeOptions() {
 }
 
 const earthFallbackSize = 320;
-const earthRasterCanvas = document.createElement('canvas');
-earthRasterCanvas.width = earthRasterCanvas.height = earthFallbackSize;
-const earthRasterContext = earthRasterCanvas.getContext('2d'),
-  earthRasterImage = earthRasterContext.createImageData(
-    earthFallbackSize,
-    earthFallbackSize,
-  );
+let earthRasterCanvas = null,
+  earthRasterContext = null,
+  earthRasterImage = null;
 let earthSurfaceCache = null;
 // Allocate the CPU fallback buffers only if GPU rendering is unavailable.
 let earthRays = null,
@@ -1062,6 +1062,13 @@ let earthRays = null,
   earthColors = null;
 function initEarthFallback() {
   if (earthRays) return;
+  earthRasterCanvas = document.createElement('canvas');
+  earthRasterCanvas.width = earthRasterCanvas.height = earthFallbackSize;
+  earthRasterContext = earthRasterCanvas.getContext('2d');
+  earthRasterImage = earthRasterContext.createImageData(
+    earthFallbackSize,
+    earthFallbackSize,
+  );
   // Fixed screen rays and reusable numeric buffers avoid per-drag pixel objects.
   earthRays = [];
   for (let y = 0; y < earthFallbackSize; y++)
@@ -1359,7 +1366,7 @@ function updateUI() {
     $('dayNote').textContent =
       day.length === null
         ? '极点分日的理想化临界状态'
-        : `当日最高 ${day.maxAlt.toFixed(1)}° · ${hhmm(day.peak, day.boundaryPeak)}`;
+        : `当日最高 ${day.maxAlt.toFixed(1)}° · ${hhmm(day.peak, true)}`;
   }
   if (moon) {
     const phase = lunarPhase();
@@ -1428,9 +1435,6 @@ function updateUI() {
   const name = selectedPlaceName();
   $('sceneSubtitle').textContent =
     `${name} · ${coord(state.lat, 'lat')} · ${!moon && state.manual ? '自定直射纬度' : state.date}`;
-  $('dateMode').textContent = state.manual
-    ? '理想化实验 · 太阳赤纬已手动调整'
-    : '随日期计算 · 可拖动进行理想化实验';
   solarSeasonButtons.forEach((button) => {
     const selected =
       !state.manual &&
@@ -1647,9 +1651,17 @@ function drawLunarMonthChart() {
     days: values.length,
     clip: [left, top, right - left, bottom - top],
     project: (day, value) => ({ x: xx(day), y: yy(value) }),
-    value: (date) =>
-      Astronomy.Illumination('Moon', instantUTC(state.time, date, state.lon))
-        .phase_fraction * 100,
+    value: (date) => {
+      const compute = () =>
+        Astronomy.Illumination('Moon', instantUTC(state.time, date, state.lon))
+          .phase_fraction * 100;
+      return window.SkyDiagramSampling?.memo
+        ? SkyDiagramSampling.memo(
+            JSON.stringify(['lunar-illum', date, state.time, state.lon]),
+            compute,
+          )
+        : compute();
+    },
   });
 }
 function shiftDay(delta) {
@@ -1669,11 +1681,7 @@ function advanceLunarPlayback() {
 }
 
 function paintLabReferences(c, w, h, project, kind, view=state.view) {
-  if (
-    document.body.dataset.page !== 'lab' &&
-    !document.body.hasAttribute('data-entry-view')
-  )
-    return;
+  if (!document.body.hasAttribute('data-entry-view')) return;
   const position = (time, date = state.date) =>
     kind === 'sun' && state.manual
       ? solar(state.lat, state.dec, time)

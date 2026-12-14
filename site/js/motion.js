@@ -9,10 +9,52 @@ let motionRAF = 0,
   motionTarget = null,
   motionTransition = null,
   motionCameraValue = null,
-  motionFrameTime = 0;
+  motionFrameTime = 0,
+  motionNeedsFullRender = true,
+  motionLastViewSignature = '';
 let motionVisibilityObserver = null;
 const visibleCanvases = new WeakMap(),
   companionViewMotion = { value: null, target: null };
+const activeViewSignature = () =>
+  [
+    state.body,
+    state.view,
+    state.earthView,
+    state.solarDateMode ? '1' : '0',
+    typeof uiWorkspace !== 'undefined' ? uiWorkspace?.selected || '' : '',
+    window.skyWorkspacePresentation?.active
+      ? [...window.skyWorkspacePresentation.visibleIds].join(',')
+      : '',
+    $('sundialPanel')?.open ? '1' : '0',
+    $('solarCompare')?.hidden === false ? '1' : '0',
+  ].join('|');
+const renderPlaybackTick = () => {
+  prepareObservationState();
+  syncMotionTarget();
+  updateUI();
+  if (state.body === 'moon') {
+    if (typeof updateLunarControls === 'function') updateLunarControls();
+    if (typeof updateWorkspaceUI === 'function') updateWorkspaceUI();
+  } else if (typeof isMoonOverlayActive === 'function' && isMoonOverlayActive()) {
+    if (typeof updateWorkspaceUI === 'function') updateWorkspaceUI();
+  }
+  renderTimeWorkbench();
+  const skyVisible = elementVisible($('sky'));
+  if (state.body === 'sun' && (skyVisible || elementVisible($('shadowMenu')))) updateShadowUI();
+  if (state.body === 'moon' && (elementVisible($('companionSky')) || elementVisible($('companionModule'))))
+    renderCompanion();
+  if ((window.SkyPerspectives?.primaryView() || state.view) === 'observer' && skyVisible)
+    renderObserverControls();
+  if (state.body === 'sun' && state.solarDateMode) renderSolarDateUI();
+  if (state.body === 'sun' && (elementVisible($('analemmaCanvas')) || elementVisible($('analemmaPanel'))))
+    renderAnalemma();
+  if (state.body === 'sun' && $('sundialPanel')?.open) renderSundials();
+  if (elementVisible($('riseSetPanel')) || elementVisible($('eventCompass'))) updateEvents(false);
+  drawMotionCanvases();
+  window.SkyMaterial?.updateRanges();
+  if (window.SolarSpaceLabCompare && elementVisible($('solarCompare')))
+    window.SolarSpaceLabCompare.sync();
+};
 function elementVisible(node) {
   return (
     !!node &&
@@ -24,6 +66,7 @@ function elementVisible(node) {
 // Hidden/reparented panes may retain an old non-intersection until another layout event.
 // Forget only affected canvases and let the shared observer refresh their clipped bounds.
 function refreshMotionVisibility(root) {
+  motionNeedsFullRender = true;
   const canvases = root?.localName === 'canvas' ? [root] : root?.querySelectorAll?.('canvas') || [];
   for (const canvas of canvases) {
     visibleCanvases.delete(canvas);
@@ -87,11 +130,13 @@ function syncMotionTarget() {
         toTime = instantUTC(next.time, next.date, next.lon),
         body = next.body === 'moon' ? 'Moon' : 'Sun',
         phase = next.body === 'moon' || isMoonOverlayActive();
+      const now = performance.now();
+      motionFrameTime = now;
       motionTransition = {
         body: next.body,
         from: old,
         to: next,
-        start: performance.now(),
+        start: now,
         duration:
           next.body === 'moon' && state.playing && !state.moonDayPlayback
             ? 1000 / state.daysRate
@@ -187,17 +232,27 @@ function motionCamera() {
   return motionCameraValue || state;
 }
 function easeCompanionView(target) {
+  const normalized = { ...target, center: ((target.center % 360) + 360) % 360 };
   if (!companionViewMotion.value || reducedMotion.matches) {
-    companionViewMotion.value = { ...target };
+    companionViewMotion.value = { ...normalized };
   }
-  companionViewMotion.target = target;
-  if (Object.keys(target).some((k) => Math.abs(target[k] - companionViewMotion.value[k]) > 0.02))
+  companionViewMotion.target = normalized;
+  if (
+    Object.keys(normalized).some((k) => {
+      const gap =
+        k === 'center'
+          ? ((normalized.center - companionViewMotion.value.center + 540) % 360) - 180
+          : normalized[k] - companionViewMotion.value[k];
+      return Math.abs(gap) > 0.02;
+    })
+  )
     requestMotionFrame();
   return companionViewMotion.value;
 }
 function settleMotion() {
   motionTransition = null;
   motionLast = 0;
+  motionNeedsFullRender = true;
   companionViewMotion.value = null;
 }
 function revealMotion(nodes, duration = 240) {
@@ -291,14 +346,22 @@ function motionFrame(now) {
       if (reducedMotion.matches || Math.abs(gap) < 0.02) v[key] = t[key];
       else {
         v[key] += gap * (1 - Math.exp(-Math.max(dt, 0.016) * 18));
+        if (key === 'center') v[key] = ((v[key] % 360) + 360) % 360;
         viewMoving = true;
       }
     }
   if (motionTransition && now - motionTransition.start >= motionTransition.duration)
     motionTransition = null;
-  if (framePending || (state.playing && now - motionUI >= 100)) {
+  const viewSignature = activeViewSignature();
+  if (viewSignature !== motionLastViewSignature) motionNeedsFullRender = true;
+  if (framePending || motionNeedsFullRender) {
     framePending = false;
+    motionNeedsFullRender = false;
     render();
+    motionLastViewSignature = activeViewSignature();
+    motionUI = now;
+  } else if (state.playing && now - motionUI >= 100) {
+    renderPlaybackTick();
     motionUI = now;
   } else if (state.playing || analemmaPlaying || motionTransition || cameraMoving || viewMoving)
     drawMotionCanvases();

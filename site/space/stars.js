@@ -19,6 +19,15 @@
     const blue = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
     return [red, green, blue].map((channel) => clamp(channel / 255, 0, 1));
   }
+  const j2000Cache = new WeakMap();
+  function j2000Time(Engine) {
+    let t = j2000Cache.get(Engine);
+    if (!t) {
+      t = Engine.MakeTime(new Date('2000-01-01T12:00:00Z'));
+      j2000Cache.set(Engine, t);
+    }
+    return t;
+  }
   function direction(raHours, decDegrees, Model, Engine) {
     const ra = (raHours * Math.PI) / 12;
     const dec = (decDegrees * Math.PI) / 180;
@@ -27,7 +36,7 @@
         Math.cos(dec) * Math.cos(ra),
         Math.cos(dec) * Math.sin(ra),
         Math.sin(dec),
-        Engine.MakeTime(new Date('2000-01-01T12:00:00Z')),
+        j2000Time(Engine),
       ),
     );
   }
@@ -54,6 +63,7 @@
           sizes = [],
           brightness = [],
           magnitudes = [];
+        const linear = new THREE.Color();
         for (let index = 0; index < catalog.stars.length; index++) {
           // Let first-tap menus and input run while preparing the optional dense sky.
           if (index && index % 2048 === 0) await new Promise((resolve) => setTimeout(resolve, 0));
@@ -68,7 +78,7 @@
           const v = direction(ra, dec, Model, Engine);
           positions.push(v.x * 400, v.y * 400, v.z * 400);
           const rgb = color(bv);
-          const linear = new THREE.Color().setRGB(...rgb, THREE.SRGBColorSpace);
+          linear.setRGB(rgb[0], rgb[1], rgb[2], THREE.SRGBColorSpace);
           colors.push(linear.r, linear.g, linear.b);
           // Compress the magnitude range for a readable teaching display.
           sizes.push(2.6 + 9 * 10 ** (-0.2 * (magnitude + 1.5)));

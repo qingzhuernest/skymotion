@@ -230,23 +230,27 @@
       });
     }
 
-    function resize() {
+    let lastNames = true;
+    function resize(forceDraw = true) {
       const bounds = canvas.getBoundingClientRect();
       width = Math.max(0, bounds.width);
       height = Math.max(0, bounds.height);
       const dpr = Math.min(2, global.devicePixelRatio || 1);
       const targetWidth = Math.round(width * dpr),
         targetHeight = Math.round(height * dpr);
+      let resized = false;
       if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
         canvas.width = targetWidth;
         canvas.height = targetHeight;
+        resized = true;
       }
       if (context) context.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw();
+      if (resized || forceDraw) draw();
     }
 
     function render(input) {
-      lastInput = { ...input, names: input.names !== false };
+      const names = input.names !== false;
+      lastInput = { ...input, names };
       const key = [
         input.date?.getTime(),
         input.observer?.lat,
@@ -254,12 +258,15 @@
         input.view,
         input.selected,
       ].join(':');
+      let dirty = names !== lastNames;
+      lastNames = names;
       if (key !== lastKey) {
         lastKey = key;
         calculate(lastInput);
         updateReadouts();
+        dirty = true;
       }
-      resize();
+      resize(dirty);
     }
 
     canvas.addEventListener('click', (event) => {

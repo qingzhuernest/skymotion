@@ -12,6 +12,7 @@
     const dialog = document.getElementById('nebulaViewer');
     const selector = document.getElementById('nebulaChoice');
     const button = document.getElementById('nebulaPhotos');
+    const hint = document.getElementById('nebulaHint');
     function choose() {
       const entry = catalog?.[Number(selector.value) || 0];
       if (!entry) return;
@@ -62,6 +63,8 @@
         })
         .then((entries) => {
           catalog = entries;
+          const loader = new THREE.TextureLoader();
+          const planeGeometry = new THREE.PlaneGeometry(1, 1);
           for (const [index, entry] of entries.entries()) {
             const option = document.createElement('option');
             option.value = index;
@@ -70,7 +73,7 @@
             const direction = SolarSpaceStars.direction(entry.ra, entry.dec, Model, Engine);
             // Deliberately enlarged photos, not angular-size or naked-eye simulation.
             const span = entry.id === 'orion' ? 16 : entry.id === 'carina' ? 12 : 8;
-            const texture = new THREE.TextureLoader().load(
+            const texture = loader.load(
               entry.file,
               () => {
                 loaded++;
@@ -92,7 +95,7 @@
               fragmentShader:
                 'uniform sampler2D photo;varying vec2 photoUv;void main(){vec2 edge=min(photoUv,1.0-photoUv);float fade=smoothstep(0.0,0.15,edge.x)*smoothstep(0.0,0.15,edge.y);gl_FragColor=vec4(texture2D(photo,photoUv).rgb,fade*0.35);\n#include <colorspace_fragment>\n}',
             });
-            const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
+            const mesh = new THREE.Mesh(planeGeometry, material);
             mesh.scale.setScalar(2 * 410 * Math.tan((span * Math.PI) / 360));
             mesh.userData.direction = direction;
             mesh.frustumCulled = false;
@@ -104,8 +107,7 @@
         })
         .catch(() => {
           button.disabled = true;
-          document.getElementById('nebulaHint').textContent =
-            '星云影像未加载，其他观察功能仍可使用。';
+          hint.textContent = '星云影像未加载，其他观察功能仍可使用。';
         });
     }
     return {
@@ -114,7 +116,9 @@
       update(camera, active, enabled) {
         visible = active && enabled;
         group.visible = visible;
+        hint.hidden = !visible;
         if (active && !catalog) load();
+        if (!visible) return;
         for (const mesh of meshes) {
           const v = mesh.userData.direction;
           mesh.position.set(
@@ -124,7 +128,6 @@
           );
           mesh.quaternion.copy(camera.quaternion);
         }
-        document.getElementById('nebulaHint').hidden = !visible;
       },
     };
   }

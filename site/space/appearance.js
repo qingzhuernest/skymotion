@@ -13,9 +13,11 @@
     Neptune:{file:'neptune.jpg',tint:0x9bb4bb,mean:.1230,polarRatio:.983},
     Moon:{file:'moon.jpg',saturation:1},
   };
+  let textureLoader = null;
   function loadMap(file,THREE,renderer){
     if(!cached.has(file)){
-      const loading=new Promise((resolve,reject)=>new THREE.TextureLoader().load(new URL(file,base).href,map=>{
+      if(!textureLoader)textureLoader=new THREE.TextureLoader();
+      const loading=new Promise((resolve,reject)=>textureLoader.load(new URL(file,base).href,map=>{
         map.colorSpace=THREE.SRGBColorSpace;
         map.wrapS=THREE.RepeatWrapping;
         map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());

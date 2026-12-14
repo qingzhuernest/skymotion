@@ -102,11 +102,20 @@
       }
       if (!object.customLabel) {
         duplicate.copyNumber = nextNumber(siblings(s.objects, object.type));
-        const title = object.autoLabel
+        const base = object.autoLabel
           ? object.autoLabel.split('|').map((text) => text.replace(/ \d+$/, '')).join('|')
-          : schema.forModel(model).find((definition) => definition.id === object.type).title;
-        duplicate.label = numberedLabel(title, duplicate.copyNumber);
-        if (object.autoLabel) duplicate.autoLabel = duplicate.label;
+          : schema.forModel(model).find((definition) => definition.id === object.type)?.title ||
+            object.label;
+        if (object.autoLabel) {
+          let number = duplicate.copyNumber,
+            candidate = numberedLabel(base, number);
+          while (s.objects.some((o) => (o.autoLabel || o.label) === candidate))
+            candidate = numberedLabel(base, ++number);
+          duplicate.copyNumber = number;
+          duplicate.label = duplicate.autoLabel = candidate;
+        } else {
+          duplicate.label = numberedLabel(base, duplicate.copyNumber);
+        }
       }
       return duplicate;
     }

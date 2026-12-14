@@ -92,9 +92,9 @@
     };
   }
   function displaySatellite(vector, hostRadius, planetRadiusKm, hostId) {
-    const km = Math.hypot(vector.x, vector.y, vector.z) * AU_KM;
-    const length = satelliteDistance(km / planetRadiusKm, hostId) * hostRadius;
-    const scale = length / Math.hypot(vector.x, vector.y, vector.z);
+    const dist = Math.hypot(vector.x, vector.y, vector.z);
+    const length = satelliteDistance((dist * AU_KM) / planetRadiusKm, hostId) * hostRadius;
+    const scale = length / dist;
     return { x: vector.x * scale, y: vector.y * scale, z: vector.z * scale };
   }
   function satelliteDistance(radiusRatio, hostId) {
@@ -106,6 +106,7 @@
 
   function create(THREE, renderer, Model, Engine, invalidate) {
     const group = new THREE.Group();
+    const hostIndex = new Map(Model.bodies.map((body, i) => [body.id, i]));
     // Small bodies are visibility markers, not discs scaled to their physical radii.
     // A soft circular sprite avoids the default square pixels overwhelming planets.
     const sprite = document.createElement('canvas');
@@ -257,7 +258,7 @@
         if (showSatellites) {
           const jovian = Engine.JupiterMoons(date);
           for (const row of data.satellites) {
-            const index = Model.bodies.findIndex((body) => body.id === row.host);
+            const index = hostIndex.get(row.host) ?? -1;
             if (
               index < 0 ||
               (view !== 'overview' && index !== selected) ||
