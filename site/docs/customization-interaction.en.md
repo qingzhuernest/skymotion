@@ -1,18 +1,18 @@
-# Customization interaction
+# Customization interaction (v2 Observatory)
 
-## Unified workbench: observe views together
+## Unified workbench: full-canvas multi-view observation
 
-Lab, related diagrams and analemma share one workspace. Existing URLs still select their corresponding views, and the top navigation stays stable. In the left sidebar choose Views & layout, expand Sky & shadows, Related diagrams or Annual changes, and select a named view. Observation controls retains location, date, time and the original experiment settings.
+Lab, related diagrams, and analemma share one full-canvas Observatory workspace (`site/observatory/` and `site/js/`). Existing URLs still select their corresponding views. Instead of a persistent left sidebar, v2 uses three floating Liquid Glass top HUD islands (brand navigation & body/location, views & multi-pane, layers/annotations/customization & sharing) plus collapsible bottom time capsules. Open the Views glass sheet to choose diagrams under Sky & shadows, Related diagrams, or Annual changes; open the Location/Conditions sheet to adjust location, date, time, and observation parameters.
 
-To show sky, Earth, altitude and analemma together, start with Space view, enter customization beside language, then use the add controls beside the view names in Views & layout. An included view offers removal; selecting its name still displays it or replaces the selected pane. Additional views extend below the fold after four panes.
+To show sky, Earth, altitude, and analemma together, start with Space view, enter customization from the top HUD, then use the add controls beside the view names in the Views & layout glass sheet. An included view offers removal; selecting its name still displays it or replaces the selected pane. Additional views extend below the fold after four panes.
 
-Arrangement & saved layouts is an inline sidebar section rather than an overlay. Choose one through four views, adjust arrangement and save combinations there. Collapse menu and sidebar navigation remain available. Finishing customization retains the combination and keeps observation controls usable; phones reuse the existing parameter drawer.
+Arrangement & saved layouts lives inside the Views & layout contextual glass sheet (supporting drag-to-float magnetic snap docking). Choose one through six views, adjust arrangement and proportions, and save combinations there. Finishing customization retains the combination and keeps observation controls usable; phones reuse the contextual drawer sheet.
 
-Views share location, date and the common observation time. Analemma separately labels its fixed annual sampling clock, retaining civil-clock time by default to show equation-of-time motion. Linking to the common apparent solar clock removes that horizontal component. Editing its sampling clock or basis unlinks it without changing the shared observation time.
+Views share location, date, and the common observation time. Analemma separately labels its fixed annual sampling clock, retaining civil-clock time by default to show equation-of-time motion. Linking to the common apparent solar clock removes that horizontal component. Editing its sampling clock or basis unlinks it without changing the shared observation time.
 
 Drag a solar or lunar rise/set point to adjust the shared date while keeping the location fixed. The actual bearing approaches the target and other views update with the date. Solar dates are searched within the current year; lunar dates within five weeks of the original date. Unreachable bearings stop at the nearest achievable position with an explanation, without inventing astronomical readings. Click a point to jump to its time; left/right arrows change the date, scroll or pinch to zoom, Home resets zoom, and Escape cancels a drag and restores its original date. Poles and days without events do not produce invented markers.
 
-Combined views opens a multi-view comparison even outside customization; adding, removing and arranging views still require customization. The sidebar has one sky entry, with its four viewpoints in the sky pane header. While customizing, click a pane to mark it with a green outline and the matching sidebar entry. Selecting an absent view name replaces this pane; its add control adds another pane instead.
+Combined views opens a multi-view comparison even outside customization; adding, removing, and arranging views still require customization. The views sheet has one sky entry, with its four viewpoints in the sky pane header and HUD perspective switcher. While customizing, click a pane to mark it with a cyan highlight outline (`#5bc8ea`) and the matching sheet entry. Selecting an absent view name replaces this pane; its add control adds another pane instead.
 
 Selecting a comparison city highlights its matching curves, positions and legends across the related views while dimming other comparisons. Switch cities to compare. In smaller analemma panes, month labels adapt to the available space, retain the current month and avoid collisions.
 

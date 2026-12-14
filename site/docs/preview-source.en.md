@@ -1,3 +1,3 @@
 # Preview and production sources
 
-Production source is GitHub qingzhuernest/skymotion. Main publishes to Cloudflare Pages and GitHub Pages after the complete regression gate. GPT Site previews use the same static assets. See [interaction rules](customization-interaction.en.md) and the [learning guide](../learning-guide.en.md) for the current behavior.
+Production source is GitHub qingzhuernest/skymotion (v2 Observatory shell in `site/observatory/`, `site/js/`, and `site/css/`). Verified builds publish to Cloudflare Pages and GitHub Pages. See [interaction rules](customization-interaction.en.md) and the [learning guide](../learning-guide.en.md) for the current behavior.

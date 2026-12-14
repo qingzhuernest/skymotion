@@ -1990,13 +1990,6 @@ body[data-page='analemma'] .ui-parameters .analemma-results {
 /* Welcome refinement: preserve the original star canvas and compact corner actions.
  * One display/label family, a four-pixel spacing rhythm, and matching button geometry.
  */
-@font-face {
-  font-family: 'SkyMotion Welcome Sans';
-  src: url('../fonts/welcome-sans.woff') format('woff');
-  font-weight: 400 600;
-  font-style: normal;
-  font-display: swap;
-}
 html.welcome-page {
   height: 100%;
   overflow: hidden;
@@ -2012,7 +2005,7 @@ body[data-page='welcome'] .welcome-screen {
   --welcome-action-width: 96px;
   --welcome-radius: var(--md-sys-shape-corner-full);
   --welcome-text: #edf3ff;
-  font-family: 'SkyMotion Welcome Sans', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--obs-font-sans, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif);
   position: relative;
   inset: auto;
   overflow: hidden;

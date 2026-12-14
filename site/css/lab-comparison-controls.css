@@ -1,2 +1,0 @@
-/* The unified workbench owns comparisons; preserve space for the native reset. */
-body.customization-active[data-page=lab] #stage .diagram-tool-launch{bottom:62px}

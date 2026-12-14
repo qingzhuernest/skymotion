@@ -4,12 +4,12 @@
 SkyMotion Observatory pairs 100% full-bleed astronomical canvases with floating Apple Liquid Glass HUD islands, contextual glass sheets, floating time capsules, and magnetic edge/peer snap docking. Scientific behavior, astronomy engines, bilingual pages, saved experiments, sharing links, and accessible keyboard/screen-reader interactions remain intact.
 
 ## Typography
-- **UI & Controls**: Clean humanist sans stack (`-apple-system`, `BlinkMacSystemFont`, `SF Pro Text`, `PingFang SC`, `Noto Sans SC`, `Hiragino Sans GB`, system-ui) for crisp legibility in floating HUD pills, segmented controls, and compact inspectors.
+- **UI & Controls (`--obs-font-sans`)**: Clean humanist sans stack (`-apple-system`, `BlinkMacSystemFont`, `SF Pro Text`, `PingFang SC`, `Noto Sans SC`, `Hiragino Sans GB`, system-ui) for crisp legibility in floating HUD pills, segmented controls, and compact inspectors.
 - **Poetry & Long-Form Reading**: Self-hosted `SkyMotion Reading` / `SkyMotion Charter` serif stack for Welcome headlines, philosophical reading openings, and document body copy.
 - **Scientific Numerals**: `font-variant-numeric: tabular-nums` on all live readouts, clocks, coordinates, and orbital metrics.
 
 ## Color roles
-`site/css/ui-palette.css` owns semantic color roles and palette seeds (`scripts/site_sources.py` syncs them into `site/js/preferences.js`), while `site/observatory/core.css` defines Liquid Glass surface translucency, specular rim borders, and magnetic snap tokens across dark and light modes. Scientific canvases retain their independent deep astronomical palette (`#091523`) and data series colors.
+`site/css/ui-palette.css` owns semantic color roles and palette seeds (`#0e6a87` / `#5bc8ea` dark-default Observatory cyan accent; `scripts/site_sources.py` syncs them into `site/js/preferences.js`), while `site/observatory/core.css` defines Liquid Glass surface translucency, specular rim borders, and magnetic snap tokens across dark and light modes. Scientific canvases retain their independent deep astronomical palette (`#091523`) and data series colors.
 
 ## Core Interaction Architecture
 - **Global Navigation (`site/observatory/shell.js`)**: Compact top-left Brand popover menu on immersive canvas routes (`实验台 / 三维天空 / 文档手册 / 探索首页` + `搜索 / 主题 / 设置`) freeing 100% viewport width; sticky 54px Liquid Glass top bar on documentation and reading routes.

@@ -188,10 +188,10 @@
               </details>
               <details class="menu-section" id="studyMenu">
                 <summary>
-                  <span class="menu-section-name" data-i18n-cn="{&quot;Related Diagrams&quot;:&quot;关联图解&quot;}">Related Diagrams</span><span class="menu-summary" data-i18n-cn="{&quot;Explore geometry and results&quot;:&quot;查看原理与结果&quot;}">Explore geometry and results</span>
+                  <span class="menu-section-name" data-i18n-cn="{&quot;Linked diagrams&quot;:&quot;关联图解&quot;}">Linked diagrams</span><span class="menu-summary" data-i18n-cn="{&quot;Explore geometry and results&quot;:&quot;查看原理与结果&quot;}">Explore geometry and results</span>
                 </summary>
                 <nav class="study-navigation" aria-label="Teaching diagrams" data-i18n-cn-attrs="{&quot;aria-label&quot;:&quot;教学图解&quot;}">
-                  <button data-study-target="riseSetPanel" id="eventsLink" data-i18n-cn="{&quot;Rise/set times and azimuths&quot;:&quot;升落时刻与方位&quot;}">Rise/set times and azimuths</button><button data-study-target="chartPanel" id="chartLink" data-i18n-cn="{&quot;Daily altitude curves&quot;:&quot;全天高度曲线&quot;}">Daily altitude curves</button><button data-study-target="contextPanel" id="contextLink" data-i18n-cn="{&quot;Subsolar point and day–night&quot;:&quot;\n                    太阳直射点与昼夜&quot;}">Subsolar point and day–night</button><button data-study-target="solarGeometryPanel" id="geometryLink" data-i18n-cn="{&quot;Earth&#x27;s axis and local horizon plane&quot;:&quot;\n                    地轴与当地地平面\n                  &quot;}">Earth's axis and local horizon plane</button>
+                  <button data-study-target="riseSetPanel" id="eventsLink" data-i18n-cn="{&quot;Rise/set times and azimuths&quot;:&quot;升落时刻与方位&quot;}">Rise/set times and azimuths</button><button data-study-target="chartPanel" id="chartLink" data-i18n-cn="{&quot;Daily altitude curve&quot;:&quot;全天高度曲线&quot;}">Daily altitude curve</button><button data-study-target="contextPanel" id="contextLink" data-i18n-cn="{&quot;Subsolar point and day–night&quot;:&quot;\n                    太阳直射点与昼夜&quot;}">Subsolar point and day–night</button><button data-study-target="solarGeometryPanel" id="geometryLink" data-i18n-cn="{&quot;Earth&#x27;s axis and local horizon plane&quot;:&quot;\n                    地轴与当地地平面\n                  &quot;}">Earth's axis and local horizon plane</button>
                   <div class="life-devices-entry" id="lifeDevicesMenu">
                     <div class="menu-content">
                       <button data-study-target="sundialPanel" id="sundialLink" aria-haspopup="dialog" aria-controls="sundialPanel" data-i18n-cn="{&quot;Sundial lab&quot;:&quot;\n                        日晷实验台\n                      &quot;}">Sundial lab</button>
@@ -303,7 +303,7 @@
                   <select id="solarDateSpeed" aria-label="Solar date playback speed" data-i18n-cn-attrs="{&quot;aria-label&quot;:&quot;太阳日期播放速度&quot;}">
                     <option value="1" data-i18n-cn="{&quot;1 day/s&quot;:&quot;1 天/秒&quot;}">1 day/s</option>
                     <option value="3" selected data-i18n-cn="{&quot;3 days/s&quot;:&quot;3 天/秒&quot;}">3 days/s</option>
-                    <option value="10" data-i18n-cn="{&quot;10 days/s&quot;:&quot;10 天/秒&quot;}">10 days/s</option></select><label class="loop-control" data-i18n-cn="{&quot;Loop this year&quot;:&quot;循环本年&quot;}"><input id="solarDateLoop" type="checkbox" checked />Loop this year</label><button id="solarDatePlay" class="play-button" data-i18n-cn="{&quot;Play dates&quot;:&quot;按日期播放&quot;}">Play dates</button>
+                    <option value="10" data-i18n-cn="{&quot;10 days/s&quot;:&quot;10 天/秒&quot;}">10 days/s</option></select><label class="loop-control" data-i18n-cn="{&quot;Loop year&quot;:&quot;循环本年&quot;}"><input id="solarDateLoop" type="checkbox" checked />Loop year</label><button id="solarDatePlay" class="play-button" data-i18n-cn="{&quot;Play dates&quot;:&quot;按日期播放&quot;}">Play dates</button>
                 </div>
               </div>
               <div class="solar-date-year">
@@ -364,14 +364,14 @@
               <div class="panel-title">
                 <div>
                   <span class="eyebrow" data-i18n-cn="{&quot;Explore further&quot;:&quot;拓展观察&quot;}">Explore further</span>
-                  <h2 data-i18n-cn="{&quot;Moon &amp; planets&quot;:&quot;行星伴月&quot;}">Moon &amp; planets</h2>
+                  <h2 data-i18n-cn="{&quot;Moon–planet conjunctions&quot;:&quot;行星伴月&quot;}">Moon–planet conjunctions</h2>
                 </div>
                 <label class="overlay-toggle" for="companionEnabled"><span data-i18n-cn="{&quot;Demonstration&quot;:&quot;演示&quot;}">Demonstration</span><input id="companionEnabled" type="checkbox" role="switch" aria-label="Show Moon–planet conjunctions" aria-controls="companionContent" data-i18n-cn-attrs="{&quot;aria-label&quot;:&quot;开启行星伴月演示&quot;}" /></label>
               </div>
               <p class="micro" data-i18n-cn="{&quot;Compare the Moon and planet&#x27;s directions in the sky. Apparent closeness does not imply proximity in space.&quot;:&quot;\n                比较月球与行星在天空中的方向。看起来靠近，不代表真实空间距离接近。\n              &quot;}">Compare the Moon and planet's directions in the sky. Apparent closeness does not imply proximity in space.</p>
               <div id="companionContent" hidden>
                 <div class="companion-toolbar">
-                  <label for="companionPlanet" data-i18n-cn="{&quot;Select a planet&quot;:&quot;选择行星&quot;}">Select a planet</label><select id="companionPlanet">
+                  <label for="companionPlanet" data-i18n-cn="{&quot;Select planet&quot;:&quot;选择行星&quot;}">Select planet</label><select id="companionPlanet">
                     <option value="Mercury" data-i18n-cn="{&quot;Mercury&quot;:&quot;水星&quot;}">Mercury</option>
                     <option value="Venus" selected data-i18n-cn="{&quot;Venus&quot;:&quot;金星&quot;}">Venus</option>
                     <option value="Mars" data-i18n-cn="{&quot;Mars&quot;:&quot;火星&quot;}">Mars</option>

@@ -2,7 +2,7 @@
 
 由 `scripts/repository-index.py` 按 Git 跟踪文件生成；不包含依赖、构建产物或缓存。
 
-共 396 个文件。目录职责见 [repository.md](repository.md)。
+共 388 个文件。目录职责见 [repository.md](repository.md)。
 
 ## (root) (8)
 
@@ -25,7 +25,7 @@
 - [.github/workflows/preview.yml](../.github/workflows/preview.yml)
 - [.github/workflows/validate.yml](../.github/workflows/validate.yml)
 
-## docs (32)
+## docs (31)
 
 - [docs/README.md](../docs/README.md)
 - [docs/architecture/CODE-MAP.md](../docs/architecture/CODE-MAP.md)
@@ -48,7 +48,6 @@
 - [docs/assistant/sources/update142/learning.txt](../docs/assistant/sources/update142/learning.txt)
 - [docs/assistant/sources/update142/manual.txt](../docs/assistant/sources/update142/manual.txt)
 - [docs/assistant/sources/update142/website.txt](../docs/assistant/sources/update142/website.txt)
-- [docs/assistant/sources/website.txt](../docs/assistant/sources/website.txt)
 - [docs/assistant/topics.json](../docs/assistant/topics.json)
 - [docs/branches.json](../docs/branches.json)
 - [docs/document-content.json](../docs/document-content.json)
@@ -88,7 +87,7 @@
 - [scripts/theme-colors/package.json](../scripts/theme-colors/package.json)
 - [scripts/theme-colors/source.js](../scripts/theme-colors/source.js)
 
-## site (228)
+## site (221)
 
 - [site/.nojekyll](../site/.nojekyll)
 - [site/404.en.html](../site/404.en.html)
@@ -130,7 +129,6 @@
 - [site/css/diagram-tools.css](../site/css/diagram-tools.css)
 - [site/css/documents.css](../site/css/documents.css)
 - [site/css/interface-motion.css](../site/css/interface-motion.css)
-- [site/css/lab-comparison-controls.css](../site/css/lab-comparison-controls.css)
 - [site/css/language.css](../site/css/language.css)
 - [site/css/pages.css](../site/css/pages.css)
 - [site/css/parameter-controls.css](../site/css/parameter-controls.css)
@@ -176,15 +174,11 @@
 - [site/fonts/charter_bold_italic.woff2](../site/fonts/charter_bold_italic.woff2)
 - [site/fonts/charter_italic.woff2](../site/fonts/charter_italic.woff2)
 - [site/fonts/charter_regular.woff2](../site/fonts/charter_regular.woff2)
-- [site/fonts/interface-bold.woff](../site/fonts/interface-bold.woff)
-- [site/fonts/interface-regular.woff](../site/fonts/interface-regular.woff)
 - [site/fonts/reading-bold.woff2](../site/fonts/reading-bold.woff2)
 - [site/fonts/reading-extra-bold.woff2](../site/fonts/reading-extra-bold.woff2)
 - [site/fonts/reading-extra-regular.woff2](../site/fonts/reading-extra-regular.woff2)
-- [site/fonts/reading-regular.woff](../site/fonts/reading-regular.woff)
 - [site/fonts/reading-regular.woff2](../site/fonts/reading-regular.woff2)
 - [site/fonts/welcome-hand.ttf](../site/fonts/welcome-hand.ttf)
-- [site/fonts/welcome-sans.woff](../site/fonts/welcome-sans.woff)
 - [site/geography-review.en.html](../site/geography-review.en.html)
 - [site/geography-review.html](../site/geography-review.html)
 - [site/googled6825228ef48cc89.html](../site/googled6825228ef48cc89.html)
@@ -211,9 +205,7 @@
 - [site/js/experiment-storage.js](../site/js/experiment-storage.js)
 - [site/js/interaction-history.js](../site/js/interaction-history.js)
 - [site/js/interface-motion.js](../site/js/interface-motion.js)
-- [site/js/lab-comparison-controls.js](../site/js/lab-comparison-controls.js)
 - [site/js/lab-controls.js](../site/js/lab-controls.js)
-- [site/js/lab-customization.js](../site/js/lab-customization.js)
 - [site/js/lab-history.js](../site/js/lab-history.js)
 - [site/js/language-data.js](../site/js/language-data.js)
 - [site/js/language.js](../site/js/language.js)

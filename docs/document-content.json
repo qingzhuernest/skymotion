@@ -2587,7 +2587,7 @@
           "id": "altitude",
           "title": [
             "全天高度曲线",
-            "Daily altitude curves"
+            "Daily altitude curve"
           ],
           "blocks": [
             {
@@ -2968,7 +2968,7 @@
                 [
                   [
                     "升落方位",
-                    "Rise/set bearings"
+                    "Rise/set azimuths"
                   ],
                   [
                     "方位圈、遮挡或参考高度、日期事件标记和测量",
@@ -2978,7 +2978,7 @@
                 [
                   [
                     "地轴与地平面",
-                    "Axis & horizon"
+                    "Axis and horizon plane"
                   ],
                   [
                     "观察者、参考圈、方向、轴面显隐与夹角",
@@ -2998,7 +2998,7 @@
                 [
                   [
                     "行星伴月",
-                    "Moon & planets"
+                    "Moon–planet conjunctions"
                   ],
                   [
                     "比较天体、角距离、日期与位置轨迹",
@@ -4690,7 +4690,7 @@
                   ],
                   [
                     "秒",
-                    "Seconds"
+                    "s"
                   ]
                 ]
               ]
@@ -5722,15 +5722,15 @@
             {
               "kind": "paragraph",
               "text": [
-                "ui-palette.css拥有Material 3 Expressive语义色：绿色主操作、鼠尾草色表面层级、辅助与第三色容器。design-system.css统一颜色、形状、状态和动效角色；页面样式只安排组件位置。科学图的太阳、轨道和天体数据颜色独立于UI选中色。",
-                "ui-palette.css owns Material 3 Expressive semantic colors: green actions, sage surface levels, secondary and tertiary containers. design-system.css owns color, shape, state and motion roles; route styles arrange components. Scientific body and orbit colors remain independent of interface selection."
+                "ui-palette.css与observatory/core.css共同定义v2深色天文台液态玻璃语义色：主强调色为天文青蓝（#0e6a87 / #5bc8ea，默认深色模式并支持浅色切换），顶部悬浮HUD浮岛与情境玻璃面板提供半透明毛玻璃层级。design-system.css统一共享控件形状、状态与动效角色；科学画布的太阳、轨道与天体数据颜色独立于UI强调色。",
+                "ui-palette.css and observatory/core.css define the v2 Apple Dark Observatory Liquid Glass semantic palette: cyan primary accents (#0e6a87 / #5bc8ea, dark default with light toggle) and translucent glass HUD islands and contextual sheets. design-system.css owns shared control shapes, states and motion roles; scientific body and orbit colors remain independent of interface accents."
               ]
             },
             {
               "kind": "paragraph",
               "text": [
-                "md-sys-color-*定义主操作、辅助色、表面层级、文字与边界；md-sys-shape-corner-*定义4／8／12／16／20／28／32／48px与全圆角形状。小型桌面操作目标40px，窄屏与触屏48px；组件视觉尺寸与操作目标区分。md-sys-state-hover／pressed负责状态层，md-sys-motion-*负责时长与缓动。常规连接式按钮在选中与按压时改变形状，不再叠加独立滑动底板；季节与行星选择共用紧凑网格，32px可见表面保留圆角轮廓，以较低高度呈现扁平比例。滑块轨道16px、竖向手柄4px宽，由material-controls.js根据原生value与范围计算填充进度；程序赋值后由原有状态所有者调用updateRange或updateRanges，键盘、拖动、历史和天文计算仍由原模块管理。中文保留SkyMotion Reading宋体，英文保留SkyMotion Charter。选择控件的程序赋值统一调用SkyMaterial.setValue，或在直接赋值后调用syncChoices；该呈现层不修改原生value、selectedIndex或selected的原型setter，也不替调用者派发input/change事件。共享控件脚本由生成器保证先于页面控制器加载。",
-                "md-sys-color-* defines primary and secondary actions, surface levels, foregrounds and outlines. md-sys-shape-corner-* defines the 4/8/12/16/20/28/32/48px and fully rounded shape scale. Small desktop targets are 40px; narrow screens and touch targets are 48px, independent of visual density. State and motion tokens own interaction layers, duration and easing. Standard connected buttons morph on selection and press without an independent moving backplate. Seasonal and planet choices share a compact grid with32px painted surfaces, rounded ends and lower, wider proportions. Sliders use 16px tracks and 4px upright handles. material-controls.js derives fill from native values and bounds; existing state owners call updateRange or updateRanges after assigning values. Native keyboard behavior, gestures, history and scientific calculations remain with their original modules. Preserve SkyMotion Reading for Chinese and SkyMotion Charter for English. Programmatic choice values use SkyMaterial.setValue, or syncChoices after direct assignment. Presentation does not replace native value, selectedIndex or selected setters or synthesize input/change events for callers. Generation places shared controls before page controllers."
+                "交互HUD与表单控件统一使用--obs-font-sans无衬线字体栈以保证紧凑读数清晰；长文文档与欢迎页标题保留自托管SkyMotion Reading中文宋体与SkyMotion Charter英文衬线字体。md-sys-color-*定义主操作、辅助色、表面层级、文字与边界；md-sys-shape-corner-*定义圆角比例。小型桌面操作目标40px，窄屏与触屏48px；滑块由material-controls.js根据原生value与范围计算填充进度，程序赋值后调用updateRange或updateRanges，键盘、拖动、历史和天文计算仍由site/js/*原模块管理。选择控件的程序赋值统一调用SkyMaterial.setValue或在直接赋值后调用syncChoices。",
+                "Interactive HUD islands and controls use the --obs-font-sans humanist sans stack for crisp compact readouts, while long-form reading pages and Welcome headlines retain self-hosted SkyMotion Reading (Chinese) and SkyMotion Charter (English) serif typography. md-sys-color-* and md-sys-shape-corner-* define semantic color and corner roles; small desktop targets are 40px and narrow/touch targets are 48px. material-controls.js derives slider fill from native values and bounds while native keyboard behavior, gestures, history and astronomy calculations remain in site/js/*. Programmatic choice values use SkyMaterial.setValue or syncChoices after direct assignment."
               ]
             },
             {
@@ -6041,8 +6041,8 @@
             {
               "kind": "paragraph",
               "text": [
-                "发布前暂存新增或移动文件，再生成完整清单与代码地图。check-sources只检查Git跟踪的文件，打包也只复制已跟踪site文件。索引与资料版本或哈希不匹配时，修复生成顺序并重新构建，不跳过校验。正式分支验证成功后分别部署Cloudflare与GitHub Pages，GPT预览使用同一份冻结发布包。",
-                "Stage new or moved files before regenerating the inventory and code map. check-sources examines tracked files, and packaging copies tracked site files only. Fix build order and rebuild on an index/version/hash mismatch rather than bypassing checks. After main validation, deploy Cloudflare and GitHub Pages; GPT preview uses the same frozen package."
+                "发布前暂存新增或移动文件，再生成完整清单与代码地图。check-sources只检查Git跟踪的文件，打包也只复制已跟踪site文件。索引与资料版本或哈希不匹配时，修复生成顺序并重新构建，不跳过校验。正式分支验证成功后分别部署Cloudflare与GitHub Pages。",
+                "Stage new or moved files before regenerating the inventory and code map. check-sources examines tracked files, and packaging copies tracked site files only. Fix build order and rebuild on an index/version/hash mismatch rather than bypassing checks. After branch validation, deploy Cloudflare and GitHub Pages."
               ]
             }
           ],
@@ -6323,7 +6323,7 @@
       ],
       "unit": [
         "小时",
-        "Hours"
+        "hours"
       ]
     },
     "solarDateMode": {
@@ -6827,14 +6827,6 @@
     "js/lab-history.js": [
       "观测快照、历史适配与完整实验数据协调",
       "Observation snapshots, history adapter and full-experiment data coordination"
-    ],
-    "js/lab-customization.js": [
-      "兼容的实验台自定义接入",
-      "Compatible Lab customization integration"
-    ],
-    "js/lab-comparison-controls.js": [
-      "原实验台对照控制适配",
-      "Original Lab comparison control adapter"
     ],
     "js/interface-motion.js": [
       "折叠与选中反馈，尊重减少动态设置",

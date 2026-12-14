@@ -2,7 +2,7 @@ Three.js 0.186.1: MIT license, included in vendor/THREE-LICENSE.txt.
 Original application source code: GNU AGPL version 3 only (AGPL-3.0-only).
 See ../LICENSE, ../NOTICE and ../THIRD-PARTY-NOTICES.md.
 Source: https://github.com/qingzhuernest/skymotion
-Astronomy Engine 2.1.19: Don Cross, MIT license retained in ../astronomy.js.
+Astronomy Engine 2.1.19: Don Cross, MIT license retained in ../vendor/astronomy.js.
 Earth map from three.js examples: earth_atmos_2048.jpg.
 Source: https://github.com/mrdoob/three.js/tree/dev/examples/textures/planets
 Interface and solar-system application are original. Reference star positions, visual magnitudes and B-V color indices use HYG 4.1 / David Nash and contributors (CC BY-SA 4.0); see assets/stars-license.txt. The catalog subset is licensed CC BY-SA 4.0.

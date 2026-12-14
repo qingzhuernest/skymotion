@@ -6,22 +6,22 @@
 
 | 分组 | 文件数 | UTF-8字节数 | 行数 |
 | --- | ---: | ---: | ---: |
-| 三维天空 | 16 | 128,610 | 3,409 |
+| 三维天空 | 16 | 131,795 | 3,514 |
 | 依赖锁与构建配置 | 8 | 87,280 | 2,673 |
-| 共享界面、实验模型与页面 | 47 | 850,303 | 22,690 |
-| 地升地落 | 2 | 31,583 | 818 |
-| 天文台悬浮壳层与磁吸交互 | 2 | 101,411 | 2,483 |
-| 本地搜索 | 3 | 41,454 | 1,094 |
-| 生成、数据维护与发布工具 | 26 | 116,405 | 2,318 |
-| 生成输出（修改原稿或构建入口） | 4 | 1,824,803 | 590 |
-| 生成页面（修改双语原稿） | 18 | 1,114,867 | 4,562 |
-| 界面样式（手写） | 32 | 637,848 | 23,518 |
+| 共享界面、实验模型与页面 | 45 | 863,728 | 23,049 |
+| 地升地落 | 2 | 31,832 | 828 |
+| 天文台悬浮壳层与磁吸交互 | 2 | 91,027 | 2,275 |
+| 本地搜索 | 3 | 41,802 | 1,107 |
+| 生成、数据维护与发布工具 | 26 | 118,152 | 2,336 |
+| 生成输出（修改原稿或构建入口） | 4 | 1,828,537 | 590 |
+| 生成页面（修改双语原稿） | 18 | 1,112,361 | 4,562 |
+| 界面样式（手写） | 31 | 625,135 | 23,498 |
 | 第三方运行库（保留原许可） | 3 | 903,285 | 4,487 |
-| 结构化资料、目录与生成元数据 | 28 | 4,679,850 | 39,910 |
-| 页面原稿（含目录生成区段） | 11 | 343,873 | 6,660 |
+| 结构化资料、目录与生成元数据 | 28 | 4,681,738 | 39,915 |
+| 页面原稿（含目录生成区段） | 11 | 343,973 | 6,660 |
 | 验证与测试工具 | 94 | 583,160 | 8,927 |
-| 影像、字体与媒体 | 27 | 7,102,080 | — |
-| 文档、许可与其他说明 | 72 | 1,055,807 | — |
+| 影像、字体与媒体 | 23 | 5,751,868 | — |
+| 文档、许可与其他说明 | 71 | 942,602 | — |
 | 模型、WASM与向量二进制 | 3 | 47,211,541 | — |
 
 素材、模型与说明单列，不计作手写实现。说明字节数不含本地图和文件清单自身，避免自引用统计。行数包含格式、注释与数据，不能用来推断计算复杂度、维护质量或测试覆盖。
@@ -83,9 +83,7 @@
 | [site/js/experiment-storage.js](../../site/js/experiment-storage.js) | 版本化会话校验、存储回退与恢复事务协调 |
 | [site/js/interaction-history.js](../../site/js/interaction-history.js) | 浏览器参数历史、手势分组与恢复锁 |
 | [site/js/interface-motion.js](../../site/js/interface-motion.js) | 折叠与选中反馈，尊重减少动态设置 |
-| [site/js/lab-comparison-controls.js](../../site/js/lab-comparison-controls.js) | 原实验台对照控制适配 |
 | [site/js/lab-controls.js](../../site/js/lab-controls.js) | 观测输入事件、地点日期与表单展示 |
-| [site/js/lab-customization.js](../../site/js/lab-customization.js) | 兼容的实验台自定义接入 |
 | [site/js/lab-history.js](../../site/js/lab-history.js) | 观测快照、历史适配与完整实验数据协调 |
 | [site/js/language.js](../../site/js/language.js) | 语言切换、字体加载、静态兄弟页与失败重试 |
 | [site/js/material-controls.js](../../site/js/material-controls.js) | 官方选择组件与原生值、事件适配；科学滑条进度显示 |
@@ -208,7 +206,6 @@
 | [site/css/diagram-tools.css](../../site/css/diagram-tools.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
 | [site/css/documents.css](../../site/css/documents.css) | 阅读排版、目录、表格与文档开场 |
 | [site/css/interface-motion.css](../../site/css/interface-motion.css) | 共享界面动效与减少动态效果支持 |
-| [site/css/lab-comparison-controls.css](../../site/css/lab-comparison-controls.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |
 | [site/css/language.css](../../site/css/language.css) | 中英文排版、导航与语言适配 |
 | [site/css/pages.css](../../site/css/pages.css) | 欢迎页和文档页面布局 |
 | [site/css/parameter-controls.css](../../site/css/parameter-controls.css) | 对应模块的样式与多端布局；主题颜色引用共享变量 |

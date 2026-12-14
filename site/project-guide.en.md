@@ -8,7 +8,7 @@ From navigation to individual modules: what each feature does, how to use it, wh
 - [Choose, replace and combine views](project-guide.en.html#views)
 - [Four Sun and shadow viewpoints](project-guide.en.html#sun)
 - [Earth, daylight, maps and axis geometry](project-guide.en.html#earth)
-- [Daily altitude curves](project-guide.en.html#altitude)
+- [Daily altitude curve](project-guide.en.html#altitude)
 - [Solar and lunar rise/set bearings](project-guide.en.html#bearings)
 - [Phases, illumination and Moon–planet comparisons](project-guide.en.html#moon)
 - [Independent Earthrise controls](project-guide.en.html#earthrise)
@@ -127,7 +127,7 @@ Earth & daylight connects sunlight, the subsolar point, observer and day–night
 
 [Open Earth and daylight →](lab.en.html#contextPanel)
 
-## Daily altitude curves
+## Daily altitude curve
 
 The solar chart uses apparent solar time horizontally and altitude vertically. The lunar illumination chart has different axes.
 
@@ -214,10 +214,10 @@ The common switch sits beside language. Entering preserves original observation 
 | --- | --- |
 | Earth & daylight | Observer sites, latitude/longitude guides, Sun directions, notes and emphasis |
 | Altitude curve | Date curves, altitude levels, clock markers and time/altitude differences |
-| Rise/set bearings | Bearing circles, obstruction/reference levels, dated event markers and measurements |
-| Axis & horizon | Observers, circles, directions, plane/axis visibility and angles |
+| Rise/set azimuths | Bearing circles, obstruction/reference levels, dated event markers and measurements |
+| Axis and horizon plane | Observers, circles, directions, plane/axis visibility and angles |
 | Phase relationships | Observer positions, sight lines, rays, phase markers and snapshots |
-| Moon & planets | Comparison objects, angular separation, dates and position trails |
+| Moon–planet conjunctions | Comparison objects, angular separation, dates and position trails |
 | Analemma | Site/clock tracks, altitude/direction guides and date labels |
 | 3D Solar System | Reference planes, camera markers, distance lines, angle arcs and notes |
 

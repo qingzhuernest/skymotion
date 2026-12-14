@@ -2,6 +2,8 @@
 
 [简体中文](ui-code-review.zh.md)
 
+> **v2 Observatory Note**: The table below preserves historical UI review fixes. Current `v2` uses the Apple Dark Observatory Liquid Glass HUD (`site/observatory/`, `--obs-font-sans`, `#0e6a87`/`#5bc8ea` dark-default accent), replacing the persistent sidebar with floating top HUD islands, contextual glass sheets, and magnetic snap docking alongside the `site/js/*` and `site/css/*` module layout.
+
 ## Reproduced and fixed
 
 | Defect | Observed behavior | Correction |

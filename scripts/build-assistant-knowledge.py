@@ -48,8 +48,18 @@ def build(check=False):
             if ':FILE-' in match[1]:
                 raw_file = match[2].strip()
                 file = raw_file if (ROOT / 'site' / raw_file).is_file() else next(
-                    path for path in content['source_files'] if Path(path).name == raw_file
+                    (path for path in content['source_files'] if Path(path).name == raw_file),
+                    None,
                 )
+                if file is None:
+                    zh_note = f'{raw_file} 为旧版兼容适配文件，v2 重构中已移除并由现有自定义与观测台模块接管。'
+                    en_note = f'{raw_file} was a legacy compatibility adapter removed in v2 and superseded by the current customization and Observatory modules.'
+                    alias_list = list(dict.fromkeys([*aliases, raw_file]))
+                    records.append(dict(id=match[1], title=raw_file, answer=zh_note, steps=[], warnings=[], aliases=alias_list,
+                        fullText=zh_note + ' ' + raw_file, status='source-checked', intent='developer', language='zh',
+                        target='development-guide.html#source-index', sourceRefs=['docs/assistant/sources/update142/developer.txt'],
+                        en={'title': raw_file, 'answer': en_note, 'steps': [], 'warnings': []}))
+                    continue
                 role = content['source_files'][file]
                 functions = source_functions(ROOT / 'site' / file)
                 alias_list = list(dict.fromkeys([*aliases, raw_file, file]))

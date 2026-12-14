@@ -4,19 +4,44 @@
     <loc>https://skymotion-5md.pages.dev/</loc>
   </url>
   <url>
+    <loc>https://skymotion-5md.pages.dev/index.en.html</loc>
+  </url>
+  <url>
     <loc>https://skymotion-5md.pages.dev/lab</loc>
+  </url>
+  <url>
+    <loc>https://skymotion-5md.pages.dev/lab.en.html</loc>
   </url>
   <url>
     <loc>https://skymotion-5md.pages.dev/diagrams</loc>
   </url>
   <url>
+    <loc>https://skymotion-5md.pages.dev/diagrams.en.html</loc>
+  </url>
+  <url>
     <loc>https://skymotion-5md.pages.dev/sundial</loc>
+  </url>
+  <url>
+    <loc>https://skymotion-5md.pages.dev/sundial.en.html</loc>
   </url>
   <url>
     <loc>https://skymotion-5md.pages.dev/analemma</loc>
   </url>
   <url>
+    <loc>https://skymotion-5md.pages.dev/analemma.en.html</loc>
+  </url>
+  <url>
+    <loc>https://skymotion-5md.pages.dev/docs.html</loc>
+  </url>
+  <url>
+    <loc>https://skymotion-5md.pages.dev/docs.en.html</loc>
+  </url>
+  <url>
     <loc>https://skymotion-5md.pages.dev/guide</loc>
+    <lastmod>2026-10-11</lastmod>
+  </url>
+  <url>
+    <loc>https://skymotion-5md.pages.dev/guide.en.html</loc>
     <lastmod>2026-10-11</lastmod>
   </url>
   <url>
@@ -24,13 +49,33 @@
     <lastmod>2026-10-11</lastmod>
   </url>
   <url>
+    <loc>https://skymotion-5md.pages.dev/project-guide.en.html</loc>
+    <lastmod>2026-10-11</lastmod>
+  </url>
+  <url>
     <loc>https://skymotion-5md.pages.dev/development-guide</loc>
+    <lastmod>2026-10-11</lastmod>
+  </url>
+  <url>
+    <loc>https://skymotion-5md.pages.dev/development-guide.en.html</loc>
     <lastmod>2026-10-11</lastmod>
   </url>
   <url>
     <loc>https://skymotion-5md.pages.dev/contact</loc>
   </url>
   <url>
+    <loc>https://skymotion-5md.pages.dev/contact.en.html</loc>
+  </url>
+  <url>
     <loc>https://skymotion-5md.pages.dev/space/</loc>
+  </url>
+  <url>
+    <loc>https://skymotion-5md.pages.dev/space/index.en.html</loc>
+  </url>
+  <url>
+    <loc>https://skymotion-5md.pages.dev/lunar/</loc>
+  </url>
+  <url>
+    <loc>https://skymotion-5md.pages.dev/lunar/index.en.html</loc>
   </url>
 </urlset>

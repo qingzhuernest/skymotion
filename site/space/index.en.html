@@ -12,7 +12,7 @@
 
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title data-i18n-cn="{&quot;3D Solar System · Sky Motion Lab&quot;:&quot;太阳系三维模型 · 天体视运动实验室&quot;}">3D Solar System · Sky Motion Lab</title>
-    <meta name="description" content="旋转、缩放3D Solar System，Explore八大行星与Sun–Earth–Moon geometry。真实星历计算位置，教学尺 degrees显示大小与距离。" data-i18n-cn-attrs="{&quot;content&quot;:&quot;旋转、缩放三维太阳系，观察八大行星与日地月空间关系。真实星历计算位置，教学尺度显示大小与距离。&quot;}" />
+    <meta name="description" content="Rotate and zoom a 3D Solar System to observe the eight planets and Sun-Earth-Moon geometry. Positions use real ephemerides; sizes and distances use teaching scales." data-i18n-cn-attrs="{&quot;content&quot;:&quot;旋转、缩放三维太阳系，观察八大行星与日地月空间关系。真实星历计算位置，教学尺度显示大小与距离。&quot;}" />
     <link rel="canonical" href="https://skymotion-5md.pages.dev/space/" />
     <link rel="icon" href="../favicon.svg" />
     <link rel="stylesheet" href="../css/ui-palette.css?v=20261207-v2" />
@@ -46,7 +46,7 @@
     <main class="space-shell">
       <header class="head ui-heading">
         <div>
-          <h1 data-i18n-cn="{&quot;3D solar system&quot;:&quot;太阳系三维模型&quot;}">3D solar system</h1>
+          <h1 data-i18n-cn="{&quot;3D Solar System&quot;:&quot;太阳系三维模型&quot;}">3D Solar System</h1>
           <p data-i18n-cn="{&quot;Eight planets · Sun–Earth–Moon geometry&quot;:&quot;八大行星 · 日地月空间关系&quot;}">Eight planets · Sun–Earth–Moon geometry</p>
         </div>
       </header>
@@ -75,7 +75,7 @@
                 <option value="30" data-i18n-cn="{&quot;30 days/s&quot;:&quot;30天／秒&quot;}">30 days/s</option>
               </select></label>
             <div class="toggles">
-              <label data-i18n-cn="{&quot;Loop this year&quot;:&quot;循环本年&quot;}">Loop this year<input type="checkbox" id="spaceLoop" checked role="switch" /></label>
+              <label data-i18n-cn="{&quot;Loop year&quot;:&quot;循环本年&quot;}">Loop year<input type="checkbox" id="spaceLoop" checked role="switch" /></label>
               <label data-i18n-cn="{&quot;Orbit guides&quot;:&quot;轨道线&quot;}">Orbit guides<input type="checkbox" id="orbits" checked role="switch" /></label>
               <label data-i18n-cn="{&quot;Body names&quot;:&quot;天体名称&quot;}">Body names<input type="checkbox" id="names" checked role="switch" /></label><label hidden data-i18n-cn="{&quot;Parallel sunlight&quot;:&quot;太阳平行光&quot;}">Parallel sunlight<input type="checkbox" id="parallelRays" checked role="switch" /></label>
             </div>
@@ -124,7 +124,7 @@
         <div class="space-scenes" id="spaceScenes">
           <div class="stage md-dark-surface" id="stage">
             <p class="stage-note" id="viewTitle" data-i18n-cn="{&quot;Solar system overview&quot;:&quot;太阳系总览&quot;}">Solar system overview</p>
-            <p class="stage-hint" data-i18n-cn="{&quot;Drag to orbit · Pinch to zoom&quot;:&quot;拖动旋转 · 双指缩放&quot;}">Drag to orbit · Pinch to zoom</p>
+            <p class="stage-hint" data-i18n-cn="{&quot;Drag to rotate · Pinch to zoom&quot;:&quot;拖动旋转 · 双指缩放&quot;}">Drag to rotate · Pinch to zoom</p>
             <button id="reset" class="stage-reset" type="button" aria-label="Reset 3D camera" title="Reset 3D camera" data-i18n-cn-attrs="{&quot;aria-label&quot;:&quot;复位三维视角&quot;,&quot;title&quot;:&quot;复位三维视角&quot;}">
               <svg aria-hidden="true" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 9a8 8 0 1 1 .4 7M4 9V4m0 5h5" />
@@ -207,7 +207,7 @@
           <span data-i18n-cn="{&quot;Experiment controls&quot;:&quot;实验参数&quot;}">Experiment controls</span>
           <h2 id="spaceDrawerTitle" data-i18n-cn="{&quot;Solar system model&quot;:&quot;太阳系空间模型&quot;}">Solar system model</h2>
         </div>
-        <button id="spaceDrawerClose" type="button" aria-label="Close settings" data-i18n-cn-attrs="{&quot;aria-label&quot;:&quot;关闭参数菜单&quot;}">
+        <button id="spaceDrawerClose" type="button" aria-label="Close parameter menu" data-i18n-cn-attrs="{&quot;aria-label&quot;:&quot;关闭参数菜单&quot;}">
           <svg aria-hidden="true" viewbox="0 0 24 24">
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
