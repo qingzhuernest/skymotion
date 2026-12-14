@@ -209,7 +209,7 @@ body[data-entry-view] #stage:has(> .diagram-tool-launch:not([hidden])) > .view-r
 
 /* A single sky pane needs no duplicate title strip; combinations retain pane names. */
 body[data-entry-view]
-  .ui-visual:not(.workspace-active)
+  .ui-shell:not(.workspace-active)
   .ui-diagram-card:has(#stage)
   > .ui-diagram-card-head {
   display: none;

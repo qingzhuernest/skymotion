@@ -1373,8 +1373,17 @@
       b.tabIndex = i === data.active ? 0 : -1;
     }
     labels();
+    const layoutDetails = panel.closest('details.workbench-layout-section');
+    if (layoutDetails && !layoutDetails.dataset.profilesBound) {
+      layoutDetails.dataset.profilesBound = '1';
+      layoutDetails.addEventListener('toggle', () => {
+        if (layoutDetails.open) renderProfiles();
+      });
+    }
     if (optionOpen) {
       renderOrder();
+      renderProfiles();
+    } else if (layoutDetails?.open) {
       renderProfiles();
     }
     renderUIWorkspace();
@@ -1603,7 +1612,7 @@
           e.preventDefault();
           e.stopImmediatePropagation();
           cancel();
-        } else if (optionOpen && editingProfile) {
+        } else if ((optionOpen || panel.closest('details.workbench-layout-section')) && editingProfile) {
           e.preventDefault();
           e.stopImmediatePropagation();
           finishEditing(editingProfile);
@@ -1641,7 +1650,7 @@
       profiles = loadProfiles();
       profileUndo = [];
       editingProfile = null;
-      if (optionOpen) renderProfiles();
+      if (optionOpen || panel.closest('details.workbench-layout-section')) renderProfiles();
     }
   });
   window.addEventListener('resize', () => {

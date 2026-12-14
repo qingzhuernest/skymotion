@@ -926,7 +926,17 @@ function renderUIWorkspace() {
       return;
     }
     updateParameterPresentation();
-    if (drawer.open) return;
+    drawerClosing = false;
+    drawerGeneration++;
+    if (drawer.open) {
+      parameterButton.setAttribute('aria-expanded', 'true');
+      window.SkyObservatory?.onDrawerOpen?.();
+      animateDrawer(
+        [{ transform: drawer.style.transform || 'translateX(-100%)' }, { transform: 'translateX(0)' }],
+        180,
+      );
+      return;
+    }
     stop();
     // Opening controls changes playback UI, not the scientific image.
     renderTimeWorkbench();

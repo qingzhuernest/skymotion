@@ -105,8 +105,15 @@ html body.obs-hud-lab .ui-plot > .solar-study-panel {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-html body.obs-hud-lab .ui-lunar-orbit .ui-plot {
-  padding: 0;
+html body.obs-hud-lab .ui-lunar-orbit .ui-plot,
+html body.obs-hud-lab .ui-plot[data-kind='lunarOrbit'] {
+  padding: var(--obs-hud-bottom, 58px) 0 var(--time-workbench-space, 138px);
+}
+html body.obs-hud-lab .ui-plot[data-kind='lunarOrbit'] > #lunarOrbitPanel {
+  position: relative;
+  inset: auto;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 /* ==========================================================================
@@ -463,6 +470,14 @@ html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='views'] {
   right: auto;
   transform: translateX(-50%);
   animation: obsSheetInCenter 180ms var(--obs-ease-exp);
+}
+
+html body.obs-hud-lab #uiParameterDrawer .ui-parameters.obs-sheet-open[data-obs-sheet='views'] {
+  width: 100%;
+  left: auto;
+  right: auto;
+  transform: none;
+  animation: none;
 }
 
 @keyframes obsSheetIn {

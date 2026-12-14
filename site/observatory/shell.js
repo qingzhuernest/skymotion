@@ -770,9 +770,9 @@
       if (nav) nav.hidden = true;
 
       const drawer = rail.closest('dialog.ui-parameter-drawer');
-      if (drawer && !drawer.open) {
+      if (drawer) {
         if (shell.skyOpenParameters) shell.skyOpenParameters();
-        else document.getElementById('uiParametersButton')?.click();
+        else if (!drawer.open) document.getElementById('uiParametersButton')?.click();
       }
 
       if (mode === 'views') clickRailNavTab(0);
@@ -862,6 +862,7 @@
     document.addEventListener('keydown', (e) => {
       if (
         e.key === 'Escape' &&
+        !e.isComposing &&
         !e.defaultPrevented &&
         activeSheet === 'annotate' &&
         !document.querySelector('dialog[open]:not(.ui-parameter-drawer), [popover]:popover-open') &&
