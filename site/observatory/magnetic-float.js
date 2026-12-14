@@ -34,7 +34,7 @@
   const CENTER_SNAP = 24;
   const PEER_SNAP = 20;
   const PEER_GAP = 8;
-  const DRAG_THRESHOLD = 4;
+  const DRAG_THRESHOLD = 8;
   const INTERACTIVE_SEL =
     'button, a, input, select, textarea, summary, label, output, md-outlined-select, .md-choice-field, [role="button"], [role="option"], [contenteditable]';
 

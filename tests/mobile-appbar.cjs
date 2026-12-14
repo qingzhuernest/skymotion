@@ -6,7 +6,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
   const browser = await chromium.launch({ executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox', '--use-angle=swiftshader'] });
   try {
     for (const route of ['lab.html', 'lab.en.html', 'space/index.en.html', 'project-guide.en.html']) {
-      const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: route.includes('.en.') ? 'en-US' : 'zh-CN' });
       await page.goto(base + route);
       await page.waitForSelector('html[data-fonts-ready]');
       const isHudRoute = await page.locator('#obsNavTrigger').count();
@@ -32,6 +32,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
               };
             }, width);
             assert(hudCheck.x >= 0 && hudCheck.right <= width + 1, JSON.stringify({ route, width, uiScale, hudCheck }));
+            assert(hudCheck.height >= 36, JSON.stringify({ route, width, uiScale, hudCheck }));
             assert(!hudCheck.overflow, JSON.stringify({ route, width, uiScale, hudCheck }));
           } else {
             const docCheck = await page.evaluate((w) => {
@@ -42,7 +43,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
                 overflow: document.documentElement.scrollWidth > w + 2,
               };
             }, width);
-            assert.equal(docCheck.count, 4, route);
+            assert.equal(docCheck.count, 6, route);
             assert(!docCheck.overflow, JSON.stringify({ route, width, uiScale, docCheck }));
           }
         }
@@ -53,7 +54,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         await page.locator('#obsNavTrigger').click();
         await page.locator('.preferences-launch').first().waitFor({ state: 'visible' });
         const destCount = await page.locator('.page-nav a:not(.obs-topbar-brand)').count();
-        assert.equal(destCount, 4, route + ' popover exposes all 4 destinations');
+        assert.equal(destCount, 6, route + ' popover exposes all 6 destinations');
         await page.keyboard.press('Escape');
       }
       if (route.startsWith('lab')) {

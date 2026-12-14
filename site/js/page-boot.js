@@ -541,13 +541,34 @@
     return url;
   }
   window.skyLocaleUrl = localeUrl;
+  function detectBrowserLanguage() {
+    const langs =
+      Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || ''];
+    for (const raw of langs) {
+      const code = String(raw || '').trim().toLowerCase();
+      if (!code) continue;
+      if (code.startsWith('zh')) return 'zh';
+      return 'en';
+    }
+    return 'zh';
+  }
+  window.skyDetectBrowserLanguage = detectBrowserLanguage;
   const rendered = root.dataset.renderedLanguage || 'zh';
   let preferred = null;
   try {
     preferred = localStorage.getItem('skymotion-language');
   } catch {}
+  let savedFontStyle = 'serif';
+  try {
+    const savedPrefs = JSON.parse(localStorage.getItem('skymotion-preferences') || 'null');
+    if (savedPrefs?.preferences?.fontStyle === 'sans') savedFontStyle = 'sans';
+  } catch {}
+  root.dataset.fontStyle = savedFontStyle;
   const explicit = new URLSearchParams(location.search).get('lang');
-  let language = explicit || preferred || rendered;
+  const detected = !explicit && !preferred && rendered === 'zh' ? detectBrowserLanguage() : null;
+  let language = explicit || preferred || detected || rendered;
   language = language === 'en' ? 'en' : 'zh';
   if (explicit === 'en' || explicit === 'zh') {
     try {
@@ -660,8 +681,13 @@
     }
     return preparedFonts.get(locale);
   }
-  window.skyPrepareFonts = (locale) =>
-    hasObservatoryCss() ? Promise.resolve() : loadSerifFonts(locale);
+  window.skyPrepareFonts = (locale) => {
+    if (hasObservatoryCss()) {
+      if (root.dataset.fontStyle !== 'sans') loadSerifFonts(locale).catch(() => {});
+      return Promise.resolve();
+    }
+    return loadSerifFonts(locale);
+  };
   function markFontsReady() {
     // Static content already has the right language. It need not wait for experiments to initialize.
     delete root.dataset.languagePending;
@@ -694,6 +720,9 @@
   };
   window.skyFirstFontsReady = waitObservatoryCheck().then((observatory) => {
     if (observatory) {
+      if (root.dataset.fontStyle !== 'sans') {
+        loadSerifFonts(language).catch(() => {});
+      }
       markFontsReady();
       return;
     }

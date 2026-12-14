@@ -6,10 +6,13 @@
     window.skyPageLanguage || document.documentElement.dataset.renderedLanguage || 'zh';
   if (!window.skyPageLanguage) {
     try {
-      language =
-        new URLSearchParams(location.search).get('lang') ||
-        localStorage.getItem(storageKey) ||
-        language;
+      const explicit = new URLSearchParams(location.search).get('lang');
+      const saved = localStorage.getItem(storageKey);
+      const detected =
+        !explicit && !saved && language === 'zh'
+          ? window.skyDetectBrowserLanguage?.()
+          : null;
+      language = explicit || saved || detected || language;
     } catch {}
   }
   language = language === 'en' ? 'en' : 'zh';
@@ -279,7 +282,28 @@
     delete document.documentElement.dataset.languagePending;
     document.dispatchEvent(new CustomEvent('skymotion:ready'));
   }
-  window.skySetLanguage = async (next, persist = true) => { if (!dictionaryReady) await init(); return change(next, persist); };
+  window.skyLanguageMode = () => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      return saved === 'zh' || saved === 'en' ? saved : 'auto';
+    } catch {
+      return 'auto';
+    }
+  };
+  window.skySetLanguage = async (next, persist = true) => {
+    if (!dictionaryReady) await init();
+    if (next === 'auto') {
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {}
+      try {
+        sessionStorage.removeItem('skymotion-explicit-language');
+      } catch {}
+      const detected = window.skyDetectBrowserLanguage ? window.skyDetectBrowserLanguage() : 'zh';
+      return change(detected, false);
+    }
+    return change(next, persist);
+  };
   // Storage is optional; an embedded lesson must also work when it is blocked.
   addEventListener('message', (event) => {
     if (

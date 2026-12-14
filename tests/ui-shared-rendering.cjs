@@ -41,7 +41,7 @@ async function paintedCorner(page, button, insideRight) {
   });
   try {
     for (const width of [1440, 390]) {
-      const page = await browser.newPage({
+      const page = await browser.newPage({ locale: 'zh-CN', 
         viewport: { width, height: 960 },
         hasTouch: width < 760,
         isMobile: width < 760,
@@ -119,7 +119,7 @@ async function paintedCorner(page, button, insideRight) {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    const space = await browser.newPage({
+    const space = await browser.newPage({ locale: 'zh-CN', 
       viewport: { width: 1440, height: 960 },
       reducedMotion: 'reduce',
     });
@@ -154,7 +154,7 @@ async function paintedCorner(page, button, insideRight) {
       [390, 'zh'],
     ]) {
       console.log('Checking responsive 3D app bar', width, language);
-      const page = await browser.newPage({
+      const page = await browser.newPage({ locale: 'zh-CN', 
         viewport: { width, height: 960 },
         reducedMotion: 'reduce',
         isMobile: true,
@@ -194,7 +194,7 @@ async function paintedCorner(page, button, insideRight) {
     }
     for (const width of [1440, 390])
       for (const lang of ['zh', 'en']) {
-        const page = await browser.newPage({
+        const page = await browser.newPage({ locale: 'zh-CN', 
           viewport: { width, height: 960 },
           reducedMotion: 'reduce',
         });

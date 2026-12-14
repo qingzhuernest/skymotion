@@ -6,7 +6,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader']});
  try{
-  const page=await browser.newPage({viewport:{width:960,height:1280}}),requests=[];
+  const page=await browser.newPage({ locale: 'zh-CN', viewport:{width:960,height:1280}}),requests=[];
   page.on('request',r=>requests.push(r.url()));
   await page.goto(base+'lab.html');await page.waitForSelector('html[data-fonts-ready]');
   const original=await page.evaluate(()=>JSON.stringify(state));

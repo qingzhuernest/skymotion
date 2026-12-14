@@ -4,7 +4,7 @@ const {chromium} = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
 const base=(process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:38716/').replace(/\/?$/,'/');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader']});
- const context=await browser.newContext({viewport:{width:1280,height:960}});
+ const context=await browser.newContext({viewport:{width:1280,height:960},locale:'zh-CN'});
  const errors=[];
  context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
  const page=await context.newPage();
@@ -30,6 +30,13 @@ const base=(process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:38716/').replac
   await page.clock.setSystemTime(new Date(2026,9,27,8,0,0));await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));assert.equal(await page.getAttribute('html','data-theme'),'light');
   await page.selectOption('#pref-theme','system');await page.emulateMedia({colorScheme:'dark'});await page.waitForFunction(()=>document.documentElement.dataset.theme==='dark');
   await category(page,'reading');
+  assert.equal(await page.locator('#pref-fontStyle').inputValue(),'serif');
+  assert.equal(await page.getAttribute('html','data-font-style'),'serif');
+  assert.equal(await page.locator('#pref-language').inputValue(),'auto');
+  await page.selectOption('#pref-fontStyle','sans');
+  assert.equal(await page.getAttribute('html','data-font-style'),'sans');
+  await page.selectOption('#pref-fontStyle','serif');
+  assert.equal(await page.getAttribute('html','data-font-style'),'serif');
   const baseDocLinkSize=await page.locator('.document-links a').first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
   await setRange(page,'uiScale',1.25);
   const scaledDocLinkSize=await page.locator('.document-links a').first().evaluate(e=>parseFloat(getComputedStyle(e).fontSize));
@@ -91,6 +98,16 @@ const base=(process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:38716/').replac
   await page.keyboard.press('Escape');assert.equal(await page.locator('dialog.preferences-dialog').evaluate(d=>d.open),false);await page.locator('dialog.preferences-dialog').waitFor({state:'hidden'});
   assert.equal(await page.locator('.ui-plot').getAttribute('data-workspace-focus'),'true');
   console.log('PASS settings changes stay outside experiment history and Escape closes the modal');
-  assert.deepEqual(errors,[]);console.log('PASS phone English, maximum text, no horizontal overflow, blocked storage and zero page errors');
+  const enAuto=await browser.newContext({locale:'en-US'});
+  const enAutoPage=await enAuto.newPage();
+  await enAutoPage.goto(base+'lab.html');
+  await enAutoPage.waitForFunction(()=>document.documentElement.lang==='en' && location.pathname.endsWith('/lab.en.html'));
+  await enAuto.close();
+  const zhAuto=await browser.newContext({locale:'zh-CN'});
+  const zhAutoPage=await zhAuto.newPage();
+  await zhAutoPage.goto(base+'lab.html');
+  await zhAutoPage.waitForFunction(()=>document.documentElement.lang==='zh-CN' && location.pathname.endsWith('/lab.html'));
+  await zhAuto.close();
+  assert.deepEqual(errors,[]);console.log('PASS phone English, maximum text, no horizontal overflow, blocked storage, browser auto-language and zero page errors');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

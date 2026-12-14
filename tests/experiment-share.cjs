@@ -28,7 +28,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       ground: SkySceneBuilder.snapshotExperiment(),
     }));
   try {
-    const teacherContext = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const teacherContext = await browser.newContext({ locale: 'zh-CN',  viewport: { width: 1440, height: 1000 } });
     const teacher = await page(teacherContext);
     await teacher.goto(base + 'lab.html', { waitUntil: 'domcontentloaded' });
     await teacher.waitForFunction(() => !!window.SkyLabExperiment && !!window.SkyExperimentShare);
@@ -76,7 +76,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
     assert.equal(url.search, '');
     assert(url.hash.startsWith('#state=1z.'));
     assert(url.pathname.endsWith('/lab.html'));
-    const studentContext = await browser.newContext({
+    const studentContext = await browser.newContext({ locale: 'zh-CN', 
       viewport: { width: 390, height: 844 },
       isMobile: true,
       hasTouch: true,

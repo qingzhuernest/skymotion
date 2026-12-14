@@ -70,7 +70,7 @@ assert.equal(value, 1);
     args: ['--no-sandbox', '--disable-gpu', '--use-gl=angle', '--use-angle=swiftshader'],
   });
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } }),
+    const page = await browser.newPage({ locale: 'zh-CN',  viewport: { width: 1440, height: 1000 } }),
       errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(base + 'docs.html?lang=zh');
@@ -94,7 +94,7 @@ assert.equal(value, 1);
       );
     }
     for (const id of ['sceneBuilder', 'solarStudy']) {
-      const intent = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
+      const intent = await browser.newPage({ locale: 'zh-CN',  viewport: { width: 1280, height: 1000 } });
       await intent.goto(base + 'diagrams.html#' + id);
       await intent.waitForFunction(
         () =>

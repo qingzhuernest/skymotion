@@ -4,7 +4,7 @@ const {chromium}=require(process.env.SKY_MOTION_PLAYWRIGHT||'playwright');
 const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/\/?$/,'/');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-gpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
- const p=await browser.newPage();const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const p=await browser.newPage({ locale: 'zh-CN' });const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.goto(base+'lab.html');await p.waitForFunction(()=>!!history.state?.skyMotionInteraction&&!SkyMotionHistory.restoring);
  await p.evaluate(()=>{const saved=structuredClone(history.state);saved.skyMotionInteraction.snapshot.model.active.date='not-a-date';saved.skyMotionInteraction.snapshot.model.sun.lat=999;history.replaceState(saved,'',location.href)});
  await p.reload();await p.waitForFunction(()=>!!window.SkyMotionHistory&&!SkyMotionHistory.restoring);
@@ -20,7 +20,7 @@ try{
  // Exercise the generation-aware finally even when an adapter throws unexpectedly.
  await p.evaluate(()=>{let fail=true;SkyMotionHistory.register({read:()=>({valid:true}),restore(){if(fail){fail=false;throw Error('test restoration failure')}}});});
  await p.waitForFunction(()=>!SkyMotionHistory.restoring);await p.close();console.log('PASS corrupt historical fields and adapter failures release the restore lock');
- const q=await browser.newPage({viewport:{width:390,height:844}});
+ const q=await browser.newPage({ locale: 'zh-CN', viewport:{width:390,height:844}});
  await q.goto(base+'lab.html?lang=zh');await q.waitForSelector('html[data-fonts-ready]');
  const initial=await q.evaluate(()=>({date:state.date,time:state.time,lat:state.lat}));await require('./preferences-test-helpers.cjs').toggleLanguage(q);
  await q.waitForFunction(()=>document.documentElement.lang==='en');

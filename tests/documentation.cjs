@@ -19,7 +19,7 @@ const documents = ['docs', 'guide', 'project-guide', 'development-guide'];
           const skip = page.locator('.entrance-continue');
           if (await skip.count()) await skip.click();
           await page.waitForFunction(() => !document.querySelector('.document-entrance'));
-          assert.equal(await page.locator('.page-nav a:not(.obs-topbar-brand)').count(),4);
+          assert.equal(await page.locator('.page-nav a:not(.obs-topbar-brand)').count(),6);
           assert.match(await page.locator('.page-nav [aria-current="page"]').getAttribute('href'),/docs/);
           assert.equal(await page.locator('.document-links a').count(),4);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),false,`${document}/${width}`);

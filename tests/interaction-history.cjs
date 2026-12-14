@@ -13,7 +13,7 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
     ],
   });
   const helpers = require('./diagram-test-helpers.cjs');
-  const p = await b.newPage({ viewport: { width: 960, height: 900 } });
+  const p = await b.newPage({ locale: 'zh-CN',  viewport: { width: 960, height: 900 } });
   let errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   const settle = () => p.waitForTimeout(800);

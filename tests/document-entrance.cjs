@@ -4,7 +4,7 @@ const {chromium}=require(process.env.SKY_MOTION_PLAYWRIGHT||'playwright');
 const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/\/?$/,'/');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']});
 try {
- const context=await browser.newContext({viewport:{width:1280,height:844}}),page=await context.newPage(),errors=[];
+ const context=await browser.newContext({ locale: 'zh-CN', viewport:{width:1280,height:844}}),page=await context.newPage(),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  const ready=async p=>{await p.waitForFunction(()=>!!document.querySelector('.document-entrance')&&document.documentElement.hasAttribute('data-fonts-ready'));};
  const leave=async p=>{await p.locator('.entrance-continue').click();await p.waitForFunction(()=>!document.querySelector('.document-entrance'));};
@@ -55,7 +55,7 @@ try {
 
  const redirected=await context.newPage();await redirected.addInitScript(()=>localStorage.setItem('skymotion-language','en'));await redirected.goto(base+'guide.html');await ready(redirected);assert.equal(await redirected.evaluate(()=>document.documentElement.lang),'en');assert.match(await redirected.locator('.entrance-dialogue').innerText(),/Why do we study geography/);await leave(redirected);await redirected.close();
  console.log('PASS stored-language redirect prepares the correct first conversation');
- const blockedContext=await browser.newContext(),blocked=await blockedContext.newPage();
+ const blockedContext=await browser.newContext({ locale: 'zh-CN' }),blocked=await blockedContext.newPage();
  await blocked.addInitScript(()=>{for(const key of ['getItem','setItem','removeItem'])Storage.prototype[key]=function(){throw new DOMException('Denied','SecurityError')}});
  await blocked.goto(base+'guide.en.html?lang=en');await ready(blocked);await leave(blocked);
  await blocked.locator('.document-links a[href*="project-guide"]').click();await ready(blocked);await leave(blocked);
@@ -64,19 +64,19 @@ try {
  await blocked.locator('.document-links a[href*="project-guide"]').click();await blocked.waitForLoadState();assert.equal(await blocked.locator('.document-entrance').count(),0);
  await blocked.reload();assert.equal(await blocked.locator('.document-entrance').count(),0);
  assert(!blocked.url().includes('sky-reading'));await blockedContext.close();console.log('PASS denied storage preserves visit scope and clean URLs');
- const reducedContext=await browser.newContext({reducedMotion:'reduce'}),reduced=await reducedContext.newPage();
+ const reducedContext=await browser.newContext({ locale: 'zh-CN', reducedMotion:'reduce'}),reduced=await reducedContext.newPage();
  await reduced.goto(base+'development-guide.html?lang=zh');await ready(reduced);
  assert.match(await reduced.locator('.entrance-dialogue').innerText(),/模型失效/);
  for(const line of await reduced.locator('.entrance-sentence').all())assert.equal(await line.evaluate(n=>getComputedStyle(n).opacity),'1');
  await leave(reduced);await reducedContext.close();console.log('PASS complete Chinese conversation without spatial motion');
- const failedContext=await browser.newContext(),failed=await failedContext.newPage();await failed.route('**/document-entrance.js?*',route=>route.abort());
+ const failedContext=await browser.newContext({ locale: 'zh-CN' }),failed=await failedContext.newPage();await failed.route('**/document-entrance.js?*',route=>route.abort());
  await failed.goto(base+'guide.html?lang=zh');await failed.waitForFunction(()=>document.documentElement.hasAttribute('data-fonts-ready'));
  assert.equal(await failed.locator('.document-entrance').count(),0);assert(await failed.locator('.document-title').isVisible());await failedContext.close();
  console.log('PASS failed entrance script exposes the readable document');
- const autoContext=await browser.newContext(),auto=await autoContext.newPage();await auto.goto(base+'development-guide.en.html?lang=en');await ready(auto);
+ const autoContext=await browser.newContext({ locale: 'zh-CN' }),auto=await autoContext.newPage();await auto.goto(base+'development-guide.en.html?lang=en');await ready(auto);
  await auto.waitForFunction(()=>!document.querySelector('.document-entrance'),null,{timeout:22000});assert.equal(await auto.locator('.document-page').evaluate(n=>n.inert),false);await autoContext.close();
  console.log('PASS automatic completion exposes the document');
- const earlyContext=await browser.newContext(),early=await earlyContext.newPage();let releaseDictionary;
+ const earlyContext=await browser.newContext({ locale: 'zh-CN' }),early=await earlyContext.newPage();let releaseDictionary;
  await early.route('**/language-data.js?*',async route=>{await new Promise(resolve=>releaseDictionary=resolve);await route.continue()});
  await early.goto(base+'guide.en.html?lang=en',{waitUntil:'commit'});await ready(early);
  await early.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.entrance-sentence')).opacity)>.9);

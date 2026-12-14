@@ -29,6 +29,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       ['index.html', 1280],
     ]) {
       const page = await browser.newPage({
+        locale: 'zh-CN',
         viewport: { width, height: 960 },
         hasTouch: width < 760,
         isMobile: width < 760,

@@ -44,7 +44,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8920/').repla
   });
   const helpers = require('./diagram-test-helpers.cjs');
   try {
-    const p = await b.newPage({ viewport: { width: 1280, height: 1000 } }),
+    const p = await b.newPage({ locale: 'zh-CN', viewport: { width: 1280, height: 1000 } }),
       errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(base + 'diagrams.html#lunarOrbit', { waitUntil: 'domcontentloaded' });

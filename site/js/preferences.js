@@ -11,11 +11,11 @@
   // END GENERATED UI PALETTE
   const key = 'skymotion-preferences', root = document.documentElement;
   const defaults = Object.freeze({theme:'dark', nightStart:'22:00', nightEnd:'07:00', pureBlack:false,
-    palette:'sage', primary:palettes.sage,surfaceMode:'theme',surfaceColor:'#e2e9de',canvasMode:'theme',canvasColor:'#132438', contrast:'standard', uiScale:1, readingScale:1,
+    palette:'sage', primary:palettes.sage,surfaceMode:'theme',surfaceColor:'#e2e9de',canvasMode:'theme',canvasColor:'#132438', contrast:'standard', fontStyle:'serif', uiScale:1, readingScale:1,
     leading:1.85, width:100, density:'standard', motion:'system', welcomeMotion:true,
     smoothScroll:true, orbits:true, names:true, stars:true, quality:'standard', zoom:'standard', rememberRail:true});
   const options = {theme:['light','dark','system','schedule'],palette:['sage','blue','gray','custom'],
-    surfaceMode:['theme','custom'],canvasMode:['theme','custom'],contrast:['standard','high'],density:['standard','compact'],motion:['system','reduce'],
+    surfaceMode:['theme','custom'],canvasMode:['theme','custom'],contrast:['standard','high'],fontStyle:['serif','sans'],density:['standard','compact'],motion:['system','reduce'],
     quality:['low','standard','high'],zoom:['low','standard','high']};
   const ranges = {uiScale:{min:.8,max:1.5,step:.01},readingScale:{min:.8,max:2,step:.01},
     leading:{min:1.5,max:2.4,step:.01},width:{min:80,max:120,step:1}};
@@ -30,7 +30,7 @@
   }
   const groups = {
     appearance:['theme','nightStart','nightEnd','pureBlack','palette','primary','surfaceMode','surfaceColor','canvasMode','canvasColor','contrast'],
-    reading:['uiScale','readingScale','leading','width','language'],layout:['density'],
+    reading:['fontStyle','uiScale','readingScale','leading','width','language'],layout:['density'],
     animation:['motion','welcomeMotion','smoothScroll'],space:['orbits','names','stars','quality'],
     operation:['zoom'],data:[]};
   const subscribers = new Set(), motionListeners = new Set();
@@ -171,6 +171,8 @@
       root.style.setProperty('--canvas-background',canvasStyle.color);root.style.setProperty('--canvas-ink',canvasStyle.ink);
       if(pureBlackActive) root.style.setProperty('--design-paper','#000000');
       syncThemeColorMeta(isDark);
+      root.dataset.fontStyle=state.fontStyle;
+      if(state.fontStyle==='serif') window.skyPrepareFonts?.(language()).catch(()=>{});
       root.style.setProperty('--ui-font-scale',state.uiScale);
       root.style.setProperty('--reading-scale',state.readingScale);
       root.style.setProperty('--reading-width',(state.width*.75)+'ch');
@@ -203,14 +205,14 @@
   function reset(group) {
     const patch = group ? Object.fromEntries(groups[group].filter(k=>k in defaults).map(k=>[k,defaults[k]])) : {...defaults};
     set(patch);
-    if(!group||group==='reading')window.skySetLanguage?.('zh').catch(()=>notify(t('语言切换未完成，请重试','Language change failed; please retry')));
+    if(!group||group==='reading')window.skySetLanguage?.('auto').catch(()=>notify(t('语言切换未完成，请重试','Language change failed; please retry')));
   }
   function parseImport(text) {
     if(new TextEncoder().encode(text).length>65536)throw Error('size');
     const parsed=JSON.parse(text);
     if(![1,2].includes(parsed?.version))throw Error('version');
     const preferences=validate(migrate(parsed.preferences,parsed.version));
-    if(parsed.language!==undefined&&!['zh','en'].includes(parsed.language))throw Error('language');
+    if(parsed.language!==undefined&&!['auto','zh','en'].includes(parsed.language))throw Error('language');
     const next={...state,...preferences};
     if(next.nightStart===next.nightEnd)throw Error('schedule');
     return {preferences,language:parsed.language};
@@ -240,12 +242,12 @@
     appearance:['外观与夜间','Appearance & night'],reading:['阅读与语言','Reading & language'],layout:['布局','Layout'],
     animation:['动画','Motion'],space:['三维显示','3D display'],operation:['操作与帮助','Controls & help'],data:['设置数据','Settings data'],
     theme:['主题模式','Theme'],nightStart:['夜间开始','Night starts'],nightEnd:['夜间结束','Night ends'],pureBlack:['纯黑页面背景','Pure black background'],
-    surfaceMode:['页面与面板背景','Page & panel background'],surfaceColor:['自选页面背景','Custom page background'],canvasMode:['科学画布背景','Scientific canvas background'],canvasColor:['自选画布背景','Custom canvas background'],palette:['配色','Palette'],primary:['自选主色','Custom primary color'],contrast:['对比度','Contrast'],uiScale:['界面字号','Interface text size'],
+    surfaceMode:['页面与面板背景','Page & panel background'],surfaceColor:['自选页面背景','Custom page background'],canvasMode:['科学画布背景','Scientific canvas background'],canvasColor:['自选画布背景','Custom canvas background'],palette:['配色','Palette'],primary:['自选主色','Custom primary color'],contrast:['对比度','Contrast'],fontStyle:['字体风格','Font style'],uiScale:['界面字号','Interface text size'],
     readingScale:['文档字号','Document text size'],leading:['文档行距','Document line spacing'],width:['文档正文宽度','Document width'],language:['语言','Language'],
     density:['界面密度','Interface density'],motion:['减少动画','Reduced motion'],welcomeMotion:['欢迎页背景动效','Welcome background motion'],
     smoothScroll:['平滑滚动','Smooth scrolling'],orbits:['轨道线','Orbit lines'],names:['天体名称','Body labels'],stars:['背景星点','Background stars'],
     quality:['渲染质量','Rendering quality'],zoom:['三维缩放灵敏度','3D zoom sensitivity']};
-  const values={theme:['跟随主题','Follow theme'],light:['浅色','Light'],dark:['深色','Dark'],system:['跟随系统','System'],schedule:['定时','Scheduled'],sage:['星海青','Celestial Teal'],blue:['松林青','Observatory Pine'],gray:['星岩灰','Lunar Slate'],custom:['自选','Custom'],standard:['标准','Standard'],high:['增强／高','High'],low:['低／省电','Low'],loose:['宽松','Relaxed'],narrow:['窄','Narrow'],wide:['宽','Wide'],compact:['紧凑','Compact'],reduce:['减少','Reduce'],zh:['中文','中文'],en:['English','English']};
+  const values={theme:['跟随主题','Follow theme'],light:['浅色','Light'],dark:['深色','Dark'],system:['跟随系统','System'],schedule:['定时','Scheduled'],sage:['星海青','Celestial Teal'],blue:['松林青','Observatory Pine'],gray:['星岩灰','Lunar Slate'],custom:['自选','Custom'],standard:['标准','Standard'],high:['增强／高','High'],low:['低／省电','Low'],serif:['衬线字体','Serif'],sans:['无衬线字体','Sans-serif'],loose:['宽松','Relaxed'],narrow:['窄','Narrow'],wide:['宽','Wide'],compact:['紧凑','Compact'],reduce:['减少','Reduce'],auto:['跟随浏览器','Browser default'],zh:['中文','中文'],en:['English','English']};
   const copy = pair=>t(...pair);
   let confirmation, confirmTrigger;
   const node=(tag,attrs={},text)=>{const el=document.createElement(tag);for(const [k,v]of Object.entries(attrs)){if(k==='class')el.className=v;else el.setAttribute(k,v);}if(text!==undefined)el.textContent=text;return el;};
@@ -264,7 +266,7 @@
     if(ranges[name]) {control=node('md-slider',{id,...ranges[name],'aria-label':copy(labels[name])});}
     else if(name==='language'||options[name]) {
       control=node('select',{id});
-      for(const value of name==='language'?['zh','en']:options[name])control.append(node('option',{value},typeof value==='number'?Math.round(value*100)+'%':copy(({quality:{low:['省电','Power saving'],standard:['标准','Standard'],high:['清晰','Clear']},contrast:{standard:['标准','Standard'],high:['增强','Enhanced']},zoom:{low:['低','Low'],standard:['标准','Standard'],high:['高','High']}}[name]?.[value]) || values[value])));
+      for(const value of name==='language'?['auto','zh','en']:options[name])control.append(node('option',{value},typeof value==='number'?Math.round(value*100)+'%':copy(({quality:{low:['省电','Power saving'],standard:['标准','Standard'],high:['清晰','Clear']},contrast:{standard:['标准','Standard'],high:['增强','Enhanced']},zoom:{low:['低','Low'],standard:['标准','Standard'],high:['高','High']}}[name]?.[value]) || values[value])));
     }else if(typeof defaults[name]==='boolean')control=node('md-switch',{id,'aria-label':copy(labels[name])});
     else control=node('input',{id,type:['primary','surfaceColor','canvasColor'].includes(name)?'color':'time'});
     if(ranges[name]) {
@@ -296,7 +298,7 @@
     if(!dialog)return;
     for(const name of Object.keys(labels)) {
       const input=dialog.querySelector('#pref-'+name);if(!input)continue;
-      const value=name==='language'?language():state[name];
+      const value=name==='language'?(window.skyLanguageMode?.()||language()):state[name];
       if(input.matches('md-switch'))input.selected=value;else input.value=value;
       if(input.tagName==='SELECT')window.SkyMaterial?.syncChoices(input);
       if(ranges[name]) {

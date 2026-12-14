@@ -6,7 +6,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-gpu','--use-angle=swiftshader']});
  try{
-  const page=await browser.newPage({viewport:{width:1280,height:960}}),requests=[],errors=[];
+  const page=await browser.newPage({ locale: 'zh-CN', viewport:{width:1280,height:960}}),requests=[],errors=[];
   await page.addInitScript(()=>{const Native=window.Worker;window.Worker=class extends Native{constructor(...args){super(...args);this.addEventListener('message',({data})=>{if(data.type==='ready')window.searchPrepared=true;});}};});
   page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'lab.html');await page.waitForSelector('html[data-fonts-ready]');
@@ -57,7 +57,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
   for(const worker of page.workers())report.push(...await worker.evaluate(()=>performance.getEntriesByType('resource').map(r=>({url:r.name.split('/assistant/')[1],transferSize:r.transferSize,decodedBodySize:r.decodedBodySize,duration:Math.round(r.duration),worker:true}))));
   require('node:fs').writeFileSync('/tmp/assistant-network.json',JSON.stringify(report,null,2));
   assert.deepEqual(errors,[]);
-  const fallback=await browser.newPage({viewport:{width:390,height:844}});
+  const fallback=await browser.newPage({ locale: 'zh-CN', viewport:{width:390,height:844}});
   await fallback.route('**/assistant/worker.js*',route=>route.abort());
   await fallback.goto(base+'lab.en.html');await openAssistant(fallback);
   await fallback.locator('#assistant-question').fill('unclear unfamiliar technical detail');await fallback.locator('.assistant-submit').click();
@@ -73,7 +73,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
   const href=await fallback.locator('.assistant-turn').last().locator('a').getAttribute('href');assert.match(href,/project-guide.en.html#earth$/);
   await fallback.screenshot({path:'/tmp/assistant-english.png'});
   await fallback.close();
-  const nested=await browser.newPage();
+  const nested=await browser.newPage({ locale: 'zh-CN' });
   await nested.route('**/skymotion/**',async route=>{const response=await route.fetch({url:route.request().url().replace('/skymotion/','/')});await route.fulfill({response});});
   await nested.goto(base+'skymotion/lab.en.html');await openAssistant(nested);
   await nested.locator('#assistant-question').fill('compare two cities');await nested.locator('.assistant-submit').click();

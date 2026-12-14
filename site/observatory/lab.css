@@ -1837,22 +1837,53 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
   }
 
   .obs-top-hud .obs-hud-brand-btn {
-    width: 30px;
-    min-width: 30px;
-    height: 30px;
-    min-height: 30px;
+    width: auto;
+    min-width: 36px;
+    height: 36px;
+    min-height: 36px;
   }
 
   .obs-top-hud .obs-hud-pill,
   .obs-top-hud .obs-stage-annotate-btn {
-    height: 30px;
-    min-height: 30px;
+    height: 36px;
+    min-height: 36px;
   }
 
   .obs-hud-center {
     order: 3;
     width: 100%;
     justify-content: space-between;
+  }
+
+  @media (max-width: 380px) {
+    .obs-top-hud {
+      gap: 4px;
+    }
+
+    .obs-top-hud .obs-hud-island {
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .obs-top-hud .obs-hud-brand-btn {
+      padding: 0 4px;
+      gap: 1px;
+    }
+
+    .obs-top-hud .obs-hud-left .md-connected-choice > :is(button, a):not([hidden]) {
+      padding: 2px 5px;
+      font-size: 11px;
+    }
+
+    .obs-top-hud .obs-hud-right .obs-hud-pill {
+      padding: 0 5px;
+      gap: 2px;
+      font-size: 11px;
+    }
+
+    .obs-top-hud .obs-hud-right .obs-hud-pill .obs-hud-chev {
+      display: none;
+    }
   }
 
   html:lang(en) body.obs-hud-lab .obs-hud-center {
@@ -2337,4 +2368,46 @@ html body.obs-hud-lab[data-obs-dock-snap='bottom-left'] .ui-plot #stage > .obser
   }
 }
 
+/* Context-aware Center HUD Island & Pinned Telemetry Card */
+html body.obs-hud-lab .obs-hud-center.obs-non-sky-view .obs-stage-persp {
+  opacity: 0.62;
+  transition: opacity 150ms ease;
+}
 
+html body.obs-hud-lab .obs-hud-center.obs-non-sky-view .obs-stage-persp:hover {
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  html body.obs-hud-lab .obs-hud-center.obs-non-sky-view .obs-stage-persp {
+    display: none;
+  }
+}
+
+html body.obs-hud-lab #obsHeroGaugeCard.obs-hero-pinned {
+  position: fixed;
+  top: calc(var(--obs-hud-bottom, 58px) + 10px);
+  right: 12px;
+  width: 268px;
+  max-width: calc(100vw - 24px);
+  z-index: 44;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--hud-sheet-bg);
+  border: 1px solid var(--hud-border);
+  backdrop-filter: var(--hud-blur);
+  -webkit-backdrop-filter: var(--hud-blur);
+  box-shadow: var(--hud-shadow);
+  color: var(--hud-ink);
+}
+
+html body.obs-hud-lab.obs-telemetry-pinned:has(.ui-parameters.obs-sheet-open:not([data-obs-sheet='location']):not([data-obs-sheet='views'])) #obsHeroGaugeCard.obs-hero-pinned {
+  right: 332px;
+}
+
+@media (max-width: 760px) {
+  html body.obs-hud-lab #obsHeroGaugeCard.obs-hero-pinned {
+    display: none;
+  }
+}

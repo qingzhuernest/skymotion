@@ -17,7 +17,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       [960, 1200, 'en'],
       [390, 844, 'zh'],
     ]) {
-      const page = await browser.newPage({
+      const page = await browser.newPage({ locale: 'zh-CN', 
         viewport: { width, height },
         hasTouch: width < 760,
         isMobile: width < 760,
@@ -136,7 +136,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       assert.deepEqual(errors, []);
       await page.close();
     }
-    const space = await browser.newPage({
+    const space = await browser.newPage({ locale: 'zh-CN', 
       viewport: { width: 1280, height: 960 },
       reducedMotion: 'reduce',
     });

@@ -28,7 +28,7 @@ html body.obs-doc-mode main.reading-page > .dialog-head h2 {
   position: static;
   inset: auto;
   transform: none;
-  font-family: var(--obs-font-sans);
+  font-family: var(--obs-font-active);
   font-size: calc(28px * var(--ui-font-scale, 1));
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -41,7 +41,7 @@ html body.obs-doc-mode main.reading-page > .dialog-head h2 {
 
 html body main.document-page .document-content,
 html body main.reading-page {
-  font-family: var(--obs-font-sans);
+  font-family: var(--obs-font-active);
   -webkit-font-smoothing: antialiased;
   color: var(--obs-ink);
 }

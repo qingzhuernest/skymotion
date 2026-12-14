@@ -6,7 +6,7 @@ const {openSection,closeSheet,selectDiagram}=require('./diagram-test-helpers.cjs
 const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/\/?$/,'/');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-gpu','--use-angle=swiftshader']});
- const context=await browser.newContext({viewport:{width:1280,height:1100}}),page=await context.newPage(),errors=[];
+ const context=await browser.newContext({ locale: 'zh-CN', viewport:{width:1280,height:1100}}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  try{
   await page.addInitScript(()=>{if(!sessionStorage.getItem('prefs-migration-tested')){localStorage.setItem('skymotion-preferences',JSON.stringify({version:1,preferences:{palette:'blue',uiScale:1.1,leading:'loose',width:'narrow'}}));sessionStorage.setItem('prefs-migration-tested','1');}});

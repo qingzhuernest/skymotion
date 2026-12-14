@@ -11,8 +11,9 @@
     system-ui, sans-serif;
   --obs-font-serif: 'SkyMotion Reading', 'Noto Serif SC', 'Songti SC', 'STSong',
     'SkyMotion Charter', Georgia, serif;
-  --design-font: var(--obs-font-sans);
-  --design-reading-font: var(--obs-font-sans);
+  --obs-font-active: var(--obs-font-serif);
+  --design-font: var(--obs-font-active);
+  --design-reading-font: var(--obs-font-active);
 
   /* Apple Liquid Glass Tokens — Light Polarity (Clean Apple Light Opt-In) */
   --hud-bg: rgba(250, 250, 252, 0.90);
@@ -46,11 +47,20 @@
   --obs-switch-track-on: var(--obs-accent);
 }
 
-/* Override site/language.css:1-11,67-99 English serif force for unified SF Pro parity */
+/* Unified Serif-first typography with Settings-controlled Sans-serif opt-in */
+html:lang(en) {
+  --obs-font-serif: 'SkyMotion Charter', Georgia, 'Times New Roman',
+    'SkyMotion Reading', 'Noto Serif SC', serif;
+}
+
+:root[data-font-style='sans'] {
+  --obs-font-active: var(--obs-font-sans);
+}
+
 :root,
 html:lang(en) {
-  --design-font: var(--obs-font-sans);
-  --design-reading-font: var(--obs-font-sans);
+  --design-font: var(--obs-font-active);
+  --design-reading-font: var(--obs-font-active);
 }
 
 /* Theme-Following Global Modal Tokens — Dark Polarity (Default) */
@@ -419,7 +429,7 @@ body,
 
 /* Global Base Typography & Clean Tactile Behavior */
 html body {
-  font-family: var(--obs-font-sans);
+  font-family: var(--obs-font-active);
   background: var(--obs-bg);
   color: var(--obs-ink);
   font-size: calc(13.5px * var(--ui-font-scale, 1));
@@ -437,7 +447,7 @@ html body :is(h1, h2, h3) {
 }
 
 html body :is(button, input, select, textarea) {
-  font-family: var(--obs-font-sans);
+  font-family: var(--obs-font-active);
 }
 
 html body :is(button, a, summary, input, label) {
@@ -684,11 +694,12 @@ html body nav.page-nav :is(a, button)::after {
    2. APPLE HUD PILLS, UISegmentedControl, 4px SLIDERS & iOS/macOS SWITCHES
    ========================================================================== */
 html body .obs-hud-brand-btn {
-  width: 32px;
+  width: auto;
   min-width: 32px;
   height: 32px;
   min-height: 32px;
-  padding: 0;
+  padding: 0 9px 0 8px;
+  gap: 5px;
   border: 0;
   border-radius: 9px;
   background: var(--obs-accent);
@@ -696,21 +707,54 @@ html body .obs-hud-brand-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   flex: none;
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
   transition: transform 130ms var(--obs-ease-exp), background-color 140ms ease;
 }
 
-html body .obs-hud-brand-btn:hover {
+html body .obs-hud-brand-btn:hover,
+html body .obs-hud-brand-btn.is-open {
   background: var(--design-primary-hover);
-  transform: scale(1.04);
+  transform: scale(1.02);
 }
 
-html body .obs-hud-brand-btn svg {
-  width: 17px;
-  height: 17px;
+html body .obs-hud-brand-btn .obs-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html body .obs-hud-brand-btn .obs-brand-icon svg {
+  width: 16px;
+  height: 16px;
   flex: none;
+}
+
+html body .obs-hud-brand-btn > svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0.85;
+  flex: none;
+  transition: transform 150ms ease;
+}
+
+html body .obs-hud-brand-btn.is-open > svg {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 640px) {
+  html body .obs-hud-brand-btn {
+    padding: 0 7px;
+    gap: 3px;
+  }
+
+  html body .obs-hud-brand-btn .obs-nav-trigger-lbl {
+    display: none;
+  }
 }
 
 html body .obs-hud-pill {
@@ -737,6 +781,12 @@ html body .obs-hud-pill:hover {
   background: var(--hud-well);
 }
 
+html body .obs-hud-pill.is-active-view {
+  background: var(--hud-well);
+  border-color: var(--hud-border);
+  font-weight: 600;
+}
+
 html body .obs-hud-pill.is-open,
 html body .obs-hud-pill[aria-expanded='true'] {
   background: var(--hud-well-active);
@@ -749,7 +799,13 @@ html body .obs-hud-pill[aria-expanded='true'] {
 html body .obs-hud-pill.obs-hud-telemetry {
   background: var(--hud-well);
   font-size: 12px;
-  padding: 0 10px;
+  padding: 0 9px;
+  gap: 4px;
+}
+
+html body .obs-hud-pill.obs-hud-telemetry > svg {
+  opacity: 0.72;
+  flex: none;
 }
 
 html body .obs-hud-pill.obs-hud-telemetry strong {
@@ -796,11 +852,22 @@ html body .obs-stage-annotate-btn::before {
 }
 
 html body .obs-stage-annotate-btn:not([aria-pressed='true']) {
-  width: 30px;
-  min-width: 30px;
-  padding: 0;
-  gap: 0;
-  font-size: 0;
+  width: auto;
+  min-width: 0;
+  padding: 0 9px;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+@media (max-width: 1119px) {
+  html body .obs-stage-annotate-btn:not([aria-pressed='true']) {
+    width: 32px;
+    min-width: 32px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
 }
 
 html body .obs-stage-annotate-btn[aria-pressed='true'],
@@ -815,6 +882,20 @@ html body.obs-annotating .obs-stage-annotate-btn {
   color: var(--obs-on-accent);
   border-color: transparent;
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+}
+
+@media (max-width: 760px) {
+  html body .obs-hud-brand-btn,
+  html body .obs-hud-pill,
+  html body .obs-stage-annotate-btn {
+    min-height: 36px;
+    height: 36px;
+  }
+
+  html body .obs-stage-annotate-btn:not([aria-pressed='true']) {
+    width: 36px;
+    min-width: 36px;
+  }
 }
 
 /* Apple UISegmentedControl — Recessed Groove + Floating Elevated Active Segment */
@@ -1021,7 +1102,7 @@ html body .md-choice-select {
   --md-outlined-select-text-field-outline-color: var(--obs-border);
   --md-outlined-select-text-field-hover-outline-color: var(--obs-border-strong);
   --md-outlined-select-text-field-focus-outline-color: var(--obs-accent);
-  --md-outlined-select-text-field-input-text-font: var(--obs-font-sans);
+  --md-outlined-select-text-field-input-text-font: var(--obs-font-active);
   --md-outlined-select-text-field-input-text-size: 13px;
   --md-outlined-select-text-field-input-text-line-height: 20px;
   --md-outlined-select-text-field-input-text-color: var(--obs-ink);
@@ -1392,8 +1473,17 @@ html body .ui-parameters details.menu-subsection > .menu-content {
   color: var(--obs-ink);
 }
 
-html body .obs-sheet-header > button.obs-sheet-close,
-.obs-sheet-close {
+.obs-sheet-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+html body .obs-sheet-header button.obs-sheet-close,
+html body .obs-sheet-header button.obs-sheet-action-btn,
+.obs-sheet-close,
+.obs-sheet-action-btn {
   width: 30px;
   min-width: 30px;
   height: 30px;
@@ -1411,10 +1501,17 @@ html body .obs-sheet-header > button.obs-sheet-close,
   cursor: pointer;
 }
 
-html body .obs-sheet-header > button.obs-sheet-close:hover,
-.obs-sheet-close:hover {
+html body .obs-sheet-header button.obs-sheet-close:hover,
+html body .obs-sheet-header button.obs-sheet-action-btn:hover,
+.obs-sheet-close:hover,
+.obs-sheet-action-btn:hover {
   background: var(--obs-well);
   color: var(--obs-ink);
+}
+
+html body .obs-sheet-header button.obs-sheet-action-btn.is-active {
+  background: var(--obs-accent-soft);
+  color: var(--obs-accent);
 }
 
 /* ==========================================================================
@@ -2593,7 +2690,7 @@ html body :is(dialog.preferences-dialog, .sky-assistant .assistant-dialog) md-ou
   --md-outlined-button-container-height: 34px;
   --md-outlined-button-container-shape: 8px;
   --md-outlined-button-outline-color: var(--obs-border);
-  --md-outlined-button-label-text-font: var(--obs-font-sans);
+  --md-outlined-button-label-text-font: var(--obs-font-active);
   --md-outlined-button-label-text-size: 12.5px;
   --md-outlined-button-label-text-color: var(--obs-ink);
 }

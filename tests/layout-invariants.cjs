@@ -89,6 +89,7 @@ function overlaps() {
         viewport: { width, height: 960 },
         hasTouch: width < 760,
         isMobile: width < 760,
+        locale: language === 'en' ? 'en-US' : 'zh-CN',
       });
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -99,18 +100,34 @@ function overlaps() {
           window.SkyCustomization &&
           !document.querySelector('.layout-launch').disabled,
       );
-      // v2 Observatory HUD uses --obs-font-sans (humanist sans stack); serif reading fonts remain on docs/welcome.
-      const obsSans = await page.evaluate(() =>
-        getComputedStyle(document.documentElement).getPropertyValue('--obs-font-sans').trim(),
-      );
-      assert(obsSans.includes('sans-serif'), '--obs-font-sans must be defined: ' + obsSans);
+      // v2 Observatory defaults to serif typography (--obs-font-active -> --obs-font-serif), with sans toggleable via fontStyle.
+      const obsTokens = await page.evaluate(() => {
+        const s = getComputedStyle(document.documentElement);
+        return {
+          serif: s.getPropertyValue('--obs-font-serif').trim(),
+          sans: s.getPropertyValue('--obs-font-sans').trim(),
+          fontStyle: document.documentElement.dataset.fontStyle,
+        };
+      });
+      assert(obsTokens.serif.includes('serif'), '--obs-font-serif must be defined: ' + obsTokens.serif);
+      assert(obsTokens.sans.includes('sans-serif'), '--obs-font-sans must be defined: ' + obsTokens.sans);
+      assert.equal(obsTokens.fontStyle, 'serif');
       for (const selector of ['body', '#observationBody'])
         assert(
-          /sans-serif|PingFang|SF Pro|-apple-system|Noto Sans/i.test(
+          /SkyMotion Reading|SkyMotion Charter|Songti|Noto Serif|Georgia|\bserif\b/i.test(
             await page.locator(selector).evaluate((n) => getComputedStyle(n).fontFamily),
           ),
-          selector + ' must use v2 Observatory sans typography',
+          selector + ' must default to v2 Observatory serif typography',
         );
+      await page.evaluate(() => SkyPreferences.set({ fontStyle: 'sans' }));
+      assert.equal(await page.getAttribute('html', 'data-font-style'), 'sans');
+      assert(
+        /sans-serif|PingFang|SF Pro|-apple-system|Noto Sans/i.test(
+          await page.locator('body').evaluate((n) => getComputedStyle(n).fontFamily),
+        ),
+        'body must switch to sans typography when fontStyle=sans',
+      );
+      await page.evaluate(() => SkyPreferences.set({ fontStyle: 'serif' }));
       await helpers.openLibrary(page);
       await page.locator('[data-tool-type=note]').click();
       await page.locator('.dt-place').click();

@@ -6,7 +6,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8973/').repla
  const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-gpu','--use-angle=swiftshader']});
  const errors=[];
  try{
-  const p=await browser.newPage({viewport:{width:1280,height:1000}});p.on('pageerror',e=>errors.push(e.message));
+  const p=await browser.newPage({ locale: 'zh-CN', viewport:{width:1280,height:1000}});p.on('pageerror',e=>errors.push(e.message));
   const read=()=>p.evaluate(()=>SkyDiagramTools.read('earth')[0]);
   const drag=async(dx,dy,cancel=false)=>{const o=await read(),r=await p.locator('#globe').boundingBox(),x=r.x+r.width*o.x/100,y=r.y+r.height*o.y/100;await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+dx,y+dy,{steps:5});if(cancel===true)await p.keyboard.press('Escape');else if(cancel==='pointer')await p.locator('#globe').dispatchEvent('pointercancel',{pointerId:1});await p.mouse.up();};
   await p.goto(base+'diagrams.html');await require('./diagram-test-helpers.cjs').enterCustomization(p);await require('./diagram-test-helpers.cjs').openWorkbench(p);
@@ -42,7 +42,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8973/').repla
   const after=await p.evaluate(()=>SkyDiagramTools.read('chart')[0].time);assert(after>before);
   await p.screenshot({path:'tests/artifacts/edit53-desktop.png'});await p.close();
   console.log('PASS tab order, compact properties, mouse dragging, one-step undo/redo, Esc rollback, selected/draft restoration, no observer changes and time-marker movement');
-  const m=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});m.on('pageerror',e=>errors.push(e.message));await m.goto(base+'diagrams.en.html#chartPanel');await require('./diagram-test-helpers.cjs').enterCustomization(m);await require('./diagram-test-helpers.cjs').openWorkbench(m);await addTool(m,'note');await m.keyboard.press('Enter');await m.locator('.dt-collapse').click();await require('./diagram-test-helpers.cjs').closeDrawer(m);
+  const m=await browser.newPage({ locale: 'zh-CN', viewport:{width:390,height:844},isMobile:true,hasTouch:true});m.on('pageerror',e=>errors.push(e.message));await m.goto(base+'diagrams.en.html#chartPanel');await require('./diagram-test-helpers.cjs').enterCustomization(m);await require('./diagram-test-helpers.cjs').openWorkbench(m);await addTool(m,'note');await m.keyboard.press('Enter');await m.locator('.dt-collapse').click();await require('./diagram-test-helpers.cjs').closeDrawer(m);
   const c=await m.locator('#chart').boundingBox(),x=c.x+c.width/2,y=c.y+c.height/2,cdp=await m.context().newCDPSession(m);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});for(let i=1;i<=5;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+i*8,y:y-i*4,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   assert((await m.evaluate(()=>SkyDiagramTools.read('chart')[0].x))>50);

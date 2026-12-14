@@ -10,7 +10,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8997/').repla
     args: ['--no-sandbox', '--disable-gpu', '--use-angle=swiftshader'],
   });
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const page = await browser.newPage({ locale: 'zh-CN',  viewport: { width: 1280, height: 900 } });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(base + 'diagrams.html#sceneBuilder');

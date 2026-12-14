@@ -1377,13 +1377,14 @@
     if (layoutDetails && !layoutDetails.dataset.profilesBound) {
       layoutDetails.dataset.profilesBound = '1';
       layoutDetails.addEventListener('toggle', () => {
-        if (layoutDetails.open) renderProfiles();
+        if (layoutDetails.open) {
+          renderOrder();
+          renderProfiles();
+        }
       });
     }
-    if (optionOpen) {
+    if (optionOpen || layoutDetails?.open) {
       renderOrder();
-      renderProfiles();
-    } else if (layoutDetails?.open) {
       renderProfiles();
     }
     renderUIWorkspace();
@@ -1658,7 +1659,7 @@
   });
   document.addEventListener('skymotion:language', () => {
     labels();
-    if (optionOpen) {
+    if (optionOpen || panel.closest('details.workbench-layout-section')?.open) {
       renderOrder();
       renderProfiles();
     }

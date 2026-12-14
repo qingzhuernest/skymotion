@@ -5,7 +5,7 @@ const{addTool}=require('./diagram-test-helpers.cjs');
 const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/\/?$/,'/');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader']});
- const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const page=await browser.newPage({ locale: 'zh-CN', viewport:{width:1280,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  try{
   await page.goto(base+'lab.html?lang=zh#skyPanel');await page.waitForSelector('html[data-fonts-ready]');await addTool(page,'note');await page.keyboard.press('Enter');
   const name=page.locator('.dt-fields [data-field=name]'),annotation=page.locator('.dt-fields [data-field=label]');await name.waitFor({state:'visible'});const original=await annotation.inputValue();

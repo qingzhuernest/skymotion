@@ -1,5 +1,5 @@
 {
-  "version": "6024bcf9b70c8ac5",
+  "version": "50c4d342e0f36851",
   "dimensions": 512,
   "records": [
     "site:SITE-001",
@@ -749,6 +749,7 @@
     "DEV:022",
     "DEV:022",
     "DEV:022",
+    "DEV:022",
     "DEV:FILE-001",
     "DEV:FILE-001",
     "DEV:FILE-001",
@@ -847,6 +848,6 @@
   "pooling": "cls",
   "normalize": true,
   "queryPrefix": "",
-  "indexSha256": "fd7566678a80a1f00cd499ad9f2794f497bda0163c16c87169b4f015e3712edd",
+  "indexSha256": "528bbd31f74b3675250aff9c0f17a113946fd9397f1b667ae394e8748d623fcb",
   "transformers": "3.8.1"
 }

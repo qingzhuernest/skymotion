@@ -15,7 +15,7 @@ const cases=[
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-gpu','--use-angle=swiftshader']});
  try{
-  const page=await browser.newPage({viewport:{width:1280,height:960}}),requests=[],errors=[],report=[];
+  const page=await browser.newPage({ locale: 'zh-CN', viewport:{width:1280,height:960}}),requests=[],errors=[],report=[];
   page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'lab.html');await page.waitForSelector('html[data-fonts-ready]');
   if(!(await page.locator('.page-nav .assistant-launch').isVisible())){

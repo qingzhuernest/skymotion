@@ -14,7 +14,7 @@ const helpers = require('./diagram-test-helpers.cjs');
       [1280, 1.5, '.en'],
       [390, 1, '.en'],
     ]) {
-      const page = await browser.newPage({
+      const page = await browser.newPage({ locale: 'zh-CN', 
         viewport: { width, height: width < 760 ? 844 : 768 },
         deviceScaleFactor: scale,
         hasTouch: width < 760,

@@ -6,7 +6,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8972/').repla
   const browser = await chromium.launch({ executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox', '--disable-gpu', '--use-angle=swiftshader'] });
   const errors = [];
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
+    const page = await browser.newPage({ locale: 'zh-CN',  viewport: { width: 1280, height: 1000 } });
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', m => { if (m.type() === 'warning' && /reference rejected/i.test(m.text())) errors.push(m.text()); });
     await page.goto(base + 'diagrams.html#chartPanel');await require('./diagram-test-helpers.cjs').enterCustomization(page);
@@ -100,14 +100,14 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8972/').repla
     await page.close();
     console.log('PASS invalid frozen conditions discarded without losing objects or throwing, valid frozen leap-day reference retained');
     for (const path of ['lunar/index.en.html', 'space/index.en.html']) {
-      const p = await browser.newPage(); p.on('pageerror', e => errors.push(e.message));
+      const p = await browser.newPage({ locale: 'zh-CN' }); p.on('pageerror', e => errors.push(e.message));
       await p.goto(base + path);await require('./diagram-test-helpers.cjs').enterCustomization(p); await require('./diagram-test-helpers.cjs').openWorkbench(p);
       await addTool(p,'note'); await p.keyboard.press('Enter');
       const id = path.startsWith('lunar') ? 'lunar' : 'solar-system';
       assert.equal(await p.evaluate(id => SkyDiagramTools.read(id).length, id), 1);
       await p.close();
     }
-    const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const mobile = await browser.newPage({ locale: 'zh-CN',  viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     await mobile.goto(base + 'diagrams.en.html#chartPanel');await require('./diagram-test-helpers.cjs').enterCustomization(mobile);
     await require('./diagram-test-helpers.cjs').openWorkbench(mobile);
     await addTool(mobile,'measure');

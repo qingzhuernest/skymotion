@@ -8,7 +8,7 @@ const base = process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44126/';
     args: ['--no-sandbox', '--disable-gpu', '--use-gl=angle', '--use-angle=swiftshader'],
   });
   try {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+    const page = await browser.newPage({ locale: 'zh-CN',  viewport: { width: 1440, height: 1000 } });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(base + 'lab.html');

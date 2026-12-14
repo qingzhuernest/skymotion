@@ -9,7 +9,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8974/').repla
   });
   const errors = [];
   try {
-    const p = await b.newPage({ viewport: { width: 1280, height: 1000 } });
+    const p = await b.newPage({ locale: 'zh-CN',  viewport: { width: 1280, height: 1000 } });
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(base + 'diagrams.html#chartPanel');
     await require('./diagram-test-helpers.cjs').enterCustomization(p);
@@ -85,7 +85,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8974/').repla
     console.log(
       'PASS visibility keyboard focus, empty actions, invalid save/export blocked, blank numbers preserved, unique visible copies',
     );
-    const cap = await b.newPage();
+    const cap = await b.newPage({ locale: 'zh-CN' });
     cap.on('pageerror', (e) => errors.push(e.message));
     await cap.addInitScript(() =>
       localStorage.setItem(
@@ -123,7 +123,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8974/').repla
     console.log(
       'PASS 40-reference limit gives actionable feedback and adding recovers after deletion',
     );
-    const malformed = await b.newPage();
+    const malformed = await b.newPage({ locale: 'zh-CN' });
     malformed.on('pageerror', (e) => errors.push(e.message));
     await malformed.addInitScript(() =>
       localStorage.setItem(
@@ -171,7 +171,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8974/').repla
     console.log(
       'PASS stale over-limit saves retain 40 usable references, duplicate IDs are repaired and repaired data is surfaced until saved',
     );
-    const normal = await b.newPage();
+    const normal = await b.newPage({ locale: 'zh-CN' });
     normal.on('pageerror', (e) => errors.push(e.message));
     await normal.addInitScript(() =>
       localStorage.setItem(
@@ -202,7 +202,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8974/').repla
     console.log(
       'PASS valid saved references with different JSON key order do not trigger repair warning',
     );
-    const m = await b.newPage({
+    const m = await b.newPage({ locale: 'zh-CN', 
       viewport: { width: 390, height: 844 },
       isMobile: true,
       hasTouch: true,

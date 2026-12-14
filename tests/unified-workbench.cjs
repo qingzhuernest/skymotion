@@ -28,7 +28,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44125/').repl
       await page.goto(base + route + '.en.html');
       await page.waitForFunction(() => !!window.SkyWorkbenchMenu && !!window.SkyDiagramTools);
       assert.equal(await page.evaluate(() => uiWorkspace.selected), selected);
-      assert.equal(await page.locator('.page-nav a:not(.obs-topbar-brand)').count(), 4);
+      assert.equal(await page.locator('.page-nav a:not(.obs-topbar-brand)').count(), 6);
       await selectDiagram(page, 'skyPanel');
       assert(await page.locator('#sky').isVisible());
     }

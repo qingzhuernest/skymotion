@@ -9,7 +9,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     args: ['--no-sandbox', '--disable-gpu', '--use-gl=angle', '--use-angle=swiftshader'],
   });
   try {
-    const c = await b.newContext({ viewport: { width: 1280, height: 900 } }),
+    const c = await b.newContext({ locale: 'zh-CN',  viewport: { width: 1280, height: 900 } }),
       p = await c.newPage(),
       errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
@@ -211,7 +211,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     assert(await p.locator('#phaseContent').isVisible());
     assert.deepEqual(errors, []);
     await c.close();
-    const blocked = await b.newContext(),
+    const blocked = await b.newContext({ locale: 'zh-CN' }),
       q = await blocked.newPage();
     await q.addInitScript(() =>
       Object.defineProperty(window, 'localStorage', {
@@ -235,7 +235,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await q.locator('[data-word="save"]').click();
     assert.match(await q.locator('.workspace-settings-status').innerText(), /unavailable/);
     await blocked.close();
-    const rich = await b.newContext({ viewport: { width: 1280, height: 900 } }),
+    const rich = await b.newContext({ locale: 'zh-CN',  viewport: { width: 1280, height: 900 } }),
       r = await rich.newPage(),
       richErrors = [];
     r.on('pageerror', (e) => richErrors.push(e.message));

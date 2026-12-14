@@ -6,7 +6,7 @@
 
 html body[data-page='welcome'] .welcome-screen {
   background: #000000;
-  font-family: var(--obs-font-sans);
+  font-family: var(--obs-font-active);
 }
 
 html body[data-page='welcome'] .welcome-brand {
@@ -85,7 +85,7 @@ html body[data-page='welcome'] .obs-welcome-top-utils .preferences-launch:hover 
 }
 
 html body[data-page='welcome'] #welcomeTitle {
-  font-family: var(--obs-font-sans);
+  font-family: var(--obs-font-active);
   font-weight: 700;
   letter-spacing: -0.03em;
   color: #f5f5f7;
