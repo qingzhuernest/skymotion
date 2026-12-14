@@ -6,11 +6,13 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
     args: [
       '--no-sandbox',
+      '--disable-gpu',
       '--use-gl=angle',
       '--use-angle=swiftshader',
       '--enable-unsafe-swiftshader',
     ],
   });
+  const helpers = require('./diagram-test-helpers.cjs');
   const p = await b.newPage({ viewport: { width: 960, height: 900 } });
   let errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -23,7 +25,7 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
     view: state.view,
     length: history.length,
   }));
-  await require('./diagram-test-helpers.cjs').selectViewpoint(p, 'horizon');
+  await helpers.selectViewpoint(p, 'horizon');
   await settle();
   await p.goBack();
   await settle();
@@ -47,13 +49,20 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
   await settle();
   if ((await p.evaluate(() => state.time)) !== 840) throw Error('range redo');
   const count = await p.evaluate(() => history.length);
-  await p.locator('.ui-parameters details > summary:visible').first().click();
-  await settle();
-  await p.locator('.motion-menu-grip').click();
-  await settle();
+  if (await p.evaluate(() => document.body.classList.contains('obs-hud-lab'))) {
+    await helpers.openSheet(p, 'location');
+    await settle();
+    await helpers.closeSheet(p);
+    await settle();
+  } else {
+    await p.locator('.ui-parameters details > summary:visible').first().click();
+    await settle();
+    await p.locator('.motion-menu-grip').click();
+    await settle();
+    await p.locator('.motion-menu-edge').click();
+    await settle();
+  }
   if ((await p.evaluate(() => history.length)) !== count) throw Error('menu creates history');
-  await p.locator('.motion-menu-edge').click();
-  await settle();
   await p.locator('button[data-body=moon]').click();
   await settle();
   await p.goBack();
@@ -64,10 +73,10 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
   await settle();
   await p.locator('button[data-body=sun]').click();
   await settle();
-  await require('./diagram-test-helpers.cjs').selectDiagram(p, 'riseSetPanel');
+  await helpers.selectDiagram(p, 'riseSetPanel');
   await settle();
   if (!p.url().endsWith('#riseSetPanel')) throw Error('route not updated');
-  await require('./diagram-test-helpers.cjs').selectDiagram(p, 'chartPanel');
+  await helpers.selectDiagram(p, 'chartPanel');
   await settle();
   await p.goBack();
   await settle();
@@ -94,8 +103,11 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
   if ((await p.evaluate(() => state.time)) !== chartTime) throw Error('chart drag undo');
   console.log('PASS chart parameter gesture undo');
   await p.goto(testBase + 'space/');
-  await p.waitForSelector('.planet-picker');
+  await p.waitForSelector('.planet-picker', { state: 'attached' });
   await settle();
+  if (await p.evaluate(() => document.body.classList.contains('obs-hud-space'))) {
+    await p.evaluate(() => window.SkyObservatory?.openSheet?.('bodies'));
+  }
   await p.locator('.planet-picker button').filter({ hasText: '火星' }).click();
   await settle();
   await p.locator('.planet-picker button').filter({ hasText: '木星' }).click();
@@ -134,8 +146,8 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
     const field=select.nextElementSibling;
     if(!field?.matches('.md-choice-field'))return false;
     const widget=field.querySelector('md-outlined-select');if(widget)return widget.value===select.value;
-    const buttons=[...field.querySelectorAll('md-filter-chip[data-choice-value]')];
-    return buttons.length===select.options.length&&buttons.every((button,index)=>button.selected===select.options[index].selected);
+    const buttons=[...field.querySelectorAll('[data-choice-value]')];
+    return buttons.length===select.options.length&&buttons.every((button,index)=>(button.selected??(button.getAttribute('aria-pressed')==='true'||button.classList.contains('active')))===select.options[index].selected);
   }));
   console.log('PASS 3d selected planet and date undo', errors);
   await p.goto(testBase + 'diagrams.html?compare=1');

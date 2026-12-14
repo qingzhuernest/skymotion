@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
 const base=(process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').replace(/\/?$/, '/');
-(async()=>{const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+(async()=>{const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',args:['--no-sandbox','--disable-gpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
  for(const route of ['lab.html','diagrams.html','analemma.html','sundial.html']){
   const page=await browser.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
@@ -11,7 +11,7 @@ try{
   const state=await page.evaluate(()=>({lat:state.lat,lon:state.lon,date:state.date,time:state.time,view:state.view}));
   assert.equal(state.lat,39.9);assert.equal(state.lon,116.4);assert.equal(state.date,'2026-06-21');assert.equal(state.time,720);assert.notEqual(state.view,'invalid');assert.deepEqual(errors,[]);
   await page.locator('#workbenchTime').evaluate(e=>{e.value='800';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))});
-  assert.equal(await page.evaluate(()=>document.body.dataset.page==='analemma'?state.analemmaClock:state.time),800);await page.close();console.log('PASS corrupted-session recovery and live time control',route);
+  assert.equal(await page.evaluate(()=>document.body.dataset.page==='analemma'||document.body.dataset.entryView==='analemmaPanel'?state.analemmaClock:state.time),800);await page.close();console.log('PASS corrupted-session recovery and live time control',route);
  }
  const space=await browser.newPage();const sceneErrors=[];space.on('pageerror',e=>sceneErrors.push(e.message));
  await space.addInitScript(()=>sessionStorage.setItem('skyLabSession',JSON.stringify({body:'sun',sun:{lat:999,lon:999,date:'2024-02-30'}})));

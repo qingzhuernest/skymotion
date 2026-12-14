@@ -4,13 +4,14 @@ const {chromium}=require(process.env.SKY_MOTION_PLAYWRIGHT||'playwright');
 const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/\/?$/,'/');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox']});
 try {
- const context=await browser.newContext({viewport:{width:390,height:844}}),page=await context.newPage(),errors=[];
+ const context=await browser.newContext({viewport:{width:1280,height:844}}),page=await context.newPage(),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  const ready=async p=>{await p.waitForFunction(()=>!!document.querySelector('.document-entrance')&&document.documentElement.hasAttribute('data-fonts-ready'));};
  const leave=async p=>{await p.locator('.entrance-continue').click();await p.waitForFunction(()=>!document.querySelector('.document-entrance'));};
- await page.goto(base+'index.en.html?lang=en');await page.waitForFunction(()=>document.documentElement.hasAttribute('data-fonts-ready'));
+ await page.goto(base+'index.en.html?lang=en');await page.waitForFunction(()=>document.documentElement.hasAttribute('data-fonts-ready')&&window.skyWelcomeReady);
  await page.locator('#welcomeSky').click({position:{x:180,y:300}});await page.waitForFunction(()=>!document.documentElement.classList.contains('welcome-opening'));
  await page.locator('.welcome-corner-links a[href*="guide."]:not([href*="project-guide"]):not([href*="development-guide"])').click();await ready(page);
+ await page.setViewportSize({width:390,height:844});
  assert.equal(await page.locator('.document-entrance').getAttribute('data-theme'),'night');
  assert.equal(await page.locator('.entrance-sentence').count(),6);
  assert.match(await page.locator('.entrance-dialogue').innerText(),/Why do we study geography/);

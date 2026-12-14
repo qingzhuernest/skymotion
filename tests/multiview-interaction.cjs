@@ -8,8 +8,9 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--use-angle=swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu', '--use-angle=swiftshader'],
   });
+  const { openSection, closeSheet, toggleCustomization } = require('./diagram-test-helpers.cjs');
   try {
     for (const [width, language, body] of [
       [1440, 'zh', 'sun'],
@@ -23,9 +24,10 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         () => window.SkyWorkbenchMenu && window.skyWorkspacePresentation,
       );
       if (body === 'moon') await page.locator('button[data-body=moon]').click();
-      await page.locator('[data-rail-section=views]').click();
+      await openSection(page, 'views');
       await page.locator('[data-workbench-view=solarCompare]').click();
       await page.waitForFunction(() => skyWorkspacePresentation.active);
+      await closeSheet(page);
       const views = () => page.evaluate(() => skyWorkspacePresentation.views);
       const active = () => page.evaluate(() => skyWorkspacePresentation.activeView);
       const card = (id) => page.locator(`[data-diagram-card="${id}"]`);
@@ -43,9 +45,12 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       await second.locator('h2').click();
       assert.equal(await active(), original[1]);
       assert.equal(await second.getAttribute('aria-current'), 'true');
-      assert.notEqual(
-        await second.evaluate((node) => getComputedStyle(node).outlineStyle),
-        'none',
+      assert(
+        await second.evaluate((node) => {
+          const s = getComputedStyle(node);
+          return s.outlineStyle !== 'none' || s.boxShadow !== 'none';
+        }),
+        'Active multiview card has visible outline or focus ring',
       );
       for (const exit of ['button', 'escape', 'double-click']) {
         await first.locator('h2').dblclick();
@@ -99,12 +104,13 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       }
       // A sidebar replacement applies to the last clicked plot, not an older target.
       await second.locator('h2').click();
-      await page.locator('[data-rail-section=views]').click();
+      await openSection(page, 'views');
       await page.locator('.workbench-viewpoints [data-view=orbit]').click();
       assert.equal(await active(), 'skyPanel');
       assert.equal((await views())[1], 'skyPanel');
-      await require('./diagram-test-helpers.cjs').toggleCustomization(page);
+      await toggleCustomization(page);
       await page.waitForFunction(() => SkyCustomization.active);
+      await closeSheet(page);
       // Native select focus used to reactivate the old card after swapping nodes.
       for (let index = 0; index < 6; index++) {
         const [source, replacement] = await views();

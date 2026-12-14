@@ -6,7 +6,7 @@ const helpers = require('./diagram-test-helpers.cjs');
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
   });
   try {
     for (const [width, scale, lang] of [
@@ -141,6 +141,12 @@ const helpers = require('./diagram-test-helpers.cjs');
       );
       await helpers.openLibrary(page);
       await page.locator('[data-build-kind=rod]').click();
+      if (!(await page.locator('.sb-placement-actions button').first().isVisible())) {
+        await helpers.openSheet(page, 'annotate');
+      }
+      if (await page.locator('#obsDockToggle[aria-expanded=true]').isVisible()) {
+        await page.locator('#obsDockToggle').click();
+      }
       await page.locator('.sb-placement-actions button').first().click();
       if (width < 760) await page.locator('.sb-mobile-props').click();
       const height = page.locator('.sb-fields [data-scrub=height]');

@@ -1,11 +1,12 @@
 /** Workspace presentation, deferred resize, keyboard access and isolated preferences. */
 const assert = require('node:assert/strict');
 const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
+const helpers = require('./diagram-test-helpers.cjs');
 const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').replace(/\/?$/, '/');
 (async () => {
   const b = await chromium.launch({
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu', '--use-gl=angle', '--use-angle=swiftshader'],
   });
   try {
     const c = await b.newContext({ viewport: { width: 1280, height: 900 } }),
@@ -14,6 +15,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto(base + 'diagrams.en.html');
     await p.waitForFunction(() => !document.querySelector('.layout-launch').disabled);
+    const isObs = await p.evaluate(() => document.body.classList.contains('obs-hud-lab'));
     const science = () =>
       p.evaluate(() => ({
         date: state.date,
@@ -27,7 +29,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
       stored = () =>
         p.evaluate(() => JSON.parse(localStorage.getItem('skymotion-workspace-v3-wide')));
     await p.locator('.layout-launch').click();
-    await require('./diagram-test-helpers.cjs').selectDiagram(p, 'solarCompare');
+    await helpers.selectDiagram(p, 'solarCompare');
     await p.waitForFunction(() => skyWorkspacePresentation.active);
     await p.waitForFunction(
       () =>
@@ -69,38 +71,42 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await p.locator('.ui-diagram-card:visible .workspace-grip').first().focus();
     await p.keyboard.press('ArrowRight');
     assert.deepEqual((await stored()).views, ['chartPanel', 'contextPanel']);
-    await require('./diagram-test-helpers.cjs').layoutAction(p, 'undo');
+    await helpers.layoutAction(p, 'undo');
     assert.deepEqual((await stored()).views, ['contextPanel', 'chartPanel']);
-    await require('./diagram-test-helpers.cjs').layoutAction(p, 'four');
+    await helpers.layoutAction(p, 'four');
     assert.equal(await p.locator('.ui-diagram-card:visible').count(), 4);
-    await require('./diagram-test-helpers.cjs').layoutAction(p, 'three');
+    await helpers.layoutAction(p, 'three');
     assert.equal(await p.locator('.ui-diagram-card:visible').count(), 3);
     assert.equal(
       await p.locator('.workspace-presets [data-word="three"]').getAttribute('aria-pressed'),
       'true',
     );
-    await require('./diagram-test-helpers.cjs').layoutAction(p, 'undo');
+    await helpers.layoutAction(p, 'undo');
     assert.equal(await p.locator('.ui-diagram-card:visible').count(), 4);
-    await require('./diagram-test-helpers.cjs').layoutAction(p, 'one');
+    await helpers.layoutAction(p, 'one');
     assert.equal(await p.locator('.ui-diagram-card:visible').count(), 1);
     assert(await p.locator('.ui-diagram-card:visible [data-word="close"]').isDisabled());
     await p.locator('.ui-diagram-card:visible select').selectOption('solarGeometryPanel');
     assert(await p.locator('#resetGeometryView').isVisible());
-    await require('./diagram-test-helpers.cjs').layoutAction(p, 'two');
+    await helpers.layoutAction(p, 'two');
     await p.locator('.ui-diagram-card:visible [data-word="close"]').first().click();
     assert.equal(await p.locator('.ui-diagram-card:visible').count(), 1);
-    await p.locator('[data-word="options"]').click();
+    await helpers.openSection(p, 'views');
+    await p.locator('details.workbench-layout-section').evaluate((n) => (n.open = true));
+    if (!(await p.locator('#workspaceOptions').isVisible()) && (await p.locator('[data-word="options"]').isVisible()))
+      await p.locator('[data-word="options"]').click();
     const optionsBox = await p.locator('.workspace-options').boundingBox();
     const railBox = await p.locator('.ui-parameters').boundingBox();
-    const menuHeaderBox = await p.locator('.motion-menu-header').boundingBox();
     const plotBox = await p.locator('.ui-plot').boundingBox();
     assert(
-      optionsBox.x >= railBox.x && optionsBox.x + optionsBox.width <= railBox.x + railBox.width + 1,
+      optionsBox.x >= railBox.x - 1 && optionsBox.x + optionsBox.width <= railBox.x + railBox.width + 1,
     );
-    assert(
-      optionsBox.x + optionsBox.width <= plotBox.x,
-      'Inline settings leave the chart unobscured',
-    );
+    if (!isObs) {
+      assert(
+        optionsBox.x + optionsBox.width <= plotBox.x,
+        'Inline settings leave the chart unobscured',
+      );
+    }
     assert.equal(
       await p.locator('.workspace-options').evaluate((node) => getComputedStyle(node).position),
       'static',
@@ -110,11 +116,11 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
       false,
     );
     assert(
-      await p.locator('.motion-menu-header').isVisible(),
+      await p.locator(isObs ? '.obs-sheet-header' : '.motion-menu-header').isVisible(),
       'Persistent navigation remains reachable',
     );
     await p.locator('[data-word="reset"]').click();
-    await p.keyboard.press('Escape');
+    await helpers.closeSheet(p);
     assert.deepEqual((await stored()).views, ['contextPanel', 'chartPanel']);
     assert.deepEqual(await science(), initial);
     await p.reload();
@@ -166,7 +172,8 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await require('./diagram-test-helpers.cjs').layoutAction(p, 'three');
     assert.equal(await p.locator('.ui-diagram-card:visible').count(), 1);
     assert.equal(await p.locator('.workspace-tabs button').count(), 3);
-    await require('./diagram-test-helpers.cjs').layoutAction(p, 'four');
+    await helpers.layoutAction(p, 'four');
+    await helpers.closeDrawer(p);
     assert.equal(await p.locator('.ui-diagram-card:visible').count(), 1);
     assert.equal(await p.locator('.workspace-tabs button').count(), 4);
     await p.locator('.workspace-tabs [aria-selected="true"]').focus();
@@ -189,7 +196,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     );
     await require('./preferences-test-helpers.cjs').toggleLanguage(p);
     await p.waitForFunction(() => document.documentElement.lang === 'zh-CN');
-    assert.match(await p.locator('.layout-launch').innerText(), /完成自定义/);
+    assert.match(await p.locator('.layout-launch').innerText(), /完成(自定义|标注)/);
     await p.locator('button[data-body=moon]').click();
     await p.waitForFunction(
       () => state.body === 'moon' && !!document.querySelector('.workspace-active'),
@@ -218,9 +225,12 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await q.locator('.layout-launch').click();
     await require('./diagram-test-helpers.cjs').selectDiagram(q, 'solarCompare');
     await q.waitForFunction(() => skyWorkspacePresentation.active);
-    await require('./diagram-test-helpers.cjs').layoutAction(q, 'four');
+    await helpers.layoutAction(q, 'four');
     assert.equal(await q.locator('.ui-diagram-card:visible').count(), 4);
-    await q.locator('[data-word="options"]').click();
+    await helpers.openSection(q, 'views');
+    await q.locator('details.workbench-layout-section').evaluate((n) => (n.open = true));
+    if (!(await q.locator('#workspaceOptions').isVisible()) && (await q.locator('[data-word="options"]').isVisible()))
+      await q.locator('[data-word="options"]').click();
     await q.locator('.workspace-save-form input[type=text]').fill('Temporary');
     await q.locator('[data-word="save"]').click();
     assert.match(await q.locator('.workspace-settings-status').innerText(), /unavailable/);
@@ -248,7 +258,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await r.goto(base + 'diagrams.en.html');
     await r.waitForFunction(() => !document.querySelector('.layout-launch').disabled);
     await r.locator('.layout-launch').click();
-    await require('./diagram-test-helpers.cjs').selectDiagram(r, 'solarCompare');
+    await helpers.selectDiagram(r, 'solarCompare');
     await r.waitForFunction(() => skyWorkspacePresentation.active);
     const richSaved = () =>
       r.evaluate(() => JSON.parse(localStorage.getItem('skymotion-workspace-v3-wide')));
@@ -262,10 +272,15 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
       }));
     const scienceBefore = await inputState();
     const options = async () => {
-      if ((await r.locator('[data-word="options"]').getAttribute('aria-expanded')) !== 'true')
-        await r.locator('[data-word="options"]').click();
-      if (await r.evaluate(() => matchMedia('(max-width:760px)').matches))
-        await require('./diagram-test-helpers.cjs').openDrawer(r);
+      await helpers.openSection(r, 'views');
+      await r.locator('details.workbench-layout-section').evaluate((n) => (n.open = true));
+      const trigger = r.locator('[data-word="options"]');
+      if (!(await r.locator('#workspaceOptions').isVisible()) && (await trigger.count()) && (await trigger.isVisible()) && (await trigger.getAttribute('aria-expanded')) !== 'true')
+        await trigger.click();
+    };
+    const closeOptions = async () => {
+      await r.keyboard.press('Escape');
+      await helpers.closeSheet(r);
     };
     assert.equal(await r.locator('.ui-diagram-card:visible').count(), 2, 'A damaged v3 record still permits valid v2 migration');
     assert.equal(
@@ -278,7 +293,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     assert.equal((await richSaved()).axis, 'columns');
     await r.keyboard.press('Control+Shift+z');
     assert.equal((await richSaved()).axis, 'rows');
-    await r.keyboard.press('Escape');
+    await closeOptions();
     let first = await r.locator('[data-diagram-card="chartPanel"]').boundingBox(),
       second = await r.locator('[data-diagram-card="contextPanel"]').boundingBox();
     assert(
@@ -304,7 +319,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await require('./diagram-test-helpers.cjs').layoutAction(r, 'redo');
     assert.equal((await richSaved()).rowRatio, heightRatio);
     await options();
-    await r.keyboard.press('Escape');
+    await closeOptions();
     await r.locator('.ui-diagram-card:visible [data-word="focus"]').first().click();
     assert.equal(await r.locator('.ui-diagram-card:visible').count(), 1);
     assert(await r.locator('[data-word="back"]').isVisible());
@@ -317,12 +332,12 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     );
     await r.keyboard.press('Escape');
     assert.equal(await r.locator('.ui-diagram-card:visible').count(), 2);
-    await require('./diagram-test-helpers.cjs').layoutAction(r, 'add');
+    await helpers.layoutAction(r, 'add');
     assert.equal((await richSaved()).views.length, 3);
     await options();
     await r.locator('[data-word="columns"]').click();
     await r.locator('[data-word="featured"]').click();
-    await r.keyboard.press('Escape');
+    await closeOptions();
     const main = r.locator('.ui-diagram-card[data-workspace-position="0"]'),
       support = r.locator('.ui-diagram-card[data-workspace-position="1"]');
     const mainBox = await main.boundingBox(),
@@ -352,8 +367,8 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
       .locator('.workbench-add-view')
       .click();
     assert.equal((await richSaved()).views.at(-1), missing, 'Add the requested diagram directly');
-    await r.keyboard.press('Escape');
-    await require('./diagram-test-helpers.cjs').layoutAction(r, 'undo');
+    await closeOptions();
+    await helpers.layoutAction(r, 'undo');
     await options();
     await r.locator(`[data-main-view="${originalOrder.at(-1)}"]`).click();
     assert.equal(
@@ -361,8 +376,8 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
       originalOrder.at(-1),
       'Any diagram can become the main view',
     );
-    await r.keyboard.press('Escape');
-    await require('./diagram-test-helpers.cjs').layoutAction(r, 'undo');
+    await closeOptions();
+    await helpers.layoutAction(r, 'undo');
     await options();
     await r.locator('[data-word="equalize"]').click();
     assert.equal((await richSaved()).ratio, 50);
@@ -389,7 +404,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await r.reload();
     await r.waitForFunction(() => !document.querySelector('.layout-launch').disabled);
     await r.locator('.layout-launch').click();
-    await require('./diagram-test-helpers.cjs').selectDiagram(r, 'solarCompare');
+    await helpers.selectDiagram(r, 'solarCompare');
     await r.waitForFunction(() => skyWorkspacePresentation.active);
     assert.equal(await r.locator('.ui-diagram-card:visible').count(), 3);
     await options();
@@ -409,7 +424,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await r.locator('.workspace-profile-editor input').fill('Discard this');
     await r.keyboard.press('Escape');
     assert.equal(await r.locator('.workspace-profile-editor').count(), 0);
-    assert.equal(await r.locator('[data-word="options"]').getAttribute('aria-expanded'), 'true');
+    assert(await r.locator('#workspaceOptions').isVisible());
     assert.match(await r.locator('.workspace-profile-apply').innerText(), /Classroom/);
     await r.locator('[data-word="undoSaved"]').click();
     assert.deepEqual(
@@ -468,7 +483,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await r.locator('[data-word="cancelEdit"]').click();
     await r.locator('.workspace-profile-row [data-word="delete"]').last().click();
 
-    await r.keyboard.press('Escape');
+    await closeOptions();
     assert.deepEqual(
       await inputState(),
       scienceBefore,
@@ -486,8 +501,8 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
     await r.locator('.workspace-profile-apply').first().click();
     assert.equal(await r.locator('.ui-diagram-card:visible').count(), 1);
     assert.equal(await r.locator('.workspace-tabs button').count(), 3);
-    await r.keyboard.press('Escape');
-    await require('./diagram-test-helpers.cjs').closeDrawer(r);
+    await closeOptions();
+    await helpers.closeDrawer(r);
     await r.locator('.workspace-tabs button').first().click();
     await options();
     const oldOrder = await r.evaluate(
@@ -503,15 +518,15 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
       oldOrder[0],
       'Reordering keeps the selected diagram',
     );
-    await r.keyboard.press('Escape');
-    await require('./diagram-test-helpers.cjs').closeDrawer(r);
+    await closeOptions();
+    await helpers.closeDrawer(r);
     await r.setViewportSize({ width: 320, height: 760 });
     await r.waitForTimeout(100);
     assert.equal(await r.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     const moonChoice = await r.locator('#observationBody').boundingBox(),
-      heading = await r.locator('.workbench-header').boundingBox();
+      heading = await r.locator(isObs ? '.obs-top-hud' : '.workbench-header').boundingBox();
     assert(
-      moonChoice.x + moonChoice.width <= heading.x + heading.width,
+      moonChoice.x + moonChoice.width <= heading.x + heading.width + 1,
       'Narrow body choices stay inside the workbench heading',
     );
     await options();
@@ -520,7 +535,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8905/').repla
       bounds.x >= 0 && bounds.x + bounds.width <= 320,
       'Settings stay inside narrow screens: ' + JSON.stringify(bounds),
     );
-    await r.keyboard.press('Escape');
+    await closeOptions();
     assert.deepEqual(richErrors, []);
     await rich.close();
     console.log(

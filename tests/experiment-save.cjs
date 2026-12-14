@@ -5,7 +5,7 @@ const base = process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44126/';
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu', '--use-gl=angle', '--use-angle=swiftshader'],
   });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -52,7 +52,8 @@ const base = process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44126/';
       refs: SkyDiagramTools.snapshotExperiment(),
       ground: SkySceneBuilder.snapshotExperiment(),
     }));
-    await page.locator('[data-rail-section=views]').click();
+    const { openSection } = require('./diagram-test-helpers.cjs');
+    await openSection(page, 'views');
     await page.locator('.workbench-layout-section > summary').click();
     await page.locator('#workspaceIncludeExperiment').check();
     await page.locator('.workspace-save-form input[type=text]').fill('Classroom');
@@ -84,10 +85,11 @@ const base = process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44126/';
     assert.equal(actual.playing, false);
     // Refresh and apply again: the complete experiment must survive in local saved profiles.
     await page.reload();
-    await page.waitForFunction(() => !!window.SkyLabExperiment);
+    await page.waitForFunction(() => !!window.SkyLabExperiment && !!window.skyWorkspacePresentation && !!window.SkyCustomization);
     await page.locator('.layout-launch').click();
-    await page.locator('[data-rail-section=views]').click();
-    await page.locator('.workbench-layout-section > summary').click();
+    await openSection(page, 'views');
+    if (!(await page.locator('.workbench-layout-section').evaluate((node) => node.open)))
+      await page.locator('.workbench-layout-section > summary').click();
     await page.locator('[data-saved-name=Classroom] .workspace-profile-apply').click();
     await page.waitForFunction(() => SkyDiagramTools.observers().length === 2);
     assert.equal(await page.evaluate(() => SkySceneBuilder.read().objects.length), 1);
@@ -130,7 +132,7 @@ const base = process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:44126/';
       SkyWorkbenchMenu.select('skyPanel');
       skyWorkspacePresentation.addView('chartPanel');
     });
-    await page.locator('[data-rail-section=views]').click();
+    await openSection(page, 'views');
     if (!(await page.locator('.workbench-layout-section').evaluate((node) => node.open)))
       await page.locator('.workbench-layout-section > summary').click();
     await page.locator('.workspace-save-form').waitFor({ state: 'visible' });

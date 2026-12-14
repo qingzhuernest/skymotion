@@ -14,11 +14,14 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8986/').repla
     await p.waitForFunction(() => window.SkySolarStudy && window.SkyCustomization);
     assert.equal(await p.evaluate(() => SkyCustomization.active), false);
     assert.equal(await p.locator('[data-diagram=solarStudy]').isVisible(), false);
+    const helpers = require('./diagram-test-helpers.cjs');
+    const isObs = await p.evaluate(() => document.body.classList.contains('obs-hud-lab'));
     await p.locator('.layout-launch').click();
-    await require('./diagram-test-helpers.cjs').selectDiagram(p, 'solarStudy');
+    await helpers.selectDiagram(p, 'solarStudy');
     await p.waitForFunction(() => SkySolarStudy.read());
     assert(await p.locator('#solarStudyPanel').isVisible());
-    await p.locator('[data-rail-section=conditions]').click();
+    if (isObs) await helpers.openSheet(p, 'layers');
+    else await p.locator('[data-rail-section=conditions]').click();
     const set = async (values) => {
       await p.evaluate((v) => {
         Object.assign(state, v);
@@ -53,7 +56,8 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8986/').repla
     await p.screenshot({ path: 'tests/artifacts/study84-time-desktop.png' });
     assert(
       await p
-        .locator('.motion-menu-header')
+        .locator(isObs ? '.obs-sheet-header' : '.motion-menu-header')
+        .first()
         .evaluate((n) => !n.contains(document.querySelector('#solarStudyControls'))),
       'comparison controls remain below the fixed menu header',
     );
@@ -164,6 +168,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8986/').repla
     await p.locator('#solarStudyPanel').waitFor({ state: 'hidden' });
     assert.equal(await p.locator('#solarStudyPanel').isVisible(), false);
     await require('./diagram-test-helpers.cjs').selectDiagram(p, 'solarStudy');
+    await require('./diagram-test-helpers.cjs').openSection(p, 'layers');
     await p.locator('.solar-study-switch button').nth(1).click();
     await set({ date: '2026-06-21', time: 720, lat: 39.9, lon: 116.4 });
     await p.locator('.solar-study-presets button').first().click();
@@ -199,9 +204,10 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8986/').repla
     await m.goto(base + 'diagrams.en.html#solarStudy');
     await m.waitForFunction(() => window.SkySolarStudy && window.SkyCustomization);
     await m.locator('.layout-launch').click();
-    await require('./diagram-test-helpers.cjs').selectDiagram(m, 'solarStudy');
+    await helpers.selectDiagram(m, 'solarStudy');
     await m.waitForFunction(() => SkySolarStudy.read());
-    await m.locator('#uiParametersButton').click();
+    if (isObs) await helpers.openSheet(m, 'layers');
+    else await m.locator('#uiParametersButton').click();
     await m.locator('.solar-study-switch button').nth(1).click();
     assert.equal((await m.evaluate(() => SkySolarStudy.read())).mode, 'place');
     assert.equal(
@@ -209,9 +215,13 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8986/').repla
       false,
     );
     await m.keyboard.press('Escape');
-    await m.waitForFunction(
-      () => document.querySelector('#uiParametersButton').getAttribute('aria-expanded') === 'false',
-    );
+    if (isObs) {
+      await m.waitForFunction(() => !document.body.dataset.obsSheet);
+    } else {
+      await m.waitForFunction(
+        () => document.querySelector('#uiParametersButton').getAttribute('aria-expanded') === 'false',
+      );
+    }
     await m.waitForTimeout(350);
     await m.locator('#solarStudyPanel').evaluate((n) => (n.scrollTop = n.scrollHeight));
     assert.equal(await m.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);

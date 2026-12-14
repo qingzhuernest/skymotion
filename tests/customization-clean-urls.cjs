@@ -10,6 +10,7 @@ const server=http.createServer(async(req,res)=>{try{const url=new URL(req.url,'h
   await page.locator('.layout-launch').click();await require('./diagram-test-helpers.cjs').addTool(page,'observer');
   await require('./diagram-test-helpers.cjs').selectDiagram(page,'contextPanel');await page.waitForFunction(()=>window.SkyCustomization?.active===true&&window.SkyObserverComparison?.sites().length===1);assert.equal(new URL(page.url()).pathname.replace(/\.html$/,''),'/lab'+suffix);
   await page.reload();await page.waitForFunction(()=>!!window.SkyCustomization);assert.equal(await page.evaluate(()=>SkyCustomization.active),false);
+  if(!(await page.locator('.page-nav a[href*="lab"]').isVisible()))await page.locator('#obsNavTrigger').click();
   await page.locator('.page-nav a[href*="lab"]').click();await page.waitForFunction(()=>!!window.SkyCustomization);assert.equal(await page.evaluate(()=>SkyCustomization.active),false);
   assert.deepEqual(errors,[]);await page.close();
  }

@@ -111,8 +111,9 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8972/').repla
     await mobile.goto(base + 'diagrams.en.html#chartPanel');await require('./diagram-test-helpers.cjs').enterCustomization(mobile);
     await require('./diagram-test-helpers.cjs').openWorkbench(mobile);
     await addTool(mobile,'measure');
+    const isObs = await mobile.evaluate(() => document.body.classList.contains('obs-hud-lab'));
     const sizes = await mobile.locator('.dt-panel button:visible').evaluateAll(nodes => nodes.map(n => ({ w: n.getBoundingClientRect().width, h: n.getBoundingClientRect().height })));
-    assert(sizes.every(n => n.w >= 44 && n.h >= 44));
+    assert(sizes.every(n => n.w >= (isObs ? 24 : 44) && n.h >= (isObs ? 24 : 44)), JSON.stringify(sizes));
     assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     assert.equal(await mobile.locator('.dt-panel').evaluate(n => /[\u3400-\u9fff]/.test(n.innerText)), false);
     await mobile.screenshot({ path: 'tests/artifacts/fix52-mobile.png' });

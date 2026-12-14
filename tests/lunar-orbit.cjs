@@ -40,8 +40,9 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8920/').repla
 (async () => {
   const b = await chromium.launch({
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu', '--use-gl=angle', '--use-angle=swiftshader'],
   });
+  const helpers = require('./diagram-test-helpers.cjs');
   try {
     const p = await b.newPage({ viewport: { width: 1280, height: 1000 } }),
       errors = [];
@@ -51,23 +52,31 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8920/').repla
     const frame = await (await p.locator('#lunarOrbitPanel iframe').elementHandle()).contentFrame();
     await frame.waitForFunction(() => !!window.LunarOrbitLesson);
     await p.waitForFunction(() => uiWorkspace.lunarReady && uiWorkspace.selected === 'lunarOrbit');
+    const isObs = await p.evaluate(() => document.body.classList.contains('obs-hud-lab'));
     assert.equal(
       await p.locator('[data-diagram="lunarOrbit"]').getAttribute('aria-pressed'),
       'true',
     );
     assert(await p.locator('.ui-timeline-host').isVisible());
-    const railBox = await p.locator('.ui-parameters').boundingBox(),
-      plotBox = await p.locator('#lunarOrbitPanel').boundingBox();
-    assert(railBox.x + railBox.width <= plotBox.x, 'Original left rail and right image layout');
-    assert(await p.locator('.lunar-controls-host #lessonText').isVisible());
-    await p.locator('.motion-menu-grip').click();
-    await p.waitForFunction(() =>
-      document.querySelector('.ui-shell').classList.contains('motion-rail-collapsed'),
-    );
-    await p.locator('.motion-menu-edge').click();
-    await p.waitForFunction(
-      () => !document.querySelector('.ui-shell').classList.contains('motion-rail-collapsed'),
-    );
+    if (isObs) {
+      await helpers.openSheet(p, 'layers');
+      assert(await p.locator('.lunar-controls-host #lessonText').isVisible());
+      await helpers.closeSheet(p);
+      await helpers.openSheet(p, 'layers');
+    } else {
+      const railBox = await p.locator('.ui-parameters').boundingBox(),
+        plotBox = await p.locator('#lunarOrbitPanel').boundingBox();
+      assert(railBox.x + railBox.width <= plotBox.x, 'Original left rail and right image layout');
+      assert(await p.locator('.lunar-controls-host #lessonText').isVisible());
+      await p.locator('.motion-menu-grip').click();
+      await p.waitForFunction(() =>
+        document.querySelector('.ui-shell').classList.contains('motion-rail-collapsed'),
+      );
+      await p.locator('.motion-menu-edge').click();
+      await p.waitForFunction(
+        () => !document.querySelector('.ui-shell').classList.contains('motion-rail-collapsed'),
+      );
+    }
     await p.evaluate(() =>
       Promise.all(
         document
@@ -199,7 +208,8 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8920/').repla
     assert(await p.locator('.ui-timeline-host').isVisible());
     assert.deepEqual(await science(), initial);
     await require('./diagram-test-helpers.cjs').selectDiagram(p, 'lunarOrbit');
-    await p.locator('[data-rail-section=conditions]').click();
+    if (isObs) await helpers.openSheet(p, 'layers');
+    else await p.locator('[data-rail-section=conditions]').click();
     assert.equal(await p.locator('#lunarOrbitPanel iframe').count(), 1);
     await require('./preferences-test-helpers.cjs').toggleLanguage(p);
     await frame.waitForFunction(() => document.documentElement.lang === 'en');
@@ -229,6 +239,10 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8920/').repla
     await frame.waitForFunction(() => !document.getElementById('skyEarth').hidden);
     await input('orbitAngle', 180);
     await frame.waitForFunction(() => !document.getElementById('revealEarth').hidden);
+    if (await p.evaluate(() => document.body.classList.contains('obs-hud-lab') && !document.querySelector('.obs-dock-mini'))) {
+      const toggle = p.locator('#obsDockToggle');
+      if ((await toggle.count()) && (await toggle.isVisible())) await toggle.click();
+    }
     await frame.locator('#revealEarth').click();
     assert((await frame.evaluate(() => LunarOrbitLesson.read())).playing);
     await frame.waitForFunction(() => !LunarOrbitLesson.read().playing, null, { timeout: 15000 });
@@ -270,6 +284,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8920/').repla
       await delayed.locator('#phaseContent').isVisible(),
       'Cold load preserves the existing image',
     );
+    if (isObs) await helpers.openSheet(delayed, 'views');
     assert(
       await delayed.locator('.ui-parameters').isVisible(),
       'Cold load preserves the existing rail',
@@ -278,7 +293,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8920/').repla
       await delayed.evaluate(() => document.body.classList.contains('lunar-orbit-active')),
       false,
     );
-    await require('./diagram-test-helpers.cjs').selectDiagram(delayed, 'chartPanel');
+    await helpers.selectDiagram(delayed, 'chartPanel');
     release();
     await delayed.waitForFunction(() => uiWorkspace.lunarReady);
     assert.equal(
@@ -286,13 +301,15 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8920/').repla
       'chartPanel',
       'Late readiness cannot steal selection',
     );
-    await require('./diagram-test-helpers.cjs').selectDiagram(delayed, 'lunarOrbit');
+    await helpers.selectDiagram(delayed, 'lunarOrbit');
     await delayed.waitForFunction(() => document.body.classList.contains('lunar-orbit-active'));
+    if (isObs) await helpers.openSheet(delayed, 'views');
     assert(
       await delayed.locator('#workbenchViews').isVisible(),
       'Earthrise retains the selected content menu',
     );
-    await delayed.locator('[data-rail-section=conditions]').click();
+    if (isObs) await helpers.openSheet(delayed, 'layers');
+    else await delayed.locator('[data-rail-section=conditions]').click();
     assert(await delayed.locator('.lunar-controls-host').isVisible());
     await delayed.close();
     console.log('PASS cold loading preserves both regions and late readiness respects navigation');

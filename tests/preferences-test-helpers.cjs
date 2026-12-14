@@ -11,6 +11,18 @@ exports.openSettings = async (page) => {
   await launch.click();
   await page.locator('dialog.preferences-dialog').waitFor({ state: 'visible' });
 };
+exports.openAssistant = async (page) => {
+  const launch = page.locator('.assistant-launch').first();
+  if (!(await launch.isVisible())) {
+    const navTrigger = page.locator('#obsNavTrigger');
+    if ((await navTrigger.count()) && (await navTrigger.isVisible())) {
+      await navTrigger.click();
+    }
+  }
+  await launch.waitFor({ state: 'visible' });
+  await launch.click();
+  await page.locator('dialog.assistant-dialog').waitFor({ state: 'visible' });
+};
 exports.toggleLanguage = async (page) => {
   const next = await page.evaluate(() => (document.documentElement.lang === 'en' ? 'zh' : 'en'));
   await exports.openSettings(page);

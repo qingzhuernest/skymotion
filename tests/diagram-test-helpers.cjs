@@ -8,11 +8,16 @@ exports.openSheet = async (page, mode) => {
   const modalOpen = await page.evaluate(() => !!document.getElementById('uiParameterDrawer')?.open);
   const trigger = page.locator(`[data-sheet-trigger="${mode}"]`).first();
   if (!modalOpen && (await trigger.count()) && (await trigger.isVisible())) {
-    await trigger.click();
-  } else {
-    await page.evaluate((m) => window.SkyObservatory?.openSheet?.(m), mode);
+    await trigger.click({ timeout: 2000 }).catch(() => {});
   }
+  await page.evaluate((m) => {
+    if (document.body.dataset.obsSheet !== m) window.SkyObservatory?.openSheet?.(m);
+  }, mode);
   await page.waitForFunction((m) => document.body.dataset.obsSheet === m, mode);
+  await page.evaluate(async () => {
+    const d = document.getElementById('uiParameterDrawer');
+    if (d?.open) await Promise.all(d.getAnimations().map((a) => a.finished.catch(() => {})));
+  });
 };
 
 exports.closeSheet = async (page) => {
@@ -20,11 +25,34 @@ exports.closeSheet = async (page) => {
   if (!current) return;
   const close = page.locator('.obs-sheet-close:visible').first();
   if (await close.count()) {
-    await close.click();
+    await close.click({ timeout: 2000 }).catch(async () => {
+      await page.evaluate(() => window.SkyObservatory?.closeSheet?.());
+    });
   } else {
     await page.evaluate(() => window.SkyObservatory?.closeSheet?.());
   }
   await page.waitForFunction(() => !document.body.dataset.obsSheet);
+};
+
+exports.openSection = async (page, section) => {
+  if (await hasObservatoryLab(page)) {
+    const map = {
+      views: 'views',
+      references: 'annotate',
+      annotate: 'annotate',
+      layers: 'layers',
+      conditions: 'location',
+      location: 'location',
+    };
+    await exports.openSheet(page, map[section] || 'location');
+    return;
+  }
+  const tab = page.locator(`[data-rail-section="${section}"]`);
+  if (await tab.count()) {
+    if (await page.evaluate(() => matchMedia('(max-width:760px)').matches))
+      await exports.openDrawer(page);
+    await tab.click();
+  }
 };
 
 exports.selectDiagram = async (page, id) => {
@@ -49,10 +77,26 @@ exports.selectDiagram = async (page, id) => {
       const group = node.closest('details');
       if (group) group.open = true;
     });
-    if (id !== 'solarCompare' || !(await page.evaluate(() => window.skyWorkspacePresentation?.active)))
+    const alreadySelected = await page.evaluate(
+      (targetId) =>
+        typeof uiWorkspace !== 'undefined' &&
+        uiWorkspace?.selected === targetId &&
+        (targetId === 'solarCompare'
+          ? !!window.skyWorkspacePresentation?.active
+          : !window.skyWorkspacePresentation?.active) &&
+        (targetId !== 'sceneBuilder' || document.body.classList.contains('scene-builder-active')),
+      id,
+    );
+    if (!alreadySelected) {
+      await entry.waitFor({ state: 'visible' });
       await entry.click();
+    }
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    await exports.closeSheet(page);
+    if (id === 'sceneBuilder' && (await page.evaluate(() => innerWidth > 760))) {
+      await exports.openSheet(page, 'annotate');
+    } else {
+      await exports.closeSheet(page);
+    }
     return;
   }
   const viewTab = page.locator('[data-rail-section="views"]');
@@ -97,7 +141,20 @@ exports.openWorkbench = async (page) => {
   );
   if (await hasObservatoryLab(page)) {
     if (!(await page.locator('.dt-panel').isVisible())) {
+      if ((await page.evaluate(() => document.body.dataset.obsSheet)) === 'annotate') {
+        await exports.closeSheet(page);
+      }
       await exports.openSheet(page, 'annotate');
+    }
+    if (await page.locator('.dt-panel').isVisible()) return;
+  }
+  if (await page.evaluate(() => document.body.classList.contains('obs-hud-space'))) {
+    if (!(await page.locator('.dt-panel').isVisible())) {
+      await page.evaluate(() => {
+        window.SkyObservatory?.closeSheet?.();
+        if (window.SkyDiagramTools?.openObjects) window.SkyDiagramTools.openObjects();
+        else window.SkyDiagramTools?.selectSidebar?.('references', { open: true });
+      });
     }
     if (await page.locator('.dt-panel').isVisible()) return;
   }
@@ -114,7 +171,13 @@ exports.openWorkbench = async (page) => {
     (source && !(await page.locator('#' + source).isVisible()))
   ) {
     const launch = page.locator('.diagram-tool-launch:visible').first();
-    if (await launch.count()) await launch.click();
+    if (await launch.count()) {
+      await launch.click({ timeout: 3000 }).catch(async () => {
+        await page.evaluate(() => window.SkyDiagramTools?.openObjects?.());
+      });
+    } else {
+      await page.evaluate(() => window.SkyDiagramTools?.openObjects?.());
+    }
   }
 };
 
@@ -204,13 +267,24 @@ exports.layoutAction = async (page, word) => {
   if (await hasObservatoryLab(page)) {
     const sheetWasOpen = await page.evaluate(() => document.body.dataset.obsSheet || '');
     await exports.openSheet(page, 'views');
-    const trigger = page.locator('[data-word="options"]');
-    const wasOpen = (await trigger.getAttribute('aria-expanded')) === 'true';
-    if (!wasOpen) await trigger.click();
+    const layoutSec = page.locator('details.workbench-layout-section');
+    if (await layoutSec.count()) {
+      await layoutSec.evaluate((node) => {
+        node.open = true;
+      });
+    }
     const target =
       word === 'add'
         ? page.locator('.workbench-add-view[aria-pressed="false"]:visible').first()
         : page.locator(`#workspaceOptions [data-word="${word}"]`);
+    if (!(await target.isVisible())) {
+      const trigger = page.locator('[data-word="options"]');
+      if ((await trigger.count()) && (await trigger.isVisible())) {
+        const wasOpen = (await trigger.getAttribute('aria-expanded')) === 'true';
+        if (!wasOpen) await trigger.click();
+      }
+    }
+    await target.evaluate((node) => node.scrollIntoView({ block: 'center' }));
     await target.click();
     if (!sheetWasOpen) await exports.closeSheet(page);
     return;

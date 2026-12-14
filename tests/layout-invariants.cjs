@@ -56,8 +56,8 @@ function overlaps() {
       const a = visible[i],
         b = visible[j];
       if (a.n.contains(b.n) || b.n.contains(a.n)) continue;
-      const sa = a.n.closest('.motion-menu-header,.ui-drawer-header,.dt-status'),
-        sb = b.n.closest('.motion-menu-header,.ui-drawer-header,.dt-status');
+      const sa = a.n.closest('.motion-menu-header,.ui-drawer-header,.dt-status,.ui-parameters.obs-sheet-open'),
+        sb = b.n.closest('.motion-menu-header,.ui-drawer-header,.dt-status,.ui-parameters.obs-sheet-open');
       if (sa !== sb && (sa || sb)) continue;
       const width =
           Math.min(a.clip.right, b.clip.right) - Math.max(a.clip.left, b.clip.left),

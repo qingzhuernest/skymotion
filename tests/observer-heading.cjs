@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
 const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').replace(/\/?$/, '/');
 (async () => {
-  const browser = await chromium.launch({ executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox', '--use-angle=swiftshader'] });
+  const browser = await chromium.launch({ executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium', args: ['--no-sandbox', '--disable-gpu', '--use-angle=swiftshader'] });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 960 } });
     const errors = [];
@@ -42,8 +42,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       assert(result.frames[1].label.x < result.frames[0].label.x, 'Ground markings move left with the sky when looking right');
       assert(result.frames[1].skyX < result.frames[0].skyX, 'Sky direction follows the same motion');
     }
-    await page.locator('[data-rail-section=views]').click();
-    await page.locator('.workbench-viewpoints [data-view=observer]').click();
+    await require('./diagram-test-helpers.cjs').selectViewpoint(page, 'observer');
     await page.waitForFunction(() => state.view === 'observer');
     for (const width of [1280, 960, 390]) {
       await page.setViewportSize({ width, height: 960 });

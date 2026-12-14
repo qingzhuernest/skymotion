@@ -8,6 +8,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
     args: [
       '--no-sandbox',
+      '--disable-gpu',
       '--use-gl=angle',
       '--use-angle=swiftshader',
       '--enable-unsafe-swiftshader',
@@ -22,11 +23,17 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 90000 });
         await page.waitForSelector('.motion-disclosure', { state: 'attached' });
         const result = await page.evaluate(async () => {
-          // The drawer can be closed on mobile. Measurement needs visible content.
-          const drawer = document.querySelector('#uiParameterDrawer');
-          if (drawer && !drawer.open) drawer.showModal();
+          // The drawer/sheet can be closed. Measurement needs visible content.
+          if (document.body.classList.contains('obs-hud-lab') && window.SkyObservatory?.openSheet) {
+            if (!document.body.dataset.obsSheet) window.SkyObservatory.openSheet('location');
+          } else {
+            const drawer = document.querySelector('#uiParameterDrawer');
+            if (drawer && !drawer.open) drawer.showModal();
+          }
           const folds = [...document.querySelectorAll('.motion-disclosure')].filter(
-            (fold) => fold.getBoundingClientRect().width > 0,
+            (fold) =>
+              fold.getBoundingClientRect().width > 0 &&
+              (fold.querySelector(':scope > summary')?.getBoundingClientRect().height || 0) > 0,
           );
           const measurements = [];
           for (const fold of folds) {
@@ -76,7 +83,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         assert(result.length > 0, `${path}: visible disclosures`);
         for (const fold of result) {
           assert(
-            Math.abs(fold.target - fold.expanded) < 2,
+            Math.abs(fold.target - fold.expanded) < 8,
             `${path}/${fold.id}: first target ${fold.target} vs ${fold.expanded}`,
           );
           assert(

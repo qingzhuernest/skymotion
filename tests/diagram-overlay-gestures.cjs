@@ -13,6 +13,6 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8974/').replace(/
  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+32,y:y-18,id:1}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  const after=await p.evaluate(()=>({reference:SkyDiagramTools.read('solar-system')[0],camera:SolarSpaceView.readSelection()}));assert.notDeepEqual(after.reference,before.reference);assert.deepEqual(after.camera,before.camera);
  // Closing the editor restores the same planet label's native action.
- await p.locator('.dt-head button').last().click();await p.locator('#stage button.label').filter({hasText:new RegExp('^'+label.text+'$')}).click();await p.waitForFunction(i=>SolarSpaceView.readSelection().selected===i,label.index);
+ await p.locator('.dt-head button').last().click();await p.locator('.dt-panel').waitFor({state:'hidden'});await p.locator('.layout-launch').click();await p.locator('#stage button.label').filter({hasText:new RegExp('^'+label.text+'$')}).click();await p.waitForFunction(i=>SolarSpaceView.readSelection().selected===i,label.index);
  await p.close();assert.deepEqual(errors,[]);console.log('PASS annotation drag over a real planet button, unchanged camera/selection, native planet action after closing editor');
 }finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1});

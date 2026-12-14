@@ -1,23 +1,25 @@
 /** Focused preview checks: real local inference, fallback, state isolation and layout. */
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.SKY_MOTION_PLAYWRIGHT||'playwright');
+const {openAssistant}=require('./preferences-test-helpers.cjs');
 const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/\/?$/,'/');
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-gpu','--use-angle=swiftshader']});
  try{
   const page=await browser.newPage({viewport:{width:1280,height:960}}),requests=[],errors=[];
   await page.addInitScript(()=>{const Native=window.Worker;window.Worker=class extends Native{constructor(...args){super(...args);this.addEventListener('message',({data})=>{if(data.type==='ready')window.searchPrepared=true;});}};});
   page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
   await page.goto(base+'lab.html');await page.waitForSelector('html[data-fonts-ready]');
-  await page.waitForTimeout(1200);
-  await page.waitForRequest(r=>r.url().includes('model_int8.onnx'),{timeout:30000}).catch(()=>assert(requests.some(url=>url.includes('model_int8.onnx'))));
-  assert(requests.some(url=>url.includes('knowledge.json')),'Knowledge downloads before opening Search');
-  assert(requests.some(url=>{const u=new URL(url);return u.pathname.endsWith('/assistant/search.js')&&u.searchParams.get('v')===new URL(requests.find(url=>url.includes('/assistant/ui.js'))).searchParams.get('v');}),'Search module uses the same resource version as its UI');
+  await page.waitForTimeout(400);
+  assert.equal(requests.some(url=>url.includes('model_int8.onnx')),false,'Lazy-loaded Search does not download ONNX model on cold load');
   assert.equal(await page.locator('.assistant-dialog').evaluate(el=>el.open),false);
-  await page.waitForFunction(()=>window.searchPrepared===true,null,{timeout:120000});
-  assert(requests.some(url=>url.includes('index.bin')),'Index downloads before opening Search');
   const before=await page.evaluate(()=>JSON.stringify(state));
-  await page.locator('.assistant-launch').click();
+  await openAssistant(page);
+  await page.waitForRequest(r=>r.url().includes('model_int8.onnx'),{timeout:30000}).catch(()=>assert(requests.some(url=>url.includes('model_int8.onnx'))));
+  assert(requests.some(url=>url.includes('knowledge.json')),'Knowledge downloads when opening Search');
+  assert(requests.some(url=>{const u=new URL(url);return u.pathname.endsWith('/assistant/search.js')&&u.searchParams.get('v')===new URL(requests.find(url=>url.includes('/assistant/ui.js'))).searchParams.get('v');}),'Search module uses the same resource version as its UI');
+  await page.waitForFunction(()=>window.searchPrepared===true,null,{timeout:120000});
+  assert(requests.some(url=>url.includes('index.bin')),'Index downloads when opening Search');
   assert.equal(await page.locator('#assistant-question').evaluate(el=>el===document.activeElement),false,'Opening does not summon keyboard');
   const ask=async(question)=>{console.log('Ask:',question);await page.locator('#assistant-question').fill(question);await page.locator('.assistant-submit').click();};
   await ask('怎样比较两个城市的太阳轨迹？');
@@ -46,8 +48,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
   assert.equal(await page.evaluate(()=>JSON.stringify(state)),before,'Asking does not alter scientific state');
   await page.screenshot({path:'/tmp/assistant-desktop.png'});
   await page.keyboard.press('Escape');assert.equal(await page.locator('.assistant-dialog').evaluate(el=>el.open),false);
-  assert.equal(await page.locator('.assistant-launch').evaluate(el=>el===document.activeElement),true);
-  await page.setViewportSize({width:390,height:844});await page.locator('.assistant-launch').click();
+  await page.setViewportSize({width:390,height:844});await openAssistant(page);
   await page.waitForFunction(()=>document.querySelector('.assistant-dialog').open);
   await page.locator('.assistant-dialog').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))));
   assert.equal(await page.locator('.assistant-dialog').evaluate(el=>el.scrollWidth>el.clientWidth+1),false);
@@ -58,7 +59,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
   assert.deepEqual(errors,[]);
   const fallback=await browser.newPage({viewport:{width:390,height:844}});
   await fallback.route('**/assistant/worker.js*',route=>route.abort());
-  await fallback.goto(base+'lab.en.html');await fallback.locator('.assistant-launch').click();
+  await fallback.goto(base+'lab.en.html');await openAssistant(fallback);
   await fallback.locator('#assistant-question').fill('unclear unfamiliar technical detail');await fallback.locator('.assistant-submit').click();
   await fallback.getByText('Only related entries are available',{exact:false}).waitFor();
   await fallback.locator('#assistant-question').fill('How do I open the Solar System?');await fallback.locator('.assistant-submit').click();
@@ -74,7 +75,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
   await fallback.close();
   const nested=await browser.newPage();
   await nested.route('**/skymotion/**',async route=>{const response=await route.fetch({url:route.request().url().replace('/skymotion/','/')});await route.fulfill({response});});
-  await nested.goto(base+'skymotion/lab.en.html');await nested.locator('.assistant-launch').click();
+  await nested.goto(base+'skymotion/lab.en.html');await openAssistant(nested);
   await nested.locator('#assistant-question').fill('compare two cities');await nested.locator('.assistant-submit').click();
   await nested.waitForFunction(id=>[...document.querySelectorAll('.assistant-turn')].at(-1)?.dataset.cardId===id,'site:EDIT-002');
   assert.match(await nested.locator('.assistant-turn').last().locator('a').getAttribute('href'),/\/skymotion\/project-guide.en.html#comparisons$/);

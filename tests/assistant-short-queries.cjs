@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.SKY_MOTION_PLAYWRIGHT||'playwright');
-const {selectDiagram}=require('./diagram-test-helpers.cjs');
+const {selectDiagram,selectViewpoint,openSheet}=require('./diagram-test-helpers.cjs');
+const {openAssistant}=require('./preferences-test-helpers.cjs');
 const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/\/?$/,'/');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader']});
@@ -9,7 +10,7 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
   page.on('request',r=>requests.push(r.url()));
   await page.goto(base+'lab.html');await page.waitForSelector('html[data-fonts-ready]');
   const original=await page.evaluate(()=>JSON.stringify(state));
-  await page.locator('.assistant-launch').click();
+  await openAssistant(page);
   for(const [question,id,words] of [
    ['太阳轨迹','site:SUN-007',['天体轨迹','时刻']],
    ['如何观察杆影长度','site:VIEW-003',['俯视日影','地面影长','竖直立杆高度']],
@@ -25,8 +26,8 @@ const base=(process.env.SKY_MOTION_TEST_URL||'http://127.0.0.1:8000/').replace(/
   assert.equal(await page.evaluate(()=>JSON.stringify(state)),original);
   await page.screenshot({path:'/tmp/assistant142-short-queries.png'});
   await page.keyboard.press('Escape');
-  await page.locator('[data-rail-section=views]').click();
-  await page.locator('.workbench-viewpoints [data-view=top]').click();await page.locator('[data-rail-section=conditions]').click();
+  await selectViewpoint(page,'top');
+  await openSheet(page,'layers');
   await page.locator('#displayMenu').evaluate(el=>el.open=true);
   await page.locator('#shadowMenu').evaluate(el=>el.open=true);
   await page.locator('#shadow').check();assert.match(await page.locator('#shadowMetric').innerText(),/m/);

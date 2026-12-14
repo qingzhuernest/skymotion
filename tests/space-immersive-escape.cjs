@@ -6,7 +6,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8997/').repla
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu', '--use-gl=angle', '--use-angle=swiftshader'],
   });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -17,17 +17,30 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8997/').repla
 
     await page.locator('#spaceImmersive').click();
     await page.waitForFunction(() => document.body.classList.contains('space-immersive'));
-    await page.locator('#sceneTools summary').click();
-    assert.equal(await page.locator('#sceneTools').evaluate((details) => details.open), true);
+    if (await page.evaluate(() => document.body.classList.contains('obs-hud-space'))) {
+      await page.evaluate(() => window.SkyObservatory?.openSheet?.('optics'));
+      assert.equal(await page.locator('.scene-tools-panel').isVisible(), true);
+      await page.evaluate(() => window.SkyObservatory?.closeSheet?.());
+      await page.waitForFunction(() => !document.getElementById('spaceDrawer')?.open);
+      assert.equal(
+        await page.locator('body').evaluate((body) => body.classList.contains('space-immersive')),
+        true,
+        'Closing optics sheet retains immersive mode',
+      );
+      assert.equal(await page.locator('#spaceImmersive').getAttribute('aria-pressed'), 'true');
+    } else {
+      await page.locator('#sceneTools summary').click();
+      assert.equal(await page.locator('#sceneTools').evaluate((details) => details.open), true);
 
-    await page.keyboard.press('Escape');
-    await page.waitForFunction(() => !document.querySelector('#sceneTools').open);
-    assert.equal(
-      await page.locator('body').evaluate((body) => body.classList.contains('space-immersive')),
-      true,
-      'Escape first closes the scene disclosure while retaining immersive mode',
-    );
-    assert.equal(await page.locator('#spaceImmersive').getAttribute('aria-pressed'), 'true');
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#sceneTools').open);
+      assert.equal(
+        await page.locator('body').evaluate((body) => body.classList.contains('space-immersive')),
+        true,
+        'Escape first closes the scene disclosure while retaining immersive mode',
+      );
+      assert.equal(await page.locator('#spaceImmersive').getAttribute('aria-pressed'), 'true');
+    }
 
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.body.classList.contains('space-immersive'));

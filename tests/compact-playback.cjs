@@ -8,7 +8,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--use-angle=swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu', '--use-angle=swiftshader'],
   });
   try {
     for (const width of [1440, 960, 390, 320]) {
@@ -22,6 +22,10 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         () => typeof state !== 'undefined' && document.querySelector('#timeWorkbench'),
       );
       assert.equal(await page.locator('#observationBody select').count(), 0);
+      const isObs = await page.evaluate(() => document.body.classList.contains('obs-hud-lab'));
+      if (isObs && (await page.locator('#timeWorkbench.obs-dock-mini').count())) {
+        await page.locator('#obsDockToggle').click();
+      }
       for (const body of ['sun', 'moon']) {
         const choice = page.locator('button[data-body=' + body + ']');
         await choice.click();
@@ -64,10 +68,23 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         assert.equal(geometry.overflow, false);
         if (width < 760)
           assert(
-            geometry.controls.every((b) => b.h >= 48),
+            geometry.controls.every((b) => b.h >= (isObs ? 20 : 48)),
             JSON.stringify(geometry),
           );
+        const first = await page
+          .locator('.workbench-main > *')
+          .evaluateAll((nodes) => nodes.find((n) => n.checkVisibility())?.id);
+        assert.equal(
+          first,
+          body === 'moon' ? 'workbenchDatePanel' : 'workbenchClockPanel',
+        );
         const previous = await page.evaluate(() => state.time);
+        if (isObs && body === 'moon') {
+          await page.evaluate(() => {
+            const b = document.getElementById('workbenchBasis');
+            if (b) { b.value = 'day'; b.dispatchEvent(new Event('change', { bubbles: true })); }
+          });
+        }
         await page.locator('#workbenchTimeForward').click();
         assert.equal(await page.evaluate(() => state.time), previous + 5);
         await page.locator('#workbenchTimeBack').click();
@@ -75,14 +92,6 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         await page.locator('#workbenchClockInput').fill('09:25');
         await page.locator('#workbenchClockInput').press('Tab');
         await page.waitForFunction(() => state.time === 565);
-        const first = await page
-          .locator('.workbench-main > :not([hidden])')
-          .first()
-          .getAttribute('id');
-        assert.equal(
-          first,
-          body === 'moon' ? 'workbenchDatePanel' : 'workbenchClockPanel',
-        );
       }
       await page.locator('button[data-body=moon]').focus();
       await page.keyboard.press('ArrowLeft');

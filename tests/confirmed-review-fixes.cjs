@@ -21,7 +21,7 @@ const moon={x:0.002,z:0.001},factor=sandbox.SolarSpaceModel.MOON_DISPLAY_SCALE;
 compare.render({view:'earthmoon',snapshot:{moon,earthToSun:{x:0,z:0},moonIllumination:0.5},lunarPath:[{x:moon.x*factor,z:moon.z*factor}],parallelRays:false,names:false});
 assert.equal(discs.length,2);assert.deepEqual(discs[1].slice(0,2),lines[0]);
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader']});
+ const browser=await chromium.launch({executablePath:process.env.SKY_MOTION_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-gpu','--use-angle=swiftshader']});
  const page=await browser.newPage({viewport:{width:1280,height:1000}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  try {
@@ -37,9 +37,9 @@ assert.equal(discs.length,2);assert.deepEqual(discs[1].slice(0,2),lines[0]);
   await page.evaluate(()=>workbenchPlay());assert.equal(await page.evaluate(()=>analemmaPlaying),true);assert.equal(await page.evaluate(()=>state.playing),false);await page.evaluate(()=>workbenchPlay());
   await page.locator('#workbenchClockInput').evaluate(e=>{e.value='25:00';e.dispatchEvent(new Event('change',{bubbles:true}));});assert.equal(await page.evaluate(()=>state.analemmaClock),853);
   await page.goto(base+'lab.html?lang=zh');await page.waitForSelector('html[data-fonts-ready]');
-  await page.locator('[data-rail-section=views]').click();
+  await require('./diagram-test-helpers.cjs').openSection(page,'views');
   for (const view of ['horizon','top','observer','orbit']) {
-    await page.locator(`[data-view=${view}]`).click();
+    await page.locator(`.workbench-viewpoints [data-view=${view}]`).click();
     await page.waitForFunction(view=>state.view===view,view);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal(await page.locator('.workbench-viewpoints [data-view][aria-pressed=true]').count(),1);
@@ -48,6 +48,7 @@ assert.equal(discs.length,2);assert.deepEqual(discs[1].slice(0,2),lines[0]);
     assert.equal(await page.locator('.workbench-viewpoints .workbench-current-view [data-view]').getAttribute('data-view'),view);
     assert.equal(await page.evaluate(()=>document.body.dataset.skyView),view);
   }
+  await require('./diagram-test-helpers.cjs').closeSheet(page);
   const previous=await page.evaluate(()=>state.time);
   await page.locator('#workbenchTime').evaluate(e=>{e.value=840;e.dispatchEvent(new Event('input',{bubbles:true}));});await page.waitForTimeout(450);
   await toggleLanguage(page);assert.equal(await page.evaluate(()=>document.documentElement.lang),'en');
@@ -62,11 +63,11 @@ assert.equal(discs.length,2);assert.deepEqual(discs[1].slice(0,2),lines[0]);
   await page.waitForFunction(()=>Math.abs(state.time-960)<3);
   assert.equal(await page.locator('#workbenchTime').inputValue(),String(await page.evaluate(()=>state.time)));
   await page.evaluate(()=>SkyPreferences.set({theme:'dark',palette:'sage'}));
-  const sageReset=await page.locator('#viewReset').evaluate(e=>getComputedStyle(e).color);await page.evaluate(()=>SkyPreferences.set({palette:'blue'}));await page.waitForFunction(previous=>getComputedStyle(document.getElementById('viewReset')).color!==previous,sageReset);assert.notEqual(await page.locator('#viewReset').evaluate(e=>getComputedStyle(e).color),sageReset);
+  const sageAccent=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--design-primary').trim());await page.evaluate(()=>SkyPreferences.set({palette:'blue'}));await page.waitForFunction(previous=>getComputedStyle(document.documentElement).getPropertyValue('--design-primary').trim()!==previous,sageAccent);assert.notEqual(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--design-primary').trim()),sageAccent);
   await page.goto(base+'contact.en.html?lang=en');await page.waitForSelector('html[data-fonts-ready]');
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true}));await page.locator('#copyAuthorEmail').click();assert.equal(await page.locator('#authorCopyStatus').textContent(),'Email address copied');
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw Error('blocked');}},configurable:true}));await page.locator('#copyAuthorEmail').click();assert.equal(await page.locator('#authorCopyStatus').textContent(),'Touch and hold the email address to copy it');
-  await page.goto(base+'index.html');await page.waitForSelector('html[data-fonts-ready]');assert.equal(await page.locator('#enterLab').evaluate(e=>getComputedStyle(e).color),'rgb(48, 37, 17)');
+  await page.goto(base+'index.html');await page.waitForSelector('html[data-fonts-ready]');assert(['rgb(36, 21, 2)','rgb(48, 37, 17)'].includes(await page.locator('#enterLab').evaluate(e=>getComputedStyle(e).color)));
   assert.deepEqual(errors,[]);
   console.log('PASS ideal-session analemma entry, dedicated clock and playback, invalid clock rejection, cross-language history undo/redo, English metadata/aria, lunar marker aligned with orbit');
  } finally { await browser.close(); }

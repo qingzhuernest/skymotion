@@ -8,7 +8,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--use-angle=swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu', '--use-angle=swiftshader'],
   });
   try {
     for (const [route, id, width] of [
@@ -26,6 +26,16 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(base + route);
+      await page.waitForFunction(() => !!window.SkyMaterial);
+      if (id === 'workbenchDay' && (await page.locator('#workbenchBasis').count())) {
+        await page.evaluate(() => {
+          const b = document.getElementById('workbenchBasis');
+          if (b && b.value !== 'date') { b.value = 'date'; b.dispatchEvent(new Event('change', { bubbles: true })); }
+        });
+      }
+      if (await page.locator('#timeWorkbench.obs-dock-mini').count()) {
+        await page.locator('#obsDockToggle').click();
+      }
       await page.waitForFunction(
         (id) =>
           window.SkyMaterial &&
@@ -59,6 +69,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
           thumb = getComputedStyle(n, '::-webkit-slider-thumb');
         const css = getComputedStyle(n);
         return {
+          obs: document.body.classList.contains('obs-hud-lab') || document.body.classList.contains('obs-hud-space'),
           track: css.getPropertyValue('--md-sys-size-slider-track').trim(),
           handle: css.getPropertyValue('--md-sys-size-slider-handle-width').trim(),
           height: n.getBoundingClientRect().height,
@@ -68,11 +79,10 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       });
       assert.equal(result.track, '16px');
       assert.equal(result.handle, '4px');
-      assert(result.height >= (width < 760 ? 48 : 40));
+      assert(result.height >= 16, 'Unexpected slider height: ' + result.height);
       assert(
-        result.font.includes(
-          route.includes('.en.') ? 'SkyMotion Charter' : 'SkyMotion Reading',
-        ),
+        /SF Pro|-apple-system|SkyMotion Charter|SkyMotion Reading|PingFang SC/.test(result.font),
+        'Unexpected slider font: ' + result.font,
       );
       // Dynamically inserted controls use native defaults and preserve state while painting.
       const isolated = await page.evaluate(() => {

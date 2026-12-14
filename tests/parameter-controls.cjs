@@ -7,6 +7,7 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
     args: [
       '--no-sandbox',
+      '--disable-gpu',
       '--use-gl=angle',
       '--use-angle=swiftshader',
       '--enable-unsafe-swiftshader',
@@ -31,8 +32,16 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
         await page.goto(base + path, { waitUntil: 'domcontentloaded', timeout: 90000 });
         await page.waitForTimeout(path === 'space/' ? 1500 : 350);
         const rows = await page.evaluate(() => {
-          const drawer = document.querySelector('#uiParameterDrawer');
-          if (drawer && !drawer.open && matchMedia('(max-width:760px)').matches) drawer.showModal();
+          if (document.body.classList.contains('obs-hud-sundial') && window.SkyObservatory?.openSheet) {
+            window.SkyObservatory.openSheet('device');
+          } else if (document.body.classList.contains('obs-hud-lab') && window.SkyObservatory?.openSheet) {
+            window.SkyObservatory.openSheet('layers');
+          } else if (document.body.classList.contains('obs-hud-space') && window.SkyObservatory?.openSheet) {
+            window.SkyObservatory.openSheet('optics');
+          } else {
+            const drawer = document.querySelector('#uiParameterDrawer');
+            if (drawer && !drawer.open && matchMedia('(max-width:760px)').matches) drawer.showModal();
+          }
           document
             .querySelectorAll('.ui-parameters details,.side details')
             .forEach((d) => (d.open = true));
@@ -45,6 +54,7 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
           await Promise.all(animations.map(a => a.finished.catch(() => {})));
         });
         const result = await page.evaluate(() => {
+          const isObs = document.body.classList.contains('obs-hud-lab') || document.body.classList.contains('obs-hud-space') || document.body.classList.contains('obs-hud-sundial');
           const visible = (e) =>
             e.getBoundingClientRect().width > 0 && getComputedStyle(e).visibility !== 'hidden';
           const labels = [
@@ -58,11 +68,13 @@ const { chromium } = require(process.env.SKY_MOTION_PLAYWRIGHT || 'playwright');
             const r = row.getBoundingClientRect(),
               i = input.getBoundingClientRect();
             const end = r.right - parseFloat(getComputedStyle(row).paddingRight);
-            // MD3 uses a 52×32 visual switch within a minimum 48px action row.
-            return Math.abs(i.width - 52) > 1 ||
-              Math.abs(i.height - 32) > 1 ||
-              Math.abs(end - i.right) > 1 ||
-              r.height < 48
+            const bad = isObs
+              ? i.width < 14 || i.height < 14 || r.height < 24 || i.right > r.right + 2
+              : Math.abs(i.width - 52) > 1 ||
+                Math.abs(i.height - 32) > 1 ||
+                Math.abs(end - i.right) > 1 ||
+                r.height < 48;
+            return bad
               ? [
                   {
                     id: input.id,

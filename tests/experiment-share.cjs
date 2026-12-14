@@ -5,8 +5,9 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
 (async () => {
   const browser = await chromium.launch({
     executablePath: process.env.SKY_MOTION_CHROMIUM || '/usr/bin/chromium',
-    args: ['--no-sandbox', '--use-angle=swiftshader'],
+    args: ['--no-sandbox', '--disable-gpu', '--use-angle=swiftshader'],
   });
+  const { openSection } = require('./diagram-test-helpers.cjs');
   const errors = [];
   async function page(context) {
     const p = await context.newPage();
@@ -32,7 +33,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
     await teacher.goto(base + 'lab.html', { waitUntil: 'domcontentloaded' });
     await teacher.waitForFunction(() => !!window.SkyLabExperiment && !!window.SkyExperimentShare);
     // The single share action is available without entering customization.
-    await teacher.locator('[data-rail-section=views]').click();
+    await openSection(teacher, 'views');
     await teacher.locator('.workbench-layout-section > summary').click();
     assert(await teacher.locator('.workspace-share-button').isVisible());
     assert.equal(await teacher.evaluate(() => SkyCustomization.active), false);
@@ -63,6 +64,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
       });
     });
     const expected = await read(teacher);
+    await openSection(teacher, 'views');
     await teacher.evaluate(() => SkyWorkbenchMenu.openLayout());
     await teacher.locator('.workspace-share-button').click();
     await teacher.waitForFunction(() => !!window.copiedShare);
@@ -109,6 +111,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         configurable: true,
       }),
     );
+    await openSection(student, 'views');
     await student.evaluate(() => SkyWorkbenchMenu.openLayout());
     await student.locator('.workspace-share-button').click();
     await student.locator('.workspace-share-link').waitFor({ state: 'visible' });
@@ -171,7 +174,7 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
     }, link);
     assert.deepEqual(rollback, { ok: false, unchanged: true });
     // Untrusted data: invalid version, calendar/coordinates/layout, truncation and zip bomb.
-    assert(
+    assert.deepEqual(
       await student.evaluate(async () => {
         const before = JSON.stringify(SkyLabExperiment.snapshot());
         const experiment = SkyLabExperiment.captureComplete('moon');
@@ -216,14 +219,15 @@ const base = (process.env.SKY_MOTION_TEST_URL || 'http://127.0.0.1:8000/').repla
         const raw = await SkyExperimentShare.encode(minimal);
         const roundtrip = await SkyExperimentShare.decode(raw);
         window.CompressionStream = compression;
-        return (
-          !bad &&
-          before === JSON.stringify(SkyLabExperiment.snapshot()) &&
-          rejected === 4 &&
-          raw.startsWith('1j.') &&
-          roundtrip.experiment.body === 'moon'
-        );
+        return {
+          bad: Boolean(bad),
+          unchanged: before === JSON.stringify(SkyLabExperiment.snapshot()),
+          rejected,
+          rawJson: raw.startsWith('1j.'),
+          body: roundtrip.experiment.body,
+        };
       }),
+      { bad: false, unchanged: true, rejected: 4, rawJson: true, body: 'moon' },
     );
     await student.goto(link, { waitUntil: 'domcontentloaded' });
     await student.waitForFunction(() => state.body === 'sun' && state.date === '2024-02-29');
