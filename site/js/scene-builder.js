@@ -1,6 +1,6 @@
 /** A local-ground construction lesson. Geometry shares the current observer and clock. */
 (() => {
-  if (!['diagrams', 'lab'].includes(document.body.dataset.page) || !uiWorkspace) return;
+  if (document.body.dataset.page !== 'diagrams' || !uiWorkspace) return;
   const strings = {
     title: ['搭建自己的实验', 'Build your experiment'],
     intro: [
@@ -13,7 +13,7 @@
     circle: ['参考圈', 'Circle'],
     marker: ['标记点', 'Marker'],
     add: ['添加物体', 'Add objects'],
-    count: ['杆的数量', 'Number of rods'],
+    count: ['一次添加数量', 'Objects per placement'],
     objects: ['场景物体', 'Scene objects'],
     props: ['物体属性', 'Object properties'],
     name: ['名称', 'Name'],
@@ -53,8 +53,8 @@
       'Click the ground to place; Enter places at the center, Esc cancels.',
     ],
     hintEdit: [
-      '点击物体选中，拖动底座移动；空白处取消选择。',
-      'Select an object, then drag its base to move. Click empty ground to deselect.',
+      '点击物体选中，拖动底座移动；拖动空白处旋转，滚轮缩放。',
+      'Select an object and drag its base; drag empty ground to orbit and use the wheel to zoom.',
     ],
     hintObserve: [
       '拖动画面改变方向；选择“搭建”编辑物体。',
@@ -77,8 +77,8 @@
     west: ['西', 'W'],
     scale: ['地面 12 × 12 m · 杆竖直', 'Ground 12 × 12 m · Upright rods'],
     model: [
-      '参考圈与标记不遮光；不模拟物体之间的遮挡。',
-      'Circles and markers are references; mutual object occlusion is not modeled.',
+      '杆与球按当前方向投影；圈、平面、刻度盘为参照，不模拟物体互相遮挡。',
+      'Rods and spheres cast geometric shadows; circles, planes and dials are references. Mutual occlusion is not modeled.',
     ],
     locked: ['位置已锁定', 'Position locked'],
     empty: ['还没有物体，从上方添加一个。', 'No objects yet. Add one above.'],
@@ -92,8 +92,6 @@
     pair: ['双杆测影', 'Two rods'],
     ring: ['圆周四杆', 'Four rods on a circle'],
     emptyScene: ['空白地面', 'Empty ground'],
-  };
-  Object.assign(strings, {
     sphere: ['球', 'Sphere'],
     planeObject: ['参考平面', 'Plane'],
     dial: ['角度刻度盘', 'Angle dial'],
@@ -154,26 +152,20 @@
       'Station readings use its coordinates; its ground position is illustrative.',
     ],
     clearRecords: ['清除测量与轨迹', 'Clear measurements and trails'],
-  });
-  strings.restored = [
-    '已恢复此设备保存的方案。可在“示例”中选择“空白地面”重新开始，或点选物体后删除。',
-    'Restored this device’s saved scene. Choose Empty ground under Examples to start over, or select an object and delete it.',
-  ];
-  strings.hintEdit = [
-    '点击物体选中，拖动底座移动；拖动空白处旋转，滚轮缩放。',
-    'Select an object and drag its base; drag empty ground to orbit and use the wheel to zoom.',
-  ];
-  strings.invalidReference = [
-    '对照条件无效，已保留物体并移除该对照。',
-    'Invalid reference conditions; objects were kept and the reference removed.',
-  ];
-  strings.count = ['一次添加数量', 'Objects per placement'];
-  strings.model = [
-    '杆与球按当前方向投影；圈、平面、刻度盘为参照，不模拟物体互相遮挡。',
-    'Rods and spheres cast geometric shadows; circles, planes and dials are references. Mutual occlusion is not modeled.',
-  ];
+    restored: [
+      '已恢复此设备保存的方案。可在“示例”中选择“空白地面”重新开始，或点选物体后删除。',
+      'Restored this device’s saved scene. Choose Empty ground under Examples to start over, or select an object and delete it.',
+    ],
+    invalidReference: [
+      '对照条件无效，已保留物体并移除该对照。',
+      'Invalid reference conditions; objects were kept and the reference removed.',
+    ],
+  };
   const en = () => document.documentElement.lang === 'en';
   const t = (k) => strings[k][en() ? 1 : 0];
+  const setText = (el, text) => {
+    if (el && el.textContent !== text) el.textContent = text;
+  };
   const clone = (v) => JSON.parse(JSON.stringify(v));
   const node = (tag, cls, parent) => {
     const n = document.createElement(tag);
@@ -1725,7 +1717,7 @@
       ])
         write(t(key), project(x, z), colors.muted, 12);
       if (!paintingReference)
-        lightText.textContent = `${t(state.body)} · ${t('alt')} ${light.alt.toFixed(1)}°`;
+        setText(lightText, `${t(state.body)} · ${t('alt')} ${light.alt.toFixed(1)}°`);
       const o = current();
       if (!paintingReference && o?.kind === 'observer') {
         const utc = instantUTC(),
@@ -1744,13 +1736,21 @@
           hz = ideal
             ? { altitude: ideal.alt, azimuth: ideal.az }
             : Astronomy.Horizon(utc, observer, eq.ra, eq.dec);
-        shadowText.textContent = `${o.lat.toFixed(1)}° / ${o.lon.toFixed(1)}° · ${t('alt')} ${hz.altitude.toFixed(2)}° · ${hz.azimuth.toFixed(2)}°`;
-      } else if (!paintingReference)
-        shadowText.textContent = !lit
-          ? t('night')
-          : o?.kind === 'rod'
-            ? `${t('shadow')} ${shadowLength(o, light).toFixed(2)} m${shadowLength(o, light) > 6 ? ' · ' + t('outside') : ''}`
-            : '';
+        setText(
+          shadowText,
+          `${o.lat.toFixed(1)}° / ${o.lon.toFixed(1)}° · ${t('alt')} ${hz.altitude.toFixed(2)}° · ${hz.azimuth.toFixed(2)}°`,
+        );
+      } else if (!paintingReference) {
+        const len = lit && o?.kind === 'rod' ? shadowLength(o, light) : 0;
+        setText(
+          shadowText,
+          !lit
+            ? t('night')
+            : o?.kind === 'rod'
+              ? `${t('shadow')} ${len.toFixed(2)} m${len > 6 ? ' · ' + t('outside') : ''}`
+              : '',
+        );
+      }
     } finally {
       drawing = false;
     }

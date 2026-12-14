@@ -193,6 +193,19 @@
     return { hud, leftZone, centerZone, rightZone };
   }
 
+  function createHudPill({ id, trigger, title, html, className = 'obs-hud-pill', i18nSkip = false, parent } = {}) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    if (id) btn.id = id;
+    btn.className = className;
+    if (trigger) btn.dataset.sheetTrigger = trigger;
+    if (i18nSkip) btn.dataset.i18nSkip = '';
+    if (title) btn.title = title;
+    if (html) btn.innerHTML = html;
+    if (parent) parent.append(btn);
+    return btn;
+  }
+
   function bindSheetDismiss({ surface, isOpen, isFloated, onClose, ignoreDialogSelector }) {
     surface?.addEventListener('pointerdown', () => {
       if (isOpen() && !isFloated()) onClose();
@@ -498,13 +511,12 @@
     leftZone.append(navTrigger);
 
     // Intent 1: Location & Date Pill
-    const locTrigger = document.createElement('button');
-    locTrigger.type = 'button';
-    locTrigger.className = 'obs-hud-pill';
-    locTrigger.dataset.sheetTrigger = 'location';
-    locTrigger.title = tr('地点与日期', 'Location & Date');
-    locTrigger.innerHTML = `<span id="obsLocText">${tr('北京', 'Beijing')}</span>${ICONS.chevDown}`;
-    leftZone.append(locTrigger);
+    const locTrigger = createHudPill({
+      trigger: 'location',
+      title: tr('地点与日期', 'Location & Date'),
+      html: `<span id="obsLocText">${tr('北京', 'Beijing')}</span>${ICONS.chevDown}`,
+      parent: leftZone,
+    });
 
     // Center: Sun/Moon + 4 Sky Perspectives + Views & Multi-pane Popover
     const bodySwitch = document.getElementById('observationBody');
@@ -545,31 +557,29 @@
     }
 
     // Intent 2: All Diagrams & Multi-Pane Trigger
-    const viewsTrigger = document.createElement('button');
-    viewsTrigger.type = 'button';
-    viewsTrigger.className = 'obs-hud-pill';
-    viewsTrigger.dataset.sheetTrigger = 'views';
-    viewsTrigger.dataset.i18nSkip = '';
-    viewsTrigger.title = tr('全部图解与多图组合', 'All views & multi-pane');
-    viewsTrigger.innerHTML = `${ICONS.grid}<span>${tr('图解', 'Views')}</span>${ICONS.chevDown}`;
-    centerZone.append(viewsTrigger);
+    const viewsTrigger = createHudPill({
+      trigger: 'views',
+      i18nSkip: true,
+      title: tr('全部图解与多图组合', 'All views & multi-pane'),
+      html: `${ICONS.grid}<span>${tr('图解', 'Views')}</span>${ICONS.chevDown}`,
+      parent: centerZone,
+    });
 
     // Right: Live Altitude Chip + Display/Layers Trigger + Annotate
-    const teleTrigger = document.createElement('button');
-    teleTrigger.type = 'button';
-    teleTrigger.className = 'obs-hud-pill obs-hud-telemetry';
-    teleTrigger.dataset.sheetTrigger = 'telemetry';
-    teleTrigger.title = tr('实时遥测与说明', 'Live telemetry & notes');
-    teleTrigger.innerHTML = `<strong id="obsTeleAlt">73.5°</strong>`;
-    rightZone.append(teleTrigger);
+    const teleTrigger = createHudPill({
+      trigger: 'telemetry',
+      className: 'obs-hud-pill obs-hud-telemetry',
+      title: tr('实时遥测与说明', 'Live telemetry & notes'),
+      html: `<strong id="obsTeleAlt">73.5°</strong>`,
+      parent: rightZone,
+    });
 
-    const layersTrigger = document.createElement('button');
-    layersTrigger.type = 'button';
-    layersTrigger.className = 'obs-hud-pill';
-    layersTrigger.dataset.sheetTrigger = 'layers';
-    layersTrigger.title = tr('日影、影迹与显示图层', 'Shadow trace & display layers');
-    layersTrigger.innerHTML = `${ICONS.layers}<span>${tr('显示', 'Layers')}</span>${ICONS.chevDown}`;
-    rightZone.append(layersTrigger);
+    const layersTrigger = createHudPill({
+      trigger: 'layers',
+      title: tr('日影、影迹与显示图层', 'Shadow trace & display layers'),
+      html: `${ICONS.layers}<span>${tr('显示', 'Layers')}</span>${ICONS.chevDown}`,
+      parent: rightZone,
+    });
 
     adoptAnnotateButton(rightZone);
     hud.append(leftZone, centerZone, rightZone);
@@ -1194,13 +1204,12 @@
     const navTrigger = createNavPopoverTrigger(() => closeSheet());
     leftZone.append(navTrigger);
 
-    const locTrigger = document.createElement('button');
-    locTrigger.type = 'button';
-    locTrigger.className = 'obs-hud-pill';
-    locTrigger.dataset.sheetTrigger = 'location';
-    locTrigger.title = tr('观测地点', 'Location');
-    locTrigger.innerHTML = `<span id="obsLocText">${tr('北京', 'Beijing')}</span>${ICONS.chevDown}`;
-    leftZone.append(locTrigger);
+    const locTrigger = createHudPill({
+      trigger: 'location',
+      title: tr('观测地点', 'Location'),
+      html: `<span id="obsLocText">${tr('北京', 'Beijing')}</span>${ICONS.chevDown}`,
+      parent: leftZone,
+    });
 
     const dialTypes = document.querySelector('.ui-sundial-types');
     const dialViews = document.querySelector('.sundial-view-controls');
@@ -1213,21 +1222,20 @@
       centerZone.append(dialViews);
     }
 
-    const teleTrigger = document.createElement('button');
-    teleTrigger.type = 'button';
-    teleTrigger.className = 'obs-hud-pill obs-hud-telemetry';
-    teleTrigger.dataset.sheetTrigger = 'telemetry';
-    teleTrigger.title = tr('钟表时对照与制作原理', 'Clock comparison & notes');
-    teleTrigger.innerHTML = `<strong id="obsSundialRead">12:00</strong>`;
-    rightZone.append(teleTrigger);
+    const teleTrigger = createHudPill({
+      trigger: 'telemetry',
+      className: 'obs-hud-pill obs-hud-telemetry',
+      title: tr('钟表时对照与制作原理', 'Clock comparison & notes'),
+      html: `<strong id="obsSundialRead">12:00</strong>`,
+      parent: rightZone,
+    });
 
-    const deviceTrigger = document.createElement('button');
-    deviceTrigger.type = 'button';
-    deviceTrigger.className = 'obs-hud-pill';
-    deviceTrigger.dataset.sheetTrigger = 'device';
-    deviceTrigger.title = tr('装置参数与晷针长度', 'Device parameters');
-    deviceTrigger.innerHTML = `${ICONS.layers}<span>${tr('装置', 'Dial')}</span>${ICONS.chevDown}`;
-    rightZone.append(deviceTrigger);
+    const deviceTrigger = createHudPill({
+      trigger: 'device',
+      title: tr('装置参数与晷针长度', 'Device parameters'),
+      html: `${ICONS.layers}<span>${tr('装置', 'Dial')}</span>${ICONS.chevDown}`,
+      parent: rightZone,
+    });
 
     hud.append(leftZone, centerZone, rightZone);
     document.body.append(hud);
@@ -1466,19 +1474,16 @@
     side.prepend(sheetHeader, bodiesPane, opticsPane);
 
     const actions = viewbar.querySelector('.head-actions') || viewbar;
-    const bodiesTrigger = document.createElement('button');
-    bodiesTrigger.type = 'button';
-    bodiesTrigger.id = 'obsSpaceTabBodies';
-    bodiesTrigger.className = 'obs-hud-pill';
-    bodiesTrigger.title = tr('天体与播放设置', 'Bodies & Playback');
-    bodiesTrigger.innerHTML = `${ICONS.planet}<span id="obsSpaceBodyLbl">${tr('天体', 'Bodies')}</span>${ICONS.chevDown}`;
-
-    const opticsTrigger = document.createElement('button');
-    opticsTrigger.type = 'button';
-    opticsTrigger.id = 'obsSpaceTabOptics';
-    opticsTrigger.className = 'obs-hud-pill';
-    opticsTrigger.title = tr('视角与深空图层', 'Camera & Deep Sky');
-    opticsTrigger.innerHTML = `${ICONS.layers}<span id="obsSpaceOpticsLbl">${tr('视角', 'Camera')}</span>${ICONS.chevDown}`;
+    const bodiesTrigger = createHudPill({
+      id: 'obsSpaceTabBodies',
+      title: tr('天体与播放设置', 'Bodies & Playback'),
+      html: `${ICONS.planet}<span id="obsSpaceBodyLbl">${tr('天体', 'Bodies')}</span>${ICONS.chevDown}`,
+    });
+    const opticsTrigger = createHudPill({
+      id: 'obsSpaceTabOptics',
+      title: tr('视角与深空图层', 'Camera & Deep Sky'),
+      html: `${ICONS.layers}<span id="obsSpaceOpticsLbl">${tr('视角', 'Camera')}</span>${ICONS.chevDown}`,
+    });
 
     actions.prepend(bodiesTrigger, opticsTrigger);
 
