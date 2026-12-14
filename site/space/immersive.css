@@ -1,3 +1,4 @@
+@layer components {
 /* One canvas and one timeline; immersive observation changes layout only. */
 body[data-page='space'] .viewbar .head-actions {
   display: flex;
@@ -139,4 +140,5 @@ body[data-page='space'].space-immersive :is(a, button, input, select):focus-visi
   body[data-page='space']:not(.space-immersive) .viewbar {
     padding-right: 172px;
   }
+}
 }

@@ -1,3 +1,4 @@
+@layer components {
 /* Use the existing parameter rail, visual cell and bottom workbench. */
 .lunar-controls-host,
 .lunar-timeline-host {
@@ -12,13 +13,13 @@ body.lunar-orbit-active
   > :not(.lunar-controls-host):not(.motion-menu-header),
 .ui-lunar-orbit .ui-timeline-host > :not(.lunar-timeline-host),
 .ui-lunar-orbit .ui-linked-toggle {
-  display: none !important;
+  display: none;
 }
 .ui-lunar-orbit .ui-plot {
   min-height: 0;
   position: relative;
   overflow: hidden;
-  padding: 0 !important;
+  padding: 0;
 }
 #lunarOrbitPanel {
   position: absolute;
@@ -28,7 +29,7 @@ body.lunar-orbit-active
   background: var(--design-paper);
 }
 #lunarOrbitPanel[hidden] {
-  display: none !important;
+  display: none;
 }
 #lunarOrbitPanel iframe {
   width: 100%;
@@ -99,7 +100,7 @@ body.lunar-orbit-active
 
 /* Prepare the first frame without covering the currently selected diagram. */
 #lunarOrbitPanel[data-preparing][hidden] {
-  display: block !important;
+  display: block;
   visibility: hidden;
   pointer-events: none;
 }
@@ -152,4 +153,5 @@ body[data-page="diagrams"] .ui-plot {
 .lunar-load-notice button:focus-visible {
   outline: 2px solid var(--md-sys-color-focus, var(--design-primary));
   outline-offset: 3px;
+}
 }

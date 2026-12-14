@@ -1,3 +1,4 @@
+@layer components {
 /* A native teaching view: explanations stay in the original left parameter rail. */
 .solar-study-controls {
   padding: 16px 14px;
@@ -337,4 +338,5 @@
   .solar-study-panel[data-mode='time'] td[data-label]::before {
     content: attr(data-label) ' ';
   }
+}
 }

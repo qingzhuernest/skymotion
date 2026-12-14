@@ -1,3 +1,4 @@
+@layer components {
 /* Unified object workbench: native paper controls around the scientific plot. */
 .dt-host {
   position: relative;
@@ -697,11 +698,15 @@ body .dt-panel[data-collapsed='true'] {
   }
   .dt-list {
     flex: 0 1 auto;
+    max-height: clamp(44px, 16dvh, 150px);
+    min-height: var(--md-sys-size-target, 40px);
   }
   .dt-inspector {
     overflow: auto;
     overscroll-behavior: contain;
     padding: 16px 12px;
+    flex: 1 0 120px;
+    min-height: 100px;
   }
 }
 @media (max-width: 760px) {
@@ -713,6 +718,9 @@ body .dt-panel[data-collapsed='true'] {
     width: auto !important;
     max-height: 58dvh;
     border-radius: var(--design-radius-surface);
+  }
+  body .dt-panel[data-collapsed='true'] {
+    bottom: 12px !important;
   }
   .dt-head {
     padding-top: 8px;
@@ -767,25 +775,6 @@ body .dt-panel[data-collapsed='true'] {
     max-height: calc(100dvh - 24px);
   }
 }
-@media (pointer: coarse), (max-width: 760px) {
-  body .dt-panel button,
-  body .diagram-tool-launch {
-    min-height: var(--md-sys-size-target, 40px);
-    min-width: var(--md-sys-size-target, 40px);
-  }
-  .dt-toggle {
-    width: var(--md-sys-size-target, 40px);
-    min-height: var(--md-sys-size-target, 40px);
-  }
-  body
-    .dt-panel
-    input:not([type='checkbox']):not([type='file']):not([type='range']):not(
-      [type='radio']
-    ),
-  body .dt-panel select {
-    min-height: var(--md-sys-size-target, 40px);
-  }
-}
 
 /* All plot-overlay actions share the established dark canvas control palette.
    Light menus and timeline playback retain their existing roles. */
@@ -826,6 +815,10 @@ body[data-page='space'] #reset.stage-reset {
   font-family: var(--design-font);
   font-weight: 400;
   line-height: 1.5;
+  width: var(--md-sys-size-target, 40px);
+  min-width: var(--md-sys-size-target, 40px);
+  padding: 8px;
+  font-size: calc(18px * var(--ui-font-scale, 1));
 }
 @media (hover: hover) and (pointer: fine) {
   body .dt-host .diagram-tool-launch:hover,
@@ -842,30 +835,6 @@ body[data-page='space'] #reset.stage-reset:focus-visible {
   outline: 2px solid var(--design-canvas-action-ink);
   outline-offset: 3px;
 }
-body.customization-active[data-page='lab'] #stage :is(.diagram-tool-launch, #viewReset) {
-  right: 12px;
-  min-width: 104px;
-}
-body.customization-active[data-page='lab'] #stage #viewReset {
-  bottom: 12px;
-}
-body[data-page='space'] #reset.stage-reset {
-  width: var(--md-sys-size-target, 40px);
-  min-width: var(--md-sys-size-target, 40px);
-  padding: 8px;
-  font-size: calc(18px * var(--ui-font-scale, 1));
-}
-@media (pointer: coarse), (max-width: 760px) {
-  body .dt-host .diagram-tool-launch,
-  body .ui-plot #viewReset,
-  body[data-page='space'] #reset.stage-reset {
-    min-height: var(--md-sys-size-target, 40px);
-  }
-  body[data-page='space'] #reset.stage-reset {
-    width: var(--md-sys-size-target, 40px);
-    min-width: var(--md-sys-size-target, 40px);
-  }
-}
 
 body[data-page='space'] .stage-hint {
   right: 64px;
@@ -881,32 +850,13 @@ body .dt-panel .dt-head :is(button, .dt-collapse) {
 body.customization-active .dt-host .label {
   touch-action: none;
 }
-@media (max-width: 760px) {
-  body .dt-panel[data-collapsed='true'] {
-    bottom: 12px !important;
-  }
-}
-
-@media (min-width: 1000px) and (min-height: 650px) {
-  .dt-list {
-    max-height: clamp(44px, 16dvh, 150px);
-    min-height: var(--md-sys-size-target, 40px);
-  }
-  .dt-inspector {
-    flex: 1 0 120px;
-    min-height: 100px;
-  }
-}
 
 .dt-scroll,
 .dt-inspector,
 .dt-list {
   overflow-anchor: none;
 }
-.dt-panel[data-placing='true'] > .dt-hint {
-  display: block;
-}
-
+.dt-panel[data-placing='true'] > .dt-hint,
 .dt-panel[data-limit='true'] > .dt-hint {
   display: block;
 }
@@ -917,7 +867,42 @@ body[data-page='space'] .side.dt-rail-active {
   overflow: hidden;
 }
 
+body .dt-panel > .dt-status {
+  margin: 0;
+  padding: 8px 10px;
+  max-height: 58px;
+  overflow: auto;
+  flex: none;
+}
+
 @media (pointer: coarse), (max-width: 760px) {
+  body .dt-panel button,
+  body .diagram-tool-launch,
+  body .dt-host .diagram-tool-launch,
+  body .ui-plot #viewReset,
+  body[data-page='space'] #reset.stage-reset {
+    min-height: var(--md-sys-size-target, 40px);
+  }
+  body .dt-panel button,
+  body .diagram-tool-launch {
+    min-width: var(--md-sys-size-target, 40px);
+  }
+  body[data-page='space'] #reset.stage-reset {
+    width: var(--md-sys-size-target, 40px);
+    min-width: var(--md-sys-size-target, 40px);
+  }
+  .dt-toggle {
+    width: var(--md-sys-size-target, 40px);
+    min-height: var(--md-sys-size-target, 40px);
+  }
+  body
+    .dt-panel
+    input:not([type='checkbox']):not([type='file']):not([type='range']):not(
+      [type='radio']
+    ),
+  body .dt-panel select {
+    min-height: var(--md-sys-size-target, 40px);
+  }
   body .dt-panel .dt-head button {
     width: var(--md-sys-size-target, 40px);
     height: var(--md-sys-size-target, 40px);
@@ -932,6 +917,11 @@ body[data-page='space'] .side.dt-rail-active {
   body .dt-panel .dt-tabs > [data-dt-view] {
     min-height: var(--md-sys-size-target, 40px);
   }
+  body .dt-panel .dt-tabs > [data-dt-view='objects'] {
+    width: var(--md-sys-size-target, 40px);
+    flex-basis: var(--md-sys-size-target, 40px);
+    min-width: var(--md-sys-size-target, 40px);
+  }
   .dt-head {
     min-height: 48px;
   }
@@ -939,19 +929,4 @@ body[data-page='space'] .side.dt-rail-active {
     min-height: 48px;
   }
 }
-
-body .dt-panel > .dt-status {
-  margin: 0;
-  padding: 8px 10px;
-  max-height: 58px;
-  overflow: auto;
-  flex: none;
-}
-
-@media (pointer: coarse), (max-width: 760px) {
-  body .dt-panel .dt-tabs > [data-dt-view='objects'] {
-    width: var(--md-sys-size-target, 40px);
-    flex-basis: var(--md-sys-size-target, 40px);
-    min-width: var(--md-sys-size-target, 40px);
-  }
 }

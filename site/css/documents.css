@@ -1,3 +1,4 @@
+@layer legacy {
 /* One reading layout for the three documents; topic-specific content stays separate. */
 .document-page {
   box-sizing: border-box;
@@ -451,4 +452,5 @@
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
 }

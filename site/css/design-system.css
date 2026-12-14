@@ -1,3 +1,4 @@
+@layer components {
 /* SkyMotion shared components: typography, surfaces, and visual states.
  * Loaded alongside Observatory shell styles; scientific drawing remains separate.
  * Geometry for switches, history and motion is owned by existing modules.
@@ -341,7 +342,7 @@ body
   .view-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    border-radius: 22px !important;
+    border-radius: 22px;
   }
   .view-tabs button { font-size: calc(13px * var(--ui-font-scale, 1)); }
 }
@@ -2303,7 +2304,7 @@ body .document-entrance .entrance-continue {
   }
   .entrance-sentence {
     font-size: calc(17px * var(--ui-font-scale, 1));
-    line-height: 1.35 !important;
+    line-height: 1.35;
     margin-bottom: 10px;
   }
   .entrance-sentence:first-child {
@@ -2397,7 +2398,7 @@ body[data-page='not-found'] .language-toggle {
 }
 /* Override the legacy important caption and the relocated needle readout. */
 body #globeDragExplanation {
-  color: var(--design-muted) !important;
+  color: var(--design-muted);
 }
 body #sundialNeedleValue {
   color: var(--design-primary);
@@ -2495,4 +2496,5 @@ body .md-choice-buttons > md-filter-chip[selected] {
   --md-filter-chip-selected-hover-label-text-color: var(--md-sys-color-on-primary);
   --md-filter-chip-selected-pressed-label-text-color: var(--md-sys-color-on-primary);
   --md-filter-chip-label-text-color: var(--md-sys-color-on-primary);
+}
 }

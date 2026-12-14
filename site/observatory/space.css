@@ -42,7 +42,7 @@ html body.obs-hud-space .space-shell .space-scenes {
   width: 100%;
   height: 100%;
   border: 0;
-  border-radius: 0 !important;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -52,14 +52,14 @@ html body.obs-hud-space .space-shell .stage {
   width: 100%;
   height: 100%;
   border: 0;
-  border-radius: 0 !important;
+  border-radius: 0;
   overflow: hidden;
 }
 
 /* 3D Space 参照 (Compare) Side-by-Side Split */
 html body.obs-hud-space .space-compare {
-  border-left: 1px solid rgba(255, 255, 255, 0.1) !important;
-  background: var(--design-plot) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--design-plot);
   color: var(--obs-ink);
   padding-top: 62px;
   padding-bottom: 118px;
@@ -85,31 +85,31 @@ html body.obs-hud-space .space-compare .compare-tabs {
 }
 
 html body.obs-hud-space .space-compare .compare-tabs > button {
-  min-height: 27px !important;
-  height: 27px !important;
-  padding: 3px 10px !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--hud-muted) !important;
-  font-size: 12px !important;
-  font-weight: 500 !important;
-  box-shadow: none !important;
+  min-height: 27px;
+  height: 27px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--hud-muted);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: none;
 }
 
 html body.obs-hud-space .space-compare .compare-tabs > button:is(.active, [aria-pressed='true']) {
-  background: var(--hud-well-active) !important;
-  color: var(--hud-well-active-ink) !important;
-  font-weight: 600 !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
+  background: var(--hud-well-active);
+  color: var(--hud-well-active-ink);
+  font-weight: 600;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 
 html[data-contrast='high'] body.obs-hud-space .space-compare .compare-tabs > button:is(.active, [aria-pressed='true']) {
-  background: #3a3a44 !important;
-  color: #ffffff !important;
+  background: #3a3a44;
+  color: #ffffff;
   box-shadow:
     0 0 0 1.5px var(--obs-accent),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.32) !important;
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
 }
 
 html body.obs-hud-space .space-compare .observer-host {
@@ -126,10 +126,10 @@ html body.obs-hud-space .space-compare .observer-readout {
 
 /* Native 3D Canvas Overlays & Reset — Apple Liquid Glass */
 html body.obs-hud-space .space-shell .stage .stage-note {
-  top: 62px !important;
-  left: 16px !important;
+  top: 62px;
+  left: 16px;
   opacity: 0.62;
-  font-size: 11.5px !important;
+  font-size: 11.5px;
 }
 
 html body.obs-hud-space .space-shell .stage .hint,
@@ -141,37 +141,37 @@ html body.obs-hud-space .space-shell .stage .stage-meta {
 html body.obs-hud-space .space-shell .stage .inspection-readout {
   bottom: 126px;
   left: 16px;
-  border-radius: 12px !important;
-  background: var(--hud-bg) !important;
-  border: 1px solid var(--hud-border) !important;
+  border-radius: 12px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: var(--hud-shadow);
-  color: var(--hud-ink) !important;
+  color: var(--hud-ink);
 }
 
 html body.obs-hud-space .space-shell .stage #reset.stage-reset {
-  top: auto !important;
-  bottom: 114px !important;
-  right: 16px !important;
-  width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 !important;
-  border-radius: 10px !important;
-  background: var(--hud-bg) !important;
-  color: var(--hud-ink) !important;
-  border: 1px solid var(--hud-border) !important;
+  top: auto;
+  bottom: 114px;
+  right: 16px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--hud-bg);
+  color: var(--hud-ink);
+  border: 1px solid var(--hud-border);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: var(--hud-shadow);
-  font-size: 16px !important;
+  font-size: 16px;
 }
 
 html body.obs-hud-space .space-shell .stage #reset.stage-reset:hover {
-  background: var(--hud-well-active) !important;
-  color: var(--hud-well-active-ink) !important;
+  background: var(--hud-well-active);
+  color: var(--hud-well-active-ink);
 }
 
 html body.obs-hud-space:has(.space-sidebar-host.obs-sheet-open) .space-shell .stage #reset.stage-reset,
@@ -233,39 +233,39 @@ html body.obs-hud-space .space-shell .viewbar :is(a.existing-compare-link, butto
   min-height: 30px;
   padding: 0 10px;
   border-radius: 9px;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  color: var(--hud-ink) !important;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--hud-ink);
   font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
   text-decoration: none;
-  box-shadow: none !important;
+  box-shadow: none;
   cursor: pointer;
 }
 
 html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a):hover,
 html body.obs-hud-space .space-shell .viewbar :is(a.existing-compare-link, button.md-outlined-action):hover {
-  background: var(--hud-well) !important;
-  color: var(--hud-well-active-ink) !important;
+  background: var(--hud-well);
+  color: var(--hud-well-active-ink);
 }
 
 html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a):not(.obs-stage-annotate-btn).is-open,
 html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a):not(.obs-stage-annotate-btn)[aria-pressed='true'] {
-  background: var(--hud-well-active) !important;
-  color: var(--hud-well-active-ink) !important;
-  border-color: var(--hud-border) !important;
-  font-weight: 600 !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
+  background: var(--hud-well-active);
+  color: var(--hud-well-active-ink);
+  border-color: var(--hud-border);
+  font-weight: 600;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 
 html body.obs-hud-space .space-shell .viewbar .head-actions .obs-stage-annotate-btn[aria-pressed='true'],
 html body.obs-hud-space.obs-annotating .space-shell .viewbar .head-actions .obs-stage-annotate-btn {
-  background: var(--obs-accent) !important;
-  color: var(--obs-on-accent) !important;
-  border-color: transparent !important;
-  font-weight: 600 !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25) !important;
+  background: var(--obs-accent);
+  color: var(--obs-on-accent);
+  border-color: transparent;
+  font-weight: 600;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
 }
 
 html:lang(en) body.obs-hud-space .space-shell .viewbar .md-connected-choice > button {
@@ -297,8 +297,8 @@ html body.obs-hud-space .space-sidebar-host {
 
 html body.obs-hud-space .space-sidebar-host.obs-sheet-open {
   display: block;
-  opacity: 1 !important;
-  pointer-events: auto !important;
+  opacity: 1;
+  pointer-events: auto;
   overflow-y: auto;
   border: 1px solid var(--obs-border);
   transform: none;
@@ -308,18 +308,18 @@ html body.obs-hud-space .space-sidebar-host.obs-sheet-open {
 
 /* Floating Annotation Panel (.dt-panel) in 3D Space */
 html body.obs-hud-space .dt-panel {
-  top: 62px !important;
-  right: 12px !important;
-  bottom: auto !important;
+  top: 62px;
+  right: 12px;
+  bottom: auto;
   width: 340px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 184px) !important;
-  border-radius: 16px !important;
+  max-height: calc(100dvh - 184px);
+  border-radius: 16px;
   backdrop-filter: var(--hud-blur);
   -webkit-backdrop-filter: var(--hud-blur);
   box-shadow:
     0 18px 48px rgba(0, 0, 0, 0.56),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 
 @media (min-width: 1000px) and (min-height: 650px) {
@@ -330,28 +330,28 @@ html body.obs-hud-space .dt-panel {
 
 @media (max-width: 760px) {
   html body.obs-hud-space .dt-panel {
-    left: 12px !important;
-    right: 12px !important;
-    top: auto !important;
-    bottom: 12px !important;
-    width: auto !important;
-    max-height: 58dvh !important;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    max-height: 58dvh;
   }
 }
 
 html body.obs-hud-space .dt-panel .dt-head h2 {
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-  color: var(--obs-ink) !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--obs-ink);
 }
 
 html body.obs-hud-space .dt-panel .dt-scroll {
-  border-top-color: var(--obs-border-subtle) !important;
+  border-top-color: var(--obs-border-subtle);
 }
 
 html body.obs-hud-space .dt-panel .dt-footer {
-  background: var(--obs-surface-subtle) !important;
-  border-top-color: var(--obs-border-subtle) !important;
+  background: var(--obs-surface-subtle);
+  border-top-color: var(--obs-border-subtle);
   border-radius: 0 0 15px 15px;
 }
 
@@ -359,17 +359,17 @@ html body.obs-hud-space .dt-panel .dt-footer {
 html body.obs-hud-space #spaceDrawer {
   width: min(324px, 88vw);
   max-width: 100vw;
-  border-radius: 0 16px 16px 0 !important;
-  background: var(--obs-surface) !important;
-  border: 0 !important;
-  border-right: 1px solid var(--obs-border) !important;
+  border-radius: 0 16px 16px 0;
+  background: var(--obs-surface);
+  border: 0;
+  border-right: 1px solid var(--obs-border);
   backdrop-filter: var(--hud-blur);
   -webkit-backdrop-filter: var(--hud-blur);
   box-shadow:
     16px 0 48px rgba(0, 0, 0, 0.56),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
-  padding: 0 !important;
-  color: var(--obs-ink) !important;
+  padding: 0;
+  color: var(--obs-ink);
 }
 
 html body.obs-hud-space #spaceDrawer > .drawer-head {
@@ -377,14 +377,14 @@ html body.obs-hud-space #spaceDrawer > .drawer-head {
 }
 
 html body.obs-hud-space #spaceDrawerBody {
-  padding: 0 !important;
+  padding: 0;
   overflow-y: auto;
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side {
   width: 100%;
   box-sizing: border-box;
-  background: transparent !important;
+  background: transparent;
   color: var(--obs-ink);
   border: 0;
   border-radius: 0;
@@ -397,7 +397,7 @@ html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side {
 
 html body.obs-hud-space #spaceDrawer:focus:not(:focus-visible),
 html body.obs-hud-space #spaceDrawer .side:focus:not(:focus-visible) {
-  outline: none !important;
+  outline: none;
 }
 
 /* Guarantee >= 3:1 WCAG 1.4.11 keyboard :focus-visible rings across 3D Space (beats immersive.css:107, exploration.css:53, controls.css:94) */
@@ -413,11 +413,11 @@ html body[data-page='space'] .scene-tools summary:focus-visible {
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .obs-sheet-header {
-  display: flex !important;
+  display: flex;
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .obs-space-pane:not([hidden]) {
-  display: flex !important;
+  display: flex;
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side > .obs-space-pane[hidden] {
@@ -431,36 +431,36 @@ html body.obs-hud-space .obs-space-pane {
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-sheet-close {
-  width: 28px !important;
-  min-width: 28px !important;
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--obs-muted) !important;
-  box-shadow: none !important;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--obs-muted);
+  box-shadow: none;
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-sheet-close:hover {
-  background: var(--obs-well) !important;
-  color: var(--obs-ink) !important;
+  background: var(--obs-well);
+  color: var(--obs-ink);
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card {
-  background: transparent !important;
-  border: 0 !important;
-  border-top: 1px solid var(--obs-border-subtle) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding: 12px 0 0 !important;
-  margin: 0 !important;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--obs-border-subtle);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 12px 0 0;
+  margin: 0;
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card .facts > *,
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card dl > * {
-  border-color: var(--obs-border-subtle) !important;
+  border-color: var(--obs-border-subtle);
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card button:not(.obs-sheet-close):not(.md-connected-choice > button) {
@@ -478,8 +478,8 @@ html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .card button:not(.
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-space-pane > .card:first-child {
-  border-top: 0 !important;
-  padding-top: 0 !important;
+  border-top: 0;
+  padding-top: 0;
 }
 
 /* Live .planet-picker Segmented Grid — Zero Double Borders */
@@ -493,7 +493,7 @@ html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .planet-picker {
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .planet-picker > button {
   min-height: 30px;
   border-radius: 8px;
-  border: 0 !important;
+  border: 0;
   background: transparent;
   color: var(--obs-muted);
   font-size: 12px;
@@ -508,11 +508,11 @@ html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .planet-picker > b
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .planet-picker > button[aria-pressed='true'],
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .planet-picker > button.active {
-  background: var(--obs-accent) !important;
-  border-color: transparent !important;
-  color: var(--obs-on-accent) !important;
-  font-weight: 600 !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25) !important;
+  background: var(--obs-accent);
+  border-color: transparent;
+  color: var(--obs-on-accent);
+  font-weight: 600;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
 }
 
 /* Nebula Viewer Modal — Apple Liquid Glass */
@@ -563,33 +563,33 @@ html body.obs-hud-space .obs-optics-card .camera-presets {
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .camera-presets button,
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .tools-field .md-choice-buttons > button {
-  min-height: 28px !important;
-  border-radius: 8px !important;
-  border: 0 !important;
-  background: transparent !important;
-  color: var(--obs-muted) !important;
+  min-height: 28px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--obs-muted);
   font-size: 12.5px;
   font-weight: 500;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .camera-presets button[aria-pressed='true'],
 html body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .tools-field .md-choice-buttons > button:is([aria-pressed='true'], .active) {
-  background: var(--obs-well-active) !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
+  background: var(--obs-well-active);
+  color: #ffffff;
+  font-weight: 600;
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.35),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.16) !important;
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 
 html[data-contrast='high'] body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .camera-presets button[aria-pressed='true'],
 html[data-contrast='high'] body.obs-hud-space :is(.space-shell, #spaceDrawer) .side .obs-optics-card .tools-field .md-choice-buttons > button:is([aria-pressed='true'], .active) {
-  background: #3a3a44 !important;
-  color: #ffffff !important;
+  background: #3a3a44;
+  color: #ffffff;
   box-shadow:
     0 0 0 1.5px var(--obs-accent),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.32) !important;
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
 }
 
 html body.obs-hud-space .obs-optics-card .tools-field {
@@ -617,12 +617,12 @@ html body.obs-hud-space .obs-optics-card .population-tools {
 }
 
 html body.obs-hud-space .obs-optics-card .tools-check {
-  display: flex !important;
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 28px !important;
-  padding: 4px 0 !important;
+  min-height: 28px;
+  padding: 4px 0;
   color: var(--obs-ink);
   font-size: 13px;
 }
@@ -700,24 +700,24 @@ html body.obs-hud-space .space-shell > .timeline #play {
 }
 
 html body.obs-hud-space .space-shell > .timeline #play[aria-pressed='true'] {
-  background: var(--design-sun) !important;
-  color: var(--design-welcome-action-ink) !important;
+  background: var(--design-sun);
+  color: var(--design-welcome-action-ink);
 }
 
 html body.obs-hud-space .space-shell > .timeline .date-actions :is(input, button),
 html body.obs-hud-space .space-shell > .timeline #date,
 html body.obs-hud-space .space-shell > .timeline input[type='date'] {
-  height: 28px !important;
-  min-height: 28px !important;
-  width: 112px !important;
-  padding: 2px 8px !important;
-  border-radius: 8px !important;
-  background: var(--hud-well) !important;
-  border: 1px solid var(--hud-border) !important;
-  color: var(--hud-ink) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  box-shadow: none !important;
+  height: 28px;
+  min-height: 28px;
+  width: 112px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--hud-well);
+  border: 1px solid var(--hud-border);
+  color: var(--hud-ink);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: none;
   color-scheme: dark;
 }
 
@@ -734,34 +734,34 @@ html body.obs-hud-space .space-shell > .timeline strong {
 
 /* Immersive mode preserves crisp Liquid Glass chrome over edge-to-edge cosmos */
 html body.obs-hud-space.space-immersive .space-shell {
-  padding: 0 !important;
-  gap: 0 !important;
+  padding: 0;
+  gap: 0;
 }
 
 html body.obs-hud-space.space-immersive .space-shell > .timeline {
-  position: fixed !important;
-  bottom: 12px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  padding: 9px 13px !important;
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 13px;
   opacity: 0.96;
 }
 
 html body.obs-hud-space.space-immersive .space-shell > .timeline #play:not([aria-pressed='true']) {
-  background: var(--obs-accent) !important;
-  color: var(--obs-on-accent) !important;
-  border: 0 !important;
+  background: var(--obs-accent);
+  color: var(--obs-on-accent);
+  border: 0;
 }
 
 /* Mobile (<= 760px) Full-Canvas 3D Space HUD & Apple Liquid Glass Drawer */
 @media (max-width: 760px) {
   html body.obs-hud-space .space-shell {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100vw !important;
-    height: 100dvh !important;
-    padding: 0 !important;
-    display: block !important;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    padding: 0;
+    display: block;
   }
 
   html body.obs-hud-space .space-shell .viewbar,
@@ -773,8 +773,8 @@ html body.obs-hud-space.space-immersive .space-shell > .timeline #play:not([aria
     width: auto;
     max-width: none;
     justify-content: flex-start;
-    padding: 4px 6px !important;
-    gap: 4px !important;
+    padding: 4px 6px;
+    gap: 4px;
   }
 
   html body.obs-hud-space .space-shell .viewbar > *,
@@ -794,8 +794,8 @@ html body.obs-hud-space.space-immersive .space-shell > .timeline #play:not([aria
   }
 
   html body.obs-hud-space .space-shell .stage .stage-note {
-    top: 62px !important;
-    left: 10px !important;
+    top: 62px;
+    left: 10px;
   }
 
   html body.obs-hud-space .space-compare {
@@ -809,9 +809,9 @@ html body.obs-hud-space.space-immersive .space-shell > .timeline #play:not([aria
 
   html body.obs-hud-space .space-shell > .timeline,
   html body.obs-hud-space.space-immersive .space-shell > .timeline {
-    bottom: 8px !important;
+    bottom: 8px;
     width: calc(100vw - 16px);
-    padding: 8px 10px !important;
+    padding: 8px 10px;
   }
 
   html body.obs-hud-space .space-shell .stage .inspection-readout {
@@ -820,13 +820,13 @@ html body.obs-hud-space.space-immersive .space-shell > .timeline #play:not([aria
   }
 
   html body.obs-hud-space .space-shell .stage #reset.stage-reset {
-    bottom: 136px !important;
-    right: 10px !important;
+    bottom: 136px;
+    right: 10px;
   }
 
   html body.obs-hud-space #spaceDrawer .side {
     padding: 0 14px 16px;
-    background: transparent !important;
+    background: transparent;
   }
 }
 
@@ -843,38 +843,38 @@ html body.obs-hud-space.space-immersive .space-shell > .timeline #play:not([aria
 
 /* Embedded & Standalone 3D Space Planet Tags + Compact Liquid Glass 观察 Button (U18) */
 html body[data-page='space'] button.label {
-  min-height: 24px !important;
-  height: auto !important;
-  padding: 2px 9px !important;
-  border-radius: 999px !important;
-  font-size: 11.5px !important;
-  line-height: 1.3 !important;
+  min-height: 24px;
+  height: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  line-height: 1.3;
 }
 
 html body[data-page='space'] button.label.selected,
 html body[data-page='space'] button.label:hover {
-  background: var(--obs-dark-accent, var(--design-night-primary)) !important;
-  color: var(--obs-dark-on-accent, #061822) !important;
+  background: var(--obs-dark-accent, var(--design-night-primary));
+  color: var(--obs-dark-on-accent, #061822);
   font-weight: 600;
 }
 
 html[data-obs-embedded='true'] body[data-page='space'] .scene-tools > summary {
-  min-height: 30px !important;
-  height: 30px !important;
-  padding: 4px 11px !important;
-  border-radius: 10px !important;
-  background: rgba(28, 28, 32, 0.78) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #f5f5f7 !important;
+  min-height: 30px;
+  height: 30px;
+  padding: 4px 11px;
+  border-radius: 10px;
+  background: rgba(28, 28, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f5f5f7;
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
 }
 
 html[data-obs-embedded='true'] body[data-page='space'] .scene-tools[open] > summary {
-  background: var(--obs-dark-accent, var(--design-night-primary)) !important;
-  color: var(--obs-dark-on-accent, #061822) !important;
-  border-color: transparent !important;
+  background: var(--obs-dark-accent, var(--design-night-primary));
+  color: var(--obs-dark-on-accent, #061822);
+  border-color: transparent;
 }
 
 /* ==========================================================================
@@ -1098,9 +1098,9 @@ html body[data-page='lunar'] .lunar-camera-tools {
 
 html body[data-page='lunar'] .lunar-camera-tools button,
 html body[data-page='lunar'] .lunar-camera-tools label {
-  white-space: nowrap !important;
+  white-space: nowrap;
   flex: none;
-  max-width: none !important;
+  max-width: none;
 }
 
 html body[data-page='lunar'] .lunar-camera-tools label {
@@ -1110,10 +1110,10 @@ html body[data-page='lunar'] .lunar-camera-tools label {
 }
 
 html body[data-page='lunar'] .lunar-camera-tools #followEarth {
-  min-height: 28px !important;
-  height: 28px !important;
-  padding: 0 10px !important;
-  border-radius: 8px !important;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.08);
   color: #f5f5f7;
@@ -1129,12 +1129,12 @@ html body[data-page='lunar'] .lunar-camera-tools #followEarth[aria-pressed='true
 }
 
 html body[data-page='lunar'] .lunar-camera-tools .md-choice-field {
-  width: auto !important;
+  width: auto;
   flex: none;
 }
 
 html body[data-page='lunar'] .lunar-camera-tools .md-connected-choice {
-  width: auto !important;
+  width: auto;
   display: inline-flex;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -1143,26 +1143,26 @@ html body[data-page='lunar'] .lunar-camera-tools .md-connected-choice {
 }
 
 html body[data-page='lunar'] .lunar-camera-tools .md-connected-choice > button {
-  color: #98989d !important;
-  border-radius: 6px !important;
-  min-height: 24px !important;
-  padding: 2px 8px !important;
-  font-size: 11.5px !important;
+  color: #98989d;
+  border-radius: 6px;
+  min-height: 24px;
+  padding: 2px 8px;
+  font-size: 11.5px;
 }
 
 html body[data-page='lunar'] .lunar-camera-tools .md-connected-choice > button:is(.active, [aria-pressed='true']) {
-  background: rgba(255, 255, 255, 0.18) !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
 }
 
 :root[data-contrast='high'] body[data-page='lunar'] .lunar-view .lunar-camera-tools .md-connected-choice > button:is(.active, [aria-pressed='true']) {
-  background: #3a3a44 !important;
-  color: #ffffff !important;
+  background: #3a3a44;
+  color: #ffffff;
   box-shadow:
     0 0 0 1.5px var(--obs-dark-accent, var(--design-night-primary)),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.32) !important;
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
 }
 
 @media (max-width: 760px) {
@@ -1200,9 +1200,9 @@ html body[data-page='lunar'] .lunar-camera-tools .md-connected-choice > button:i
   }
 
   html body[data-page='lunar'] .lunar-camera-tools #followEarth {
-    min-height: 26px !important;
-    height: 26px !important;
-    padding: 0 7px !important;
+    min-height: 26px;
+    height: 26px;
+    padding: 0 7px;
     font-size: 11px;
   }
 
@@ -1212,35 +1212,35 @@ html body[data-page='lunar'] .lunar-camera-tools .md-connected-choice > button:i
 
   html body[data-page='lunar'] .lunar-camera-tools .md-connected-choice > button {
     flex: 0 0 auto;
-    min-height: 22px !important;
-    padding: 2px 6px !important;
-    font-size: 10.5px !important;
+    min-height: 22px;
+    padding: 2px 6px;
+    font-size: 10.5px;
   }
 }
 
 html body[data-page='lunar'] .lunar-view .diagram-tool-launch {
-  background: rgba(28, 28, 32, 0.78) !important;
-  color: #f5f5f7 !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(28, 28, 32, 0.78);
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
-  border-radius: 9px !important;
-  min-height: 30px !important;
-  padding: 4px 10px !important;
-  font-size: 11.5px !important;
+  border-radius: 9px;
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: 11.5px;
 }
 
 /* Floating Liquid Glass Annotation Panel (.dt-panel) on Earth from Moon (U10) */
 html body[data-page='lunar'] .dt-panel {
-  top: 68px !important;
-  right: 16px !important;
-  bottom: auto !important;
+  top: 68px;
+  right: 16px;
+  bottom: auto;
   width: 340px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 84px) !important;
-  border-radius: 16px !important;
-  box-shadow: var(--hud-shadow) !important;
+  max-height: calc(100dvh - 84px);
+  border-radius: 16px;
+  box-shadow: var(--hud-shadow);
 }
 
 @media (min-width: 1000px) and (min-height: 650px) {
@@ -1251,28 +1251,28 @@ html body[data-page='lunar'] .dt-panel {
 
 @media (max-width: 760px) {
   html body[data-page='lunar'] .dt-panel {
-    left: 12px !important;
-    right: 12px !important;
-    top: auto !important;
-    bottom: 12px !important;
-    width: auto !important;
-    max-height: 58dvh !important;
+    left: 12px;
+    right: 12px;
+    top: auto;
+    bottom: 12px;
+    width: auto;
+    max-height: 58dvh;
   }
 }
 
 html body[data-page='lunar'] .dt-panel .dt-head h2 {
-  font-size: 13.5px !important;
-  font-weight: 600 !important;
-  color: var(--obs-ink) !important;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--obs-ink);
 }
 
 html body[data-page='lunar'] .dt-panel .dt-scroll {
-  border-top-color: var(--obs-border-subtle) !important;
+  border-top-color: var(--obs-border-subtle);
 }
 
 html body[data-page='lunar'] .dt-panel .dt-footer {
-  background: var(--obs-surface-subtle) !important;
-  border-top-color: var(--obs-border-subtle) !important;
+  background: var(--obs-surface-subtle);
+  border-top-color: var(--obs-border-subtle);
   border-radius: 0 0 15px 15px;
 }
 
@@ -1287,12 +1287,12 @@ html body[data-page='lunar'] .dt-panel .dt-footer {
   html body.obs-hud-space .space-sidebar-host[data-obs-floated='true'],
   html body.obs-hud-space .dt-panel[data-obs-floated='true'],
   html body[data-page='lunar'] .dt-panel[data-obs-floated='true'] {
-    max-height: calc(100dvh - var(--obs-float-top, 62px) - 14px) !important;
+    max-height: calc(100dvh - var(--obs-float-top, 62px) - 14px);
   }
 
   html body.obs-hud-space .dt-panel[data-obs-floated='true']:not([hidden]):not([data-collapsed='true']):not([data-empty='true']):has(> .dt-scroll[data-view='objects']),
   html body[data-page='lunar'] .dt-panel[data-obs-floated='true']:not([hidden]):not([data-collapsed='true']):not([data-empty='true']):has(> .dt-scroll[data-view='objects']) {
-    height: min(660px, calc(100dvh - var(--obs-float-top, 62px) - 14px)) !important;
+    height: min(660px, calc(100dvh - var(--obs-float-top, 62px) - 14px));
   }
 }
 
@@ -1301,7 +1301,7 @@ html body[data-page='lunar'] .dt-panel .dt-footer {
   html body.obs-hud-space .space-shell .stage .hint,
   html body.obs-hud-space .space-shell .stage .stage-top,
   html body.obs-hud-space .space-shell .stage .stage-meta {
-    top: calc(var(--space-hud-bottom, 56px) + 8px) !important;
+    top: calc(var(--space-hud-bottom, 56px) + 8px);
   }
 
   html body.obs-hud-space .space-compare {

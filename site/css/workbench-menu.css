@@ -1,3 +1,4 @@
+@layer components {
 /* The content catalog and layout settings belong to the existing parameter rail. */
 .workbench-views {
   min-width: 0;
@@ -6,19 +7,19 @@
 .workbench-views[hidden],
 .workbench-content-row[hidden],
 .workbench-content-group[hidden] {
-  display: none !important;
+  display: none;
 }
 body
   .ui-parameters[data-editor-view='views']
   > :not(.motion-menu-header):not(.dt-rail-navigation):not(.workbench-views) {
-  display: none !important;
+  display: none;
 }
 body .ui-parameters[data-editor-view='views'] {
   display: block;
   overflow-y: auto;
 }
 .workbench-route-tabs {
-  display: none !important;
+  display: none;
 }
 /* Catalog groups reuse the observation accordion component. */
 .workbench-content-group,
@@ -142,15 +143,15 @@ body[data-entry-view] #stage .stage-top {
   outline-offset: -1px;
 }
 body[data-entry-view]:not(.customization-active) .workspace-active .workspace-pane-tools {
-  display: none !important;
+  display: none;
 }
 body[data-entry-view]:not(.customization-active) .workspace-grip,
 body[data-entry-view]:not(.customization-active) .workspace-divider {
-  display: none !important;
+  display: none;
 }
 .workspace-active .ui-plot[data-workspace-many='true'] {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  grid-template-rows: none !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: none;
   grid-auto-rows: minmax(280px, 48%);
   overflow-y: auto;
 }
@@ -212,4 +213,5 @@ body[data-entry-view]
   .ui-diagram-card:has(#stage)
   > .ui-diagram-card-head {
   display: none;
+}
 }

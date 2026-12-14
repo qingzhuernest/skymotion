@@ -1,3 +1,4 @@
+@layer legacy {
 * {
   box-sizing: border-box;
 }
@@ -916,7 +917,7 @@ canvas:focus-visible {
   padding: 10px 0;
 }
 .controls [hidden] {
-  display: none !important;
+  display: none;
 }
 .time-shortcuts button {
   min-height: var(--md-sys-size-target, 40px);
@@ -943,10 +944,10 @@ canvas:focus-visible {
     padding: 9px 18px;
   }
   .controls {
-    display: none !important;
+    display: none;
   }
   .settings-open .controls {
-    display: block !important;
+    display: block;
     order: -1;
   }
   .settings-open .workspace {
@@ -1108,7 +1109,7 @@ body[data-body='moon'] .stage-key {
 }
 
 .panel [hidden] {
-  display: none !important;
+  display: none;
 }
 .phase-content {
   margin-top: 12px;
@@ -1188,7 +1189,7 @@ body[data-body='moon'] .stage-key {
 }
 
 [hidden] {
-  display: none !important;
+  display: none;
 }
 .lunar-timeline .time-top strong {
   font-size: calc(24px * var(--ui-font-scale, 1));
@@ -1715,7 +1716,7 @@ body[data-body='moon'] #sky {
   overscroll-behavior: contain;
 }
 .settings-dialog .controls {
-  display: block !important;
+  display: block;
   background: transparent;
   border-radius: 0;
   padding: 20px 24px 24px;
@@ -1877,7 +1878,7 @@ body[data-body='moon'] #sky {
   text-align: right;
 }
 .moon-dot {
-  background: var(--design-inset) !important;
+  background: var(--design-inset);
 }
 .legend {
   display: flex;
@@ -2852,7 +2853,7 @@ canvas,
   min-height: var(--md-sys-size-target, 40px);
 }
 .shadow-tip-dot {
-  background: var(--design-inset) !important;
+  background: var(--design-inset);
 }
 #shadowTraceKey[hidden],
 #shadowTraceNote[hidden] {
@@ -3145,10 +3146,10 @@ canvas,
   font-size: calc(12px * var(--ui-font-scale, 1));
 }
 .solar-annual-dot {
-  background: #e8afff !important;
+  background: #e8afff;
 }
 .shadow-annual-dot {
-  background: #84deb4 !important;
+  background: #84deb4;
 }
 #solarAnnualKey[hidden],
 #solarDateTimeline[hidden],
@@ -3585,7 +3586,7 @@ body[data-sky-view='observer'] .stage-key {
   top: calc(100% + 6px);
   z-index: 5;
   width: min(320px, calc(100vw - 60px));
-  margin: 0 !important;
+  margin: 0;
   padding: 12px 14px;
   background: var(--design-surface);
   border-radius: 14px;
@@ -3874,7 +3875,7 @@ body[data-sky-view='observer'] .stage-key {
 .has-time-workbench #sunTimeline,
 .has-time-workbench #moonTimeline,
 .has-time-workbench .observer-control-row {
-  display: none !important;
+  display: none;
 }
 .has-time-workbench #solarDateTimeline > .time-top,
 .has-time-workbench #solarDateTimeline > .solar-date-year,
@@ -3883,7 +3884,7 @@ body[data-sky-view='observer'] .stage-key {
 .has-time-workbench #solarDateTimeline > .lunar-day-buttons,
 .has-time-workbench #solarFixedObservation,
 .has-time-workbench #solarDateTimeline > .motion-date-note {
-  display: none !important;
+  display: none;
 }
 .has-time-workbench #solarDateTimeline::before {
   content: '逐日观察 · 轨迹与联动';
@@ -4142,4 +4143,5 @@ html:has(.has-time-workbench) {
   .analemma-ideal-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 }

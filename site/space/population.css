@@ -1,3 +1,4 @@
+@layer components {
 /* Unlabelled body markers; optional photo controls use the existing observation menu. */
 body[data-page='space'] .population-tools {
   display: none;
@@ -111,4 +112,5 @@ body[data-page='space'] .nebula-caption a {
   body[data-page='space'] .nebula-header h2 {
     font-size: calc(15px * var(--ui-font-scale, 1));
   }
+}
 }

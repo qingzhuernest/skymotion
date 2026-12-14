@@ -1,3 +1,4 @@
+@layer components {
 /* Playback layout owner. Shared theme roles live in design-system.css. */
 .ui-timeline-host {
   grid-area: timeline;
@@ -288,4 +289,5 @@
     font-size: 0;
     gap: 0;
   }
+}
 }

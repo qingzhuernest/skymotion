@@ -138,7 +138,7 @@ html body main.document-page .document-manual-list > li > a {
   height: 100%;
   box-sizing: border-box;
   padding: 18px;
-  border-radius: 14px !important;
+  border-radius: 14px;
   background: var(--obs-surface-subtle);
   color: var(--obs-ink);
   text-decoration: none;
@@ -386,7 +386,7 @@ html body[data-page='not-found'] .reading-page a.page-action {
 html body .author-email-actions a.author-mail-button:hover,
 html body[data-page='not-found'] .reading-page a.page-action:hover {
   background: var(--design-primary-hover);
-  color: var(--obs-on-accent) !important;
+  color: var(--obs-on-accent);
 }
 
 html body .author-email-actions button#copyAuthorEmail,
@@ -410,7 +410,7 @@ html body[data-page='not-found'] .reading-page a.page-link {
 html body .author-email-actions button#copyAuthorEmail:hover,
 html body[data-page='not-found'] .reading-page a.page-link:hover {
   background: var(--obs-well);
-  color: var(--obs-ink) !important;
+  color: var(--obs-ink);
 }
 
 html body[data-page='not-found'] .reading-page .page-action + .page-link {

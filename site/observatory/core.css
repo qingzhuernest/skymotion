@@ -677,39 +677,39 @@ html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-link[aria-current='page'] {
 html body nav.page-nav :is(a, button)::before,
 html body nav.page-nav :is(a, button)::after {
   display: none !important;
-  content: none !important;
+  content: none;
 }
 
 /* ==========================================================================
    2. APPLE HUD PILLS, UISegmentedControl, 4px SLIDERS & iOS/macOS SWITCHES
    ========================================================================== */
 html body .obs-hud-brand-btn {
-  width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 9px !important;
-  background: var(--obs-accent) !important;
-  color: var(--obs-on-accent) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--obs-accent);
+  color: var(--obs-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   flex: none;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28) !important;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
   transition: transform 130ms var(--obs-ease-exp), background-color 140ms ease;
 }
 
 html body .obs-hud-brand-btn:hover {
-  background: var(--design-primary-hover) !important;
+  background: var(--design-primary-hover);
   transform: scale(1.04);
 }
 
 html body .obs-hud-brand-btn svg {
-  width: 17px !important;
-  height: 17px !important;
+  width: 17px;
+  height: 17px;
   flex: none;
 }
 
@@ -771,20 +771,20 @@ html body .obs-hud-pill.obs-hud-telemetry strong {
 
 /* Shared Annotate Pill / Icon Toggle across Lab & 3D Space */
 html body .obs-stage-annotate-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  border-radius: 9px !important;
-  white-space: nowrap !important;
-  box-shadow: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  min-height: 32px;
+  border-radius: 9px;
+  white-space: nowrap;
+  box-shadow: none;
   transition: background-color 140ms ease, color 140ms ease, padding 140ms ease;
 }
 
 html body .obs-stage-annotate-btn::before {
-  content: '' !important;
-  display: inline-block !important;
+  content: '';
+  display: inline-block;
   width: 14px;
   height: 14px;
   flex: none;
@@ -796,25 +796,25 @@ html body .obs-stage-annotate-btn::before {
 }
 
 html body .obs-stage-annotate-btn:not([aria-pressed='true']) {
-  width: 30px !important;
-  min-width: 30px !important;
-  padding: 0 !important;
-  gap: 0 !important;
-  font-size: 0 !important;
+  width: 30px;
+  min-width: 30px;
+  padding: 0;
+  gap: 0;
+  font-size: 0;
 }
 
 html body .obs-stage-annotate-btn[aria-pressed='true'],
 html body.obs-annotating .obs-stage-annotate-btn {
-  width: auto !important;
-  min-width: 0 !important;
-  padding: 0 10px !important;
-  gap: 5px !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  background: var(--obs-accent) !important;
-  color: var(--obs-on-accent) !important;
-  border-color: transparent !important;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25) !important;
+  width: auto;
+  min-width: 0;
+  padding: 0 10px;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--obs-accent);
+  color: var(--obs-on-accent);
+  border-color: transparent;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
 }
 
 /* Apple UISegmentedControl — Recessed Groove + Floating Elevated Active Segment */
@@ -877,13 +877,13 @@ html body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .
   [aria-selected='true'],
   [aria-current='page']
 ) {
-  background: var(--obs-well-active) !important;
-  color: var(--obs-ink) !important;
-  border-radius: 8px !important;
-  font-weight: 600 !important;
+  background: var(--obs-well-active);
+  color: var(--obs-ink);
+  border-radius: 8px;
+  font-weight: 600;
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.12),
-    0 0 0 0.5px rgba(0, 0, 0, 0.06) !important;
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
 }
 
 html[data-theme='dark']:not([data-custom-surface='true']) body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a):is(
@@ -893,10 +893,10 @@ html[data-theme='dark']:not([data-custom-surface='true']) body :is(.md-connected
   [aria-selected='true'],
   [aria-current='page']
 ) {
-  color: #ffffff !important;
+  color: #ffffff;
   box-shadow:
     0 1px 4px rgba(0, 0, 0, 0.4),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.18) !important;
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
 }
 
 html[data-custom-surface='true'][data-custom-surface-polarity='dark'] body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a):is(
@@ -909,7 +909,7 @@ html[data-custom-surface='true'][data-custom-surface-polarity='dark'] body :is(.
   box-shadow:
     0 1px 4px rgba(0, 0, 0, 0.42),
     inset 0 0.5px 0 rgba(255, 255, 255, 0.22),
-    0 0 0 0.5px rgba(255, 255, 255, 0.14) !important;
+    0 0 0 0.5px rgba(255, 255, 255, 0.14);
 }
 
 /* Segmented controls inside Floating Glass HUD automatically adopt glass palette */
@@ -930,37 +930,37 @@ html[data-custom-surface='true'][data-custom-surface-polarity='dark'] body :is(.
 .obs-top-hud .md-connected-choice > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true']),
 .time-workbench .md-connected-choice > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true']),
 .space-shell .viewbar .md-connected-choice > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true']) {
-  background: var(--hud-well-active) !important;
-  color: var(--hud-well-active-ink) !important;
+  background: var(--hud-well-active);
+  color: var(--hud-well-active-ink);
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.24),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.18) !important;
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
 }
 
 /* High-Contrast Dark & Always-Dark Space Active Segmented Pill Distinction (U19) */
 :root[data-theme='dark'][data-contrast='high']:not([data-custom-surface='true']) body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true'], [aria-current='page']),
 html[data-contrast='high'] body.obs-hud-space :is(.viewbar, .space-sidebar-host, .space-shell > .timeline, #spaceDrawer, .dt-panel, .space-compare) :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
-  background: #3a3a44 !important;
-  color: #ffffff !important;
+  background: #3a3a44;
+  color: #ffffff;
   box-shadow:
     0 0 0 1.5px var(--obs-accent),
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.32) !important;
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
 }
 
 /* High-Contrast Light Active Segmented Pill Distinction (U19) */
 :root[data-theme='light'][data-contrast='high']:not([data-custom-surface='true']) body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
-  background: #ffffff !important;
-  color: #000000 !important;
+  background: #ffffff;
+  color: #000000;
   box-shadow:
     0 0 0 1.5px var(--obs-accent),
-    0 1px 2px rgba(0, 0, 0, 0.14) !important;
+    0 1px 2px rgba(0, 0, 0, 0.14);
 }
 
 /* High-Contrast Custom Surface Active Segmented Pill Distinction (U19 + U30) */
 :root[data-custom-surface='true'][data-contrast='high'] body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a):is(.active, .selected, [aria-pressed='true'], [aria-selected='true'], [aria-current='page']) {
   box-shadow:
     0 0 0 1.5px var(--obs-accent),
-    0 1px 3px rgba(0, 0, 0, 0.22) !important;
+    0 1px 3px rgba(0, 0, 0, 0.22);
 }
 
 html body .md-connected-choice.md-choice-grid {
@@ -1081,8 +1081,8 @@ html body input[type='range'] {
 
 html body :is(.ui-parameters, .analemma-ideal-controls, .space-shell .timeline) input[type='range'],
 html body.space-immersive .space-shell > .timeline input[type='range'] {
-  height: 24px !important;
-  min-height: 24px !important;
+  height: 24px;
+  min-height: 24px;
 }
 
 html body input[type='range']::-webkit-slider-runnable-track {
@@ -1188,58 +1188,58 @@ html body .md-range-step:hover::before {
 /* iOS / macOS Precision Toggle Switches (Native + Workbench Loop + <md-switch>) */
 html body input[type='checkbox'][role='switch'],
 html body :is(.toggle-row, .overlay-toggle, .toggles > label, .tools-check, .workbench-loop) > input[type='checkbox'] {
-  -webkit-appearance: none !important;
-  appearance: none !important;
-  position: relative !important;
-  width: 38px !important;
-  min-width: 38px !important;
-  height: 22px !important;
-  min-height: 22px !important;
-  border-radius: 999px !important;
-  border: 0 !important;
-  background: var(--design-switch-idle) !important;
-  cursor: pointer !important;
-  flex: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.22) !important;
-  transition: background-color 160ms ease !important;
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 38px;
+  min-width: 38px;
+  height: 22px;
+  min-height: 22px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--design-switch-idle);
+  cursor: pointer;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  box-shadow: inset 0 0.5px 1.5px rgba(0, 0, 0, 0.22);
+  transition: background-color 160ms ease;
 }
 
 html body input[type='checkbox'][role='switch']::before,
 html body :is(.toggle-row, .overlay-toggle, .toggles > label, .tools-check, .workbench-loop) > input[type='checkbox']::before {
   display: none !important;
-  content: none !important;
+  content: none;
 }
 
 html body input[type='checkbox'][role='switch']::after,
 html body :is(.toggle-row, .overlay-toggle, .toggles > label, .tools-check, .workbench-loop) > input[type='checkbox']::after {
-  content: '' !important;
-  position: absolute !important;
-  top: 2px !important;
-  left: 2px !important;
-  width: 18px !important;
-  height: 18px !important;
-  border-radius: 999px !important;
-  background: var(--design-switch-thumb) !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.36) !important;
-  transform: none !important;
-  transition: left 180ms var(--obs-ease-exp) !important;
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--design-switch-thumb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
+  transform: none;
+  transition: left 180ms var(--obs-ease-exp);
 }
 
 html body input[type='checkbox'][role='switch']:checked,
 html body :is(.toggle-row, .overlay-toggle, .toggles > label, .tools-check, .workbench-loop) > input[type='checkbox']:checked {
-  background: var(--obs-switch-track-on, var(--obs-accent)) !important;
-  border-color: transparent !important;
+  background: var(--obs-switch-track-on, var(--obs-accent));
+  border-color: transparent;
 }
 
 html body input[type='checkbox'][role='switch']:checked::after,
 html body :is(.toggle-row, .overlay-toggle, .toggles > label, .tools-check, .workbench-loop) > input[type='checkbox']:checked::after {
-  left: 18px !important;
-  background: var(--design-switch-thumb-on) !important;
+  left: 18px;
+  background: var(--design-switch-thumb-on);
   box-shadow:
     0 1px 3px rgba(0, 0, 0, 0.42),
-    0 0 0 0.5px rgba(0, 0, 0, 0.16) !important;
+    0 0 0 0.5px rgba(0, 0, 0, 0.16);
 }
 
 html body md-switch {
@@ -1280,21 +1280,21 @@ html body .ui-parameters details.workbench-more,
 html body .ui-parameters details.workbench-more[open] {
   width: 100%;
   box-sizing: border-box;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
 }
 
 html body .ui-parameters > .ui-diagram-details,
 html body .ui-parameters .ui-diagram-details > .panel {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  padding: 2px 0 0 !important;
-  box-shadow: none !important;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 2px 0 0;
+  box-shadow: none;
 }
 
 html body :is(.ui-parameters, .md-parameter-rail) details.menu-section > summary,
@@ -1313,10 +1313,10 @@ html body .ui-parameters details.workbench-more[open] > summary {
   min-height: 32px;
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--obs-muted) !important;
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
+  color: var(--obs-muted);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
   list-style: none;
   cursor: pointer;
 }
@@ -1394,27 +1394,27 @@ html body .ui-parameters details.menu-subsection > .menu-content {
 
 html body .obs-sheet-header > button.obs-sheet-close,
 .obs-sheet-close {
-  width: 30px !important;
-  min-width: 30px !important;
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--obs-muted) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  box-shadow: none !important;
-  flex: none !important;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--obs-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+  flex: none;
   cursor: pointer;
 }
 
 html body .obs-sheet-header > button.obs-sheet-close:hover,
 .obs-sheet-close:hover {
-  background: var(--obs-well) !important;
-  color: var(--obs-ink) !important;
+  background: var(--obs-well);
+  color: var(--obs-ink);
 }
 
 /* ==========================================================================
@@ -1489,7 +1489,7 @@ html body .dt-panel .dt-history button {
 }
 
 html body .dt-panel .dt-head .dt-history button::after {
-  content: none !important;
+  content: none;
   display: none !important;
 }
 
@@ -1569,7 +1569,7 @@ html body .dt-panel .dt-tabs > [data-dt-view='files'] {
 }
 
 html body .dt-panel .dt-tabs > [data-dt-view='objects']::before {
-  content: none !important;
+  content: none;
   display: none !important;
 }
 
@@ -2142,15 +2142,15 @@ html body .dt-panel .dt-footer > .dt-status {
 /* Borderless macOS Context Popover Menus (.dt-object-menu & .sb-object-menu — U53) */
 html body .dt-panel .dt-object-menu,
 html body .sb-object-menu {
-  padding: 4px !important;
+  padding: 4px;
   min-width: 164px;
-  border-radius: 12px !important;
-  background: var(--hud-sheet-bg) !important;
-  border: 1px solid var(--hud-border) !important;
+  border-radius: 12px;
+  background: var(--hud-sheet-bg);
+  border: 1px solid var(--hud-border);
   backdrop-filter: var(--hud-blur);
   -webkit-backdrop-filter: var(--hud-blur);
-  box-shadow: var(--hud-shadow) !important;
-  color: var(--obs-ink) !important;
+  box-shadow: var(--hud-shadow);
+  color: var(--obs-ink);
 }
 
 html body .dt-panel .dt-object-menu button,
@@ -2158,46 +2158,46 @@ html body .sb-object-menu button {
   display: flex;
   align-items: center;
   width: 100%;
-  min-height: 32px !important;
-  padding: 6px 10px !important;
-  border: 0 !important;
-  border-radius: 8px !important;
-  background: transparent !important;
-  color: var(--obs-ink) !important;
-  font-size: 12.5px !important;
-  font-weight: 500 !important;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--obs-ink);
+  font-size: 12.5px;
+  font-weight: 500;
   line-height: 1.3;
   text-align: start;
-  box-shadow: none !important;
+  box-shadow: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   html body .dt-panel .dt-object-menu button:hover,
   html body .sb-object-menu button:hover {
-    background: var(--obs-well) !important;
+    background: var(--obs-well);
   }
 }
 
 html body .dt-panel .dt-object-menu button:last-child,
 html body .sb-object-menu button:last-child {
-  color: var(--design-danger) !important;
+  color: var(--design-danger);
 }
 
 :root[data-theme='dark']:not([data-custom-surface='true']) body .dt-panel .dt-object-menu button:last-child,
 :root[data-theme='dark']:not([data-custom-surface='true']) body .sb-object-menu button:last-child,
 html body.obs-hud-space .dt-panel .dt-object-menu button:last-child {
-  color: #ff6961 !important;
+  color: #ff6961;
 }
 
 :root[data-custom-surface='true'] body:not(.obs-hud-space) .dt-panel .dt-object-menu button:last-child,
 :root[data-custom-surface='true'] body:not(.obs-hud-space) .sb-object-menu button:last-child {
-  color: var(--design-error-ink, var(--design-danger)) !important;
+  color: var(--design-error-ink, var(--design-danger));
 }
 
 @media (hover: hover) and (pointer: fine) {
   html body .dt-panel .dt-object-menu button:last-child:hover,
   html body .sb-object-menu button:last-child:hover {
-    background: color-mix(in srgb, var(--design-danger) 14%, transparent) !important;
+    background: color-mix(in srgb, var(--design-danger) 14%, transparent);
   }
 }
 
@@ -2621,11 +2621,11 @@ html body .sky-assistant .assistant-dialog::backdrop {
 
   html body.obs-doc-mode nav.obs-nav-topbar .obs-topbar-brand {
     flex: none;
-    width: 28px !important;
-    min-width: 28px !important;
-    height: 28px !important;
-    min-height: 28px !important;
-    padding: 0 !important;
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px;
+    padding: 0;
   }
 
   .obs-topbar-brand > span:last-child {
@@ -2759,9 +2759,9 @@ html body .sky-assistant .assistant-dialog::backdrop {
    APPLE LIQUID GLASS MAGNETIC FLOATING & SNAP DOCKING SYSTEM
    ========================================================================== */
 .obs-float-slot {
-  visibility: hidden !important;
-  pointer-events: none !important;
-  flex: 0 0 auto !important;
+  visibility: hidden;
+  pointer-events: none;
+  flex: 0 0 auto;
 }
 
 .obs-drag-grip {
@@ -2834,13 +2834,13 @@ html body .sky-assistant .assistant-dialog::backdrop {
   }
 
   html body[class] :is(#diagram-tool-panel, #sundialCameraTools, .obs-floated-el)[data-obs-floated='true'][data-obs-floated='true'] {
-    position: fixed !important;
-    left: var(--obs-float-left) !important;
-    top: var(--obs-float-top) !important;
-    right: auto !important;
-    bottom: auto !important;
-    margin: 0 !important;
-    transform: none !important;
+    position: fixed;
+    left: var(--obs-float-left);
+    top: var(--obs-float-top);
+    right: auto;
+    bottom: auto;
+    margin: 0;
+    transform: none;
     animation: none !important;
   }
 
@@ -2848,23 +2848,23 @@ html body .sky-assistant .assistant-dialog::backdrop {
     transition:
       left 210ms cubic-bezier(0.22, 1, 0.36, 1),
       top 210ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 180ms ease !important;
+      box-shadow 180ms ease;
   }
 
   html body[class] :is(#diagram-tool-panel, #sundialCameraTools, .obs-floated-el)[data-obs-dragging='true'][data-obs-dragging='true'] {
-    z-index: 10060 !important;
-    cursor: grabbing !important;
-    user-select: none !important;
+    z-index: 10060;
+    cursor: grabbing;
+    user-select: none;
     transition: none !important;
     box-shadow:
       0 24px 56px rgba(0, 0, 0, 0.52),
-      0 0 0 1px color-mix(in srgb, var(--obs-accent, #5ac8fa) 55%, rgba(255, 255, 255, 0.25)) !important;
+      0 0 0 1px color-mix(in srgb, var(--obs-accent, #5ac8fa) 55%, rgba(255, 255, 255, 0.25));
   }
 
   html body[class] :is(#diagram-tool-panel, #sundialCameraTools, .obs-floated-el)[data-obs-magnet='true'][data-obs-dragging='true'] .obs-drag-grip {
-    opacity: 1 !important;
+    opacity: 1;
     width: 34px;
-    background: var(--obs-accent, #5ac8fa) !important;
+    background: var(--obs-accent, #5ac8fa);
   }
 }
 

@@ -1,3 +1,4 @@
+@layer components {
 /* Independent space workspace. The shared site navigation keeps its existing appearance. */
 body[data-page='space'] {
   margin: 0;
@@ -802,4 +803,5 @@ body[data-page='space'] .stage-reset:hover {
 }
 body[data-page='space'] .observer-readout button:hover {
   background: var(--design-action);
+}
 }

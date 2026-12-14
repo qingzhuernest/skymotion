@@ -1,3 +1,6 @@
+@layer legacy, pages, components;
+
+@layer legacy {
 /* SkyMotion Round 3 — Apple Dark Observatory Token System
  * ("Apple Neutral Graphite" Dark / "Apple Light Alabaster" Light, Zero Purple).
  * Scientific Canvas/WebGL series colors remain owned by their drawing modules. */
@@ -276,4 +279,5 @@
   --design-selected: var(--design-palette-gray-dark-selected);
   --design-on-selected: #f2f5f8;
   --design-on-action: #121518;
+}
 }

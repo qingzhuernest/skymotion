@@ -1,3 +1,4 @@
+@layer components {
 /* Preserve the original plot/canvas identities and its existing scientific controls. */
 
 @media (max-width: 600px) and (min-height: 541px) {
@@ -189,4 +190,5 @@ body[data-page='diagrams'] .ui-linked-menu-note {
   body[data-page='diagrams'] .ui-linked-toggle {
     min-height: 44px;
   }
+}
 }

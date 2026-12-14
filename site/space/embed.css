@@ -1,3 +1,4 @@
+@layer components {
 /* Only the 3D renderer is embedded. The parent retains navigation, menus and time controls. */
 body[data-page='space'][data-embedded='true'] {
   background: var(--design-night-surface);
@@ -40,4 +41,5 @@ body[data-page='space'][data-embedded='true'] .stage-note {
 }
 body[data-page='space'][data-embedded='true'] .stage-hint {
   display: none;
+}
 }

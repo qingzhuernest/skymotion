@@ -1,3 +1,4 @@
+@layer components {
 /* Sliders share the existing palette and leave native inputs available for precision. */
 body input.parameter-scrub[type='range'] {
   width: 100%;
@@ -69,4 +70,5 @@ body input.parameter-scrub:focus-visible {
     height: 40px;
     min-height: var(--md-sys-size-target, 40px);
   }
+}
 }
