@@ -786,6 +786,7 @@
       hero.id = 'obsHeroGaugeCard';
       hero.className = 'obs-hero-gauge-card';
       hero.innerHTML = `
+        <button type="button" class="obs-hero-unpin" aria-label="${tr('取消钉住遥测卡片', 'Unpin telemetry card')}" title="${tr('取消钉住', 'Unpin')}">${ICONS.close}</button>
         <div class="obs-hero-top">
           <div class="obs-hero-main">
             <div class="obs-hero-label" id="obsHeroAltLabel"></div>
@@ -958,6 +959,7 @@
 
     let telemetryPinned = false;
     const heroCard = document.getElementById('obsHeroGaugeCard');
+    const heroUnpinBtn = heroCard?.querySelector('.obs-hero-unpin');
     const syncTelemetryPin = () => {
       document.body.classList.toggle('obs-telemetry-pinned', telemetryPinned);
       sheetPin.setAttribute('aria-pressed', String(telemetryPinned));
@@ -965,6 +967,10 @@
       sheetPin.title = telemetryPinned
         ? tr('取消钉住遥测卡片', 'Unpin telemetry card')
         : tr('钉住到画布角落', 'Pin to canvas corner');
+      if (heroUnpinBtn) {
+        heroUnpinBtn.setAttribute('aria-label', tr('取消钉住遥测卡片', 'Unpin telemetry card'));
+        heroUnpinBtn.title = tr('取消钉住', 'Unpin');
+      }
       if (heroCard) {
         if (telemetryPinned && heroCard.parentElement !== document.body) {
           heroCard.classList.add('obs-hero-pinned');
@@ -979,6 +985,12 @@
       telemetryPinned = !telemetryPinned;
       syncTelemetryPin();
     };
+    if (heroUnpinBtn) {
+      heroUnpinBtn.onclick = () => {
+        telemetryPinned = false;
+        syncTelemetryPin();
+      };
+    }
 
     hud.querySelectorAll('[data-sheet-trigger]').forEach((btn) => {
       btn.onclick = () => openSheet(btn.dataset.sheetTrigger);

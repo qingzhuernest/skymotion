@@ -224,6 +224,23 @@ html body.obs-hud-space .space-shell .viewbar .head-actions {
   flex-wrap: nowrap;
 }
 
+@media (max-width: 1120px) {
+  html body.obs-hud-space .space-shell .viewbar,
+  html body.obs-hud-space.space-immersive .space-shell .viewbar {
+    gap: 4px;
+    padding: 4px;
+  }
+
+  html body.obs-hud-space .space-shell .viewbar #obsNavTrigger {
+    padding: 0 6px;
+    gap: 2px;
+  }
+
+  html body.obs-hud-space .space-shell .viewbar #obsNavTrigger .obs-nav-trigger-lbl {
+    display: none;
+  }
+}
+
 html body.obs-hud-space .space-shell .viewbar .head-actions :is(button, a),
 html body.obs-hud-space .space-shell .viewbar :is(a.existing-compare-link, button.md-outlined-action) {
   display: inline-flex;

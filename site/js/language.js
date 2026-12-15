@@ -71,11 +71,17 @@
         native.call(context, value, ...args);
     CanvasRenderingContext2D.prototype[method] = function (value, ...args) {
       const font = this.font;
-      if (language === 'en')
+      if (document.documentElement.dataset.fontStyle === 'sans') {
+        this.font = font.replace(
+          /"SkyMotion Reading"|SkyMotion Reading|"SkyMotion Charter"|SkyMotion Charter/g,
+          '-apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif',
+        );
+      } else if (language === 'en') {
         this.font = font.replace(
           /"SkyMotion Reading"|SkyMotion Reading/g,
           '"SkyMotion Charter"',
         );
+      }
       try {
         return native.call(this, translate(value), ...args);
       } finally {

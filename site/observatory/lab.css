@@ -1881,7 +1881,7 @@ html body.obs-hud-sundial .ui-parameters .sundial-clock {
       font-size: 11px;
     }
 
-    .obs-top-hud .obs-hud-right .obs-hud-pill .obs-hud-chev {
+    .obs-top-hud .obs-hud-right .obs-hud-pill > svg:last-child {
       display: none;
     }
   }
@@ -2384,6 +2384,26 @@ html body.obs-hud-lab .obs-hud-center.obs-non-sky-view .obs-stage-persp:hover {
   }
 }
 
+@media (min-width: 761px) and (max-width: 860px) {
+  html body.obs-hud-lab .obs-top-hud {
+    gap: 4px;
+  }
+
+  html body.obs-hud-lab .obs-top-hud .obs-hud-pill {
+    padding: 0 6px;
+    gap: 3px;
+    font-size: 11.5px;
+  }
+
+  html body.obs-hud-lab .obs-top-hud .obs-hud-right .obs-hud-pill > svg {
+    display: none;
+  }
+}
+
+html body.obs-hud-lab #obsHeroGaugeCard .obs-hero-unpin {
+  display: none;
+}
+
 html body.obs-hud-lab #obsHeroGaugeCard.obs-hero-pinned {
   position: fixed;
   top: calc(var(--obs-hud-bottom, 58px) + 10px);
@@ -2399,6 +2419,30 @@ html body.obs-hud-lab #obsHeroGaugeCard.obs-hero-pinned {
   backdrop-filter: var(--hud-blur);
   -webkit-backdrop-filter: var(--hud-blur);
   box-shadow: var(--hud-shadow);
+  color: var(--hud-ink);
+}
+
+html body.obs-hud-lab #obsHeroGaugeCard.obs-hero-pinned .obs-hero-unpin {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--hud-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+html body.obs-hud-lab #obsHeroGaugeCard.obs-hero-pinned .obs-hero-unpin:hover {
+  background: var(--hud-well);
   color: var(--hud-ink);
 }
 

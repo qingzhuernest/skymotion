@@ -625,6 +625,7 @@ html[data-custom-surface='true'] body.obs-doc-mode nav.page-nav.obs-nav-topbar {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex: none;
   text-decoration: none;
   color: var(--obs-ink);
   font-size: 13.5px;
@@ -650,6 +651,41 @@ html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-utils {
   flex-direction: row;
   align-items: center;
   gap: 4px;
+}
+
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-links {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-utils {
+  flex: none;
+}
+
+@media (max-width: 1024px) {
+  html body.obs-doc-mode nav.page-nav.obs-nav-topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  html body.obs-doc-mode nav.obs-nav-topbar .obs-topbar-brand .obs-brand-text,
+  html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-util-lbl {
+    display: none;
+  }
+
+  html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-util-btn {
+    width: 32px;
+    min-width: 32px;
+    padding: 0;
+    justify-content: center;
+  }
 }
 
 html body.obs-doc-mode nav.obs-nav-topbar .obs-nav-link,
@@ -746,7 +782,7 @@ html body .obs-hud-brand-btn.is-open > svg {
   transform: rotate(180deg);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px) {
   html body .obs-hud-brand-btn {
     padding: 0 7px;
     gap: 3px;
