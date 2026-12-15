@@ -2644,15 +2644,17 @@ html body .sky-assistant .assistant-form {
   order: 1;
   border-top: 0;
   padding-top: 0;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--obs-border-subtle);
-  align-items: end;
+  align-items: stretch;
+  gap: 8px;
 }
 
 html body .sky-assistant .assistant-form label {
   font-size: 12px;
   font-weight: 500;
   color: var(--obs-muted);
+  margin-bottom: 2px;
 }
 
 html body .sky-assistant .assistant-intro {
@@ -2677,10 +2679,32 @@ html body .sky-assistant .assistant-turn {
   border-bottom-color: var(--obs-border-subtle);
 }
 
+html body .sky-assistant .assistant-turn:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
 html body .sky-assistant .assistant-turn .assistant-user {
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--obs-well);
   border: 1px solid var(--obs-border-subtle);
+}
+
+html body .sky-assistant .assistant-turn .assistant-answer-bar,
+html body .sky-assistant .assistant-turn .assistant-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+html body .sky-assistant .assistant-turn details.assistant-sources summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 12.5px;
+  color: var(--obs-muted);
+  cursor: pointer;
 }
 
 html body .sky-assistant .assistant-candidates button {
@@ -2703,6 +2727,11 @@ html body .sky-assistant .assistant-dialog button {
 }
 
 html body .sky-assistant .assistant-dialog .assistant-submit {
+  height: 42px;
+  min-height: 42px;
+  padding: 0 18px;
+  align-self: stretch;
+  border-radius: 10px;
   background: var(--obs-accent);
   color: var(--obs-on-accent);
   border-color: transparent;
@@ -2716,8 +2745,15 @@ html body .sky-assistant .assistant-dialog .assistant-examples button {
 }
 
 html body .sky-assistant .assistant-dialog textarea {
+  height: 42px;
+  min-height: 42px;
+  max-height: 96px;
+  padding: 9px 12px;
+  line-height: 22px;
+  box-sizing: border-box;
+  resize: none;
   border-radius: 10px;
-  border-color: var(--obs-border);
+  border: 1px solid var(--obs-border);
   background: var(--obs-surface-subtle);
   color: var(--obs-ink);
 }
