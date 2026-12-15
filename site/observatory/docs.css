@@ -417,6 +417,17 @@ html body[data-page='not-found'] .reading-page .page-action + .page-link {
   margin-left: 8px;
 }
 
+html body.obs-doc-mode main.document-page .document-tools > .document-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html body.obs-doc-mode main.document-page .document-tools > .document-links > a {
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
 @media (max-width: 760px) {
   html body.obs-doc-mode main.document-page,
   html body.obs-doc-mode main.reading-page {

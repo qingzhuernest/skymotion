@@ -908,9 +908,16 @@
         else if (!drawer.open) document.getElementById('uiParametersButton')?.click();
       }
 
-      if (mode === 'views') clickRailNavTab(0);
-      else if (mode === 'annotate') clickRailNavTab(2);
-      else clickRailNavTab(1);
+      if (mode === 'views') {
+        clickRailNavTab(0);
+        rail.dataset.editorView = 'views';
+        const wv = document.getElementById('workbenchViews');
+        if (wv) wv.hidden = false;
+      } else if (mode === 'annotate') {
+        clickRailNavTab(2);
+      } else {
+        clickRailNavTab(1);
+      }
 
       if (mode === 'location') {
         if (dateMenu) dateMenu.open = true;

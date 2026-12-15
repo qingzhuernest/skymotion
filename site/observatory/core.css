@@ -511,6 +511,17 @@ html body.obs-doc-mode {
 /* ==========================================================================
    1A. FLOATING APPLE LIQUID GLASS NAV POPOVER (Lab, Sundial & 3D Space)
    ========================================================================== */
+@keyframes obsPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 html body.obs-canvas-mode nav.page-nav.obs-nav-popover {
   position: fixed;
   top: 62px;
@@ -534,6 +545,8 @@ html body.obs-canvas-mode nav.page-nav.obs-nav-popover {
   box-shadow: var(--hud-shadow);
   color: var(--hud-ink);
   z-index: 60;
+  transform-origin: top left;
+  animation: obsPopoverIn 220ms cubic-bezier(0.22, 1.1, 0.36, 1);
 }
 
 html body.obs-canvas-mode nav.obs-nav-popover .obs-nav-links,
@@ -1114,38 +1127,86 @@ html body :is(
   select,
   textarea
 ) {
-  min-height: 32px;
+  min-height: 34px;
   height: auto;
-  padding: 4px 10px;
+  padding: 5px 11px;
   border: 1px solid var(--obs-border);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--obs-surface-subtle);
   color: var(--obs-ink);
   font-size: calc(12.5px * var(--ui-font-scale, 1));
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html body select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 30px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--obs-muted) 50%),
+    linear-gradient(135deg, var(--obs-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+html body select:hover {
+  border-color: var(--obs-border-strong);
+  background-color: color-mix(in srgb, var(--obs-surface-subtle) 86%, var(--obs-ink) 4%);
+}
+
+html body :is(
+  input:not([type='range']):not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='color']),
+  select,
+  textarea
+):focus {
+  border-color: var(--obs-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--obs-accent) 18%, transparent);
 }
 
 html body md-outlined-select,
 html body .md-choice-select {
   width: 100%;
-  --md-outlined-field-top-space: 7px;
-  --md-outlined-field-bottom-space: 7px;
-  --md-outlined-field-leading-space: 12px;
-  --md-outlined-field-trailing-space: 10px;
+  --md-outlined-field-top-space: 8px;
+  --md-outlined-field-bottom-space: 8px;
+  --md-outlined-field-leading-space: 13px;
+  --md-outlined-field-trailing-space: 11px;
   --md-outlined-field-content-line-height: 20px;
-  --md-outlined-field-container-shape: 9px;
-  --md-outlined-select-text-field-container-shape: 9px;
+  --md-outlined-field-container-shape: 10px;
+  --md-outlined-select-text-field-container-shape: 10px;
   --md-outlined-select-text-field-outline-color: var(--obs-border);
   --md-outlined-select-text-field-hover-outline-color: var(--obs-border-strong);
   --md-outlined-select-text-field-focus-outline-color: var(--obs-accent);
+  --md-outlined-select-text-field-outline-width: 1px;
+  --md-outlined-select-text-field-hover-outline-width: 1px;
+  --md-outlined-select-text-field-focus-outline-width: 1.5px;
   --md-outlined-select-text-field-input-text-font: var(--obs-font-active);
   --md-outlined-select-text-field-input-text-size: 13px;
   --md-outlined-select-text-field-input-text-line-height: 20px;
   --md-outlined-select-text-field-input-text-color: var(--obs-ink);
+  --md-outlined-select-text-field-trailing-icon-color: var(--obs-muted);
+  --md-outlined-select-text-field-hover-trailing-icon-color: var(--obs-ink);
+  --md-outlined-select-text-field-focus-trailing-icon-color: var(--obs-accent);
   --md-menu-container-color: var(--obs-modal-solid);
-  --md-menu-container-shape: 12px;
+  --md-menu-container-shape: 13px;
+  --md-menu-container-elevation: 4;
+  --md-menu-item-one-line-container-height: 38px;
+  --md-menu-item-top-space: 8px;
+  --md-menu-item-bottom-space: 8px;
+  --md-menu-item-leading-space: 14px;
+  --md-menu-item-trailing-space: 14px;
+  --md-menu-item-label-text-font: var(--obs-font-active);
+  --md-menu-item-label-text-size: 13px;
   --md-menu-item-label-text-color: var(--obs-ink);
   --md-menu-item-hover-state-layer-color: var(--obs-ink);
+  --md-menu-item-hover-state-layer-opacity: 0.08;
   --md-menu-item-selected-container-color: var(--obs-accent-soft);
   --md-menu-item-selected-label-text-color: var(--obs-accent);
 }
@@ -1180,7 +1241,7 @@ html body :is(.scene-tools-panel, .md-choice-field) md-select-option > span[slot
   color: inherit;
 }
 
-/* Precision 4px Apple Sliders (WebKit + Firefox + Material Web <md-slider>) */
+/* Refined Liquid Glass Sliders (WebKit + Firefox + Material Web <md-slider>) */
 html body input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
@@ -1188,8 +1249,8 @@ html body input[type='range'] {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
-  height: 24px;
-  min-height: 24px;
+  height: 28px;
+  min-height: 28px;
   background: transparent;
   margin: 0;
   padding: 0;
@@ -1198,12 +1259,12 @@ html body input[type='range'] {
 
 html body :is(.ui-parameters, .analemma-ideal-controls, .space-shell .timeline) input[type='range'],
 html body.space-immersive .space-shell > .timeline input[type='range'] {
-  height: 24px;
-  min-height: 24px;
+  height: 28px;
+  min-height: 28px;
 }
 
 html body input[type='range']::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
   background: linear-gradient(
     to right,
@@ -1212,75 +1273,108 @@ html body input[type='range']::-webkit-slider-runnable-track {
     var(--design-range-track) var(--md-range-progress, 50%),
     var(--design-range-track) 100%
   );
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+  transition: height 160ms ease, filter 160ms ease;
+}
+
+html body input[type='range']:hover::-webkit-slider-runnable-track {
+  filter: brightness(1.08);
 }
 
 html body input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   margin-top: -5.5px;
   border-radius: 999px;
-  border: 0;
-  background: #ffffff;
+  border: 1.5px solid color-mix(in srgb, var(--obs-accent) 32%, #ffffff);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #eef2f6 100%);
   box-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.38),
-    0 0 0 0.5px rgba(0, 0, 0, 0.14);
-  transition: transform 140ms var(--obs-ease-exp);
+    0 2px 6px rgba(0, 0, 0, 0.42),
+    0 0 0 0 color-mix(in srgb, var(--obs-accent) 0%, transparent);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1.25, 0.36, 1),
+    box-shadow 180ms ease;
 }
 
-html body input[type='range']:hover::-webkit-slider-thumb,
+html body input[type='range']:hover::-webkit-slider-thumb {
+  transform: scale(1.14);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.48),
+    0 0 0 4px color-mix(in srgb, var(--obs-accent) 22%, transparent);
+}
+
 html body input[type='range']:active::-webkit-slider-thumb {
-  transform: scale(1.16);
+  transform: scale(1.2);
+  box-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.54),
+    0 0 0 6px color-mix(in srgb, var(--obs-accent) 28%, transparent);
 }
 
 html body input[type='range']::-moz-range-track {
-  height: 4px;
+  height: 6px;
   border: 0;
   border-radius: 999px;
   background: var(--design-range-track);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 
 html body input[type='range']::-moz-range-progress {
-  height: 4px;
+  height: 6px;
   border: 0;
   border-radius: 999px;
   background: var(--obs-accent);
 }
 
 html body input[type='range']::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
-  border: 0;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid color-mix(in srgb, var(--obs-accent) 32%, #ffffff);
   border-radius: 999px;
-  background: #ffffff;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #eef2f6 100%);
   box-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.38),
-    0 0 0 0.5px rgba(0, 0, 0, 0.14);
-  transition: transform 140ms var(--obs-ease-exp);
+    0 2px 6px rgba(0, 0, 0, 0.42),
+    0 0 0 0 color-mix(in srgb, var(--obs-accent) 0%, transparent);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1.25, 0.36, 1),
+    box-shadow 180ms ease;
 }
 
-html body input[type='range']:hover::-moz-range-thumb,
+html body input[type='range']:hover::-moz-range-thumb {
+  transform: scale(1.14);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.48),
+    0 0 0 4px color-mix(in srgb, var(--obs-accent) 22%, transparent);
+}
+
 html body input[type='range']:active::-moz-range-thumb {
-  transform: scale(1.16);
+  transform: scale(1.2);
+  box-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.54),
+    0 0 0 6px color-mix(in srgb, var(--obs-accent) 28%, transparent);
 }
 
 html body md-slider {
-  --md-slider-active-track-height: 4px;
-  --md-slider-inactive-track-height: 4px;
+  --md-slider-active-track-height: 6px;
+  --md-slider-inactive-track-height: 6px;
   --md-slider-active-track-shape: 999px;
   --md-slider-inactive-track-shape: 999px;
   --md-slider-active-track-color: var(--obs-accent);
   --md-slider-inactive-track-color: var(--design-range-track);
-  --md-slider-handle-width: 16px;
-  --md-slider-handle-height: 16px;
+  --md-slider-handle-width: 18px;
+  --md-slider-handle-height: 18px;
   --md-slider-handle-shape: 999px;
   --md-slider-handle-color: #ffffff;
   --md-slider-hover-handle-color: #ffffff;
   --md-slider-focus-handle-color: #ffffff;
   --md-slider-pressed-handle-color: #ffffff;
-  --md-slider-handle-shadow-color: rgba(0, 0, 0, 0.45);
-  --md-slider-state-layer-size: 28px;
+  --md-slider-handle-shadow-color: rgba(0, 0, 0, 0.48);
+  --md-slider-hover-state-layer-color: var(--obs-accent);
+  --md-slider-hover-state-layer-opacity: 0.16;
+  --md-slider-pressed-state-layer-color: var(--obs-accent);
+  --md-slider-pressed-state-layer-opacity: 0.24;
+  --md-slider-state-layer-size: 32px;
 }
 
 html body .md-range-step {
@@ -2457,10 +2551,26 @@ html body dialog.preferences-dialog {
   overflow: hidden;
 }
 
+@keyframes obsDialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.968);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 html body dialog.preferences-dialog[open] {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: obsDialogIn 240ms cubic-bezier(0.22, 1.08, 0.36, 1) both;
+}
+
+:root[data-motion='reduced'] body dialog.preferences-dialog[open] {
+  animation: none;
 }
 
 html body dialog.preferences-dialog .preferences-heading {
@@ -2623,8 +2733,24 @@ html body .sky-assistant .assistant-dialog {
   color: var(--obs-ink);
 }
 
+@keyframes obsDialogInCenter {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px) scale(0.972);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
 html body .sky-assistant .assistant-dialog[open] {
   gap: 12px;
+  animation: obsDialogInCenter 230ms cubic-bezier(0.22, 1.08, 0.36, 1) both;
+}
+
+:root[data-motion='reduced'] body .sky-assistant .assistant-dialog[open] {
+  animation: none;
 }
 
 html body .sky-assistant .assistant-header {
@@ -2673,6 +2799,7 @@ html body .sky-assistant .assistant-status {
 
 html body .sky-assistant .assistant-log {
   order: 5;
+  padding: 2px 0;
 }
 
 html body .sky-assistant .assistant-turn {
@@ -2682,6 +2809,7 @@ html body .sky-assistant .assistant-turn {
 html body .sky-assistant .assistant-turn:last-child {
   border-bottom: 0;
   padding-bottom: 0;
+  margin-bottom: 0;
 }
 
 html body .sky-assistant .assistant-turn .assistant-user {
@@ -2690,21 +2818,15 @@ html body .sky-assistant .assistant-turn .assistant-user {
   border: 1px solid var(--obs-border-subtle);
 }
 
-html body .sky-assistant .assistant-turn .assistant-answer-bar,
-html body .sky-assistant .assistant-turn .assistant-actions {
-  display: flex;
+html body .sky-assistant .assistant-turn .assistant-answer-actions {
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  margin: 10px 0 4px;
 }
 
-html body .sky-assistant .assistant-turn details.assistant-sources summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
+html body .sky-assistant .assistant-turn .assistant-references summary {
+  min-height: 34px;
   font-size: 12.5px;
   color: var(--obs-muted);
-  cursor: pointer;
 }
 
 html body .sky-assistant .assistant-candidates button {
@@ -2744,14 +2866,15 @@ html body .sky-assistant .assistant-dialog .assistant-examples button {
   border-color: var(--obs-border-subtle);
 }
 
-html body .sky-assistant .assistant-dialog textarea {
-  height: 42px;
-  min-height: 42px;
+html body .sky-assistant .assistant-form textarea {
+  height: 42px !important;
+  min-height: 42px !important;
   max-height: 96px;
   padding: 9px 12px;
   line-height: 22px;
   box-sizing: border-box;
   resize: none;
+  overflow-y: auto;
   border-radius: 10px;
   border: 1px solid var(--obs-border);
   background: var(--obs-surface-subtle);
@@ -3015,16 +3138,18 @@ html body .sky-assistant .assistant-dialog::backdrop {
 
   html body[class] :is(#diagram-tool-panel, #sundialCameraTools, .obs-floated-el).obs-float-snapping[data-obs-floated='true'] {
     transition:
-      left 210ms cubic-bezier(0.22, 1, 0.36, 1),
-      top 210ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 180ms ease;
+      left 320ms cubic-bezier(0.22, 1.12, 0.36, 1),
+      top 320ms cubic-bezier(0.22, 1.12, 0.36, 1),
+      transform 260ms cubic-bezier(0.22, 1.12, 0.36, 1),
+      box-shadow 220ms ease;
   }
 
   html body[class] :is(#diagram-tool-panel, #sundialCameraTools, .obs-floated-el)[data-obs-dragging='true'][data-obs-dragging='true'] {
     z-index: 10060;
     cursor: grabbing;
     user-select: none;
-    transition: none !important;
+    transform: scale(1.012);
+    transition: transform 150ms cubic-bezier(0.22, 1.1, 0.36, 1), box-shadow 150ms ease !important;
     box-shadow:
       0 24px 56px rgba(0, 0, 0, 0.52),
       0 0 0 1px color-mix(in srgb, var(--obs-accent, #5ac8fa) 55%, rgba(255, 255, 255, 0.25));

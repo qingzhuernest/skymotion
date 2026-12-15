@@ -235,7 +235,7 @@
     if (animate) {
       el.classList.add('obs-float-snapping');
       clearTimeout(entry.snapTimer);
-      entry.snapTimer = setTimeout(() => el.classList.remove('obs-float-snapping'), 240);
+      entry.snapTimer = setTimeout(() => el.classList.remove('obs-float-snapping'), 340);
     } else {
       el.classList.remove('obs-float-snapping');
     }
@@ -393,6 +393,9 @@
             el.parentElement.insertBefore(slot, el);
             entry.slotEl = slot;
           }
+          // Pin coordinates BEFORE enabling fixed floated positioning to prevent any (0,0) jump.
+          el.style.setProperty('--obs-float-left', Math.round(startRect.left) + 'px');
+          el.style.setProperty('--obs-float-top', Math.round(startRect.top) + 'px');
           el.classList.add('obs-floated-el');
           el.classList.remove('obs-float-snapping');
           el.dataset.obsFloated = 'true';
@@ -405,15 +408,9 @@
 
         latestSnap = computeSnap(entry, startRect.left + dx, startRect.top + dy, dragW, dragH);
 
-        const liveLeft = latestSnap.engaged
-          ? latestSnap.left + (latestSnap.snapLeft - latestSnap.left) * 0.62
-          : latestSnap.left;
-        const liveTop = latestSnap.engaged
-          ? latestSnap.top + (latestSnap.snapTop - latestSnap.top) * 0.62
-          : latestSnap.top;
-
-        el.style.setProperty('--obs-float-left', Math.round(liveLeft) + 'px');
-        el.style.setProperty('--obs-float-top', Math.round(liveTop) + 'px');
+        // Follow pointer 1:1 smoothly during drag; glide into magnetic snap target on release.
+        el.style.setProperty('--obs-float-left', Math.round(latestSnap.left) + 'px');
+        el.style.setProperty('--obs-float-top', Math.round(latestSnap.top) + 'px');
         if (latestSnap.engaged) {
           el.dataset.obsMagnet = 'true';
           showGuide(latestSnap.snapLeft, latestSnap.snapTop, dragW, dragH, borderRadius);
