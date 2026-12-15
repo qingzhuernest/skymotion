@@ -109,7 +109,16 @@
     function sync() {
       if (!select.isConnected) { widget?.close?.(); field.remove(); return; }
       if (select.nextElementSibling !== field) select.after(field);
-      const options = [...select.options], long = options.filter(o => !o.hidden).length > 4;
+      const options = [...select.options];
+      const visible = options.filter(o => !o.hidden);
+      const textUnits = s => [...String(s || '').trim()].reduce((n, ch) => n + (ch.charCodeAt(0) > 255 ? 2 : 1), 0);
+      const maxUnits = visible.reduce((m, o) => Math.max(m, textUnits(o.textContent)), 0);
+      const totalUnits = visible.reduce((s, o) => s + textUnits(o.textContent), 0);
+      const long =
+        select.dataset.preferSelect === 'true' ||
+        visible.length > 4 ||
+        (visible.length >= 3 && (maxUnits > 16 || totalUnits > 36)) ||
+        (visible.length === 2 && maxUnits > 22);
       field.hidden = select.hidden || select.style.display === 'none' || !options.length;
       const next = JSON.stringify(options.map(o => [o.value, o.textContent, o.disabled, o.hidden]));
       if (signature !== next) {

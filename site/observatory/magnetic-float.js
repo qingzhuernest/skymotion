@@ -409,8 +409,8 @@
         latestSnap = computeSnap(entry, startRect.left + dx, startRect.top + dy, dragW, dragH);
 
         // Follow pointer 1:1 smoothly during drag; glide into magnetic snap target on release.
-        el.style.setProperty('--obs-float-left', Math.round(latestSnap.left) + 'px');
-        el.style.setProperty('--obs-float-top', Math.round(latestSnap.top) + 'px');
+        el.style.setProperty('--obs-float-left', latestSnap.left.toFixed(1) + 'px');
+        el.style.setProperty('--obs-float-top', latestSnap.top.toFixed(1) + 'px');
         if (latestSnap.engaged) {
           el.dataset.obsMagnet = 'true';
           showGuide(latestSnap.snapLeft, latestSnap.snapTop, dragW, dragH, borderRadius);

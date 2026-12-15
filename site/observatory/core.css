@@ -992,7 +992,26 @@ html body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .
   gap: 4px;
   cursor: pointer;
   box-shadow: none;
-  transition: background-color 110ms ease, color 110ms ease, box-shadow 110ms ease;
+  transition:
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a):not([hidden]):not(.active):not(.selected):not([aria-pressed='true']):not([aria-selected='true']):not([aria-current='page']):hover {
+    color: var(--obs-ink);
+    background: color-mix(in srgb, var(--obs-well-active) 42%, transparent);
+  }
+}
+
+html body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a):not([hidden]):not(:disabled):active {
+  transform: scale(0.96);
+}
+
+:root[data-motion='reduced'] body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a):not([hidden]):active {
+  transform: none;
 }
 
 html body :is(.md-connected-choice, .context-view-switch, .globe-drag-options, .model-switch) > :is(button, a)::before,
@@ -3147,16 +3166,26 @@ html body .sky-assistant .assistant-dialog::backdrop {
     z-index: 10060;
     cursor: grabbing;
     user-select: none;
-    transition: box-shadow 150ms ease !important;
+    transition: box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1) !important;
     box-shadow:
-      0 24px 56px rgba(0, 0, 0, 0.52),
-      0 0 0 1px color-mix(in srgb, var(--obs-accent, #5ac8fa) 55%, rgba(255, 255, 255, 0.25));
+      0 22px 54px rgba(0, 0, 0, 0.44),
+      0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  :root[data-theme='light']:not([data-custom-surface='true']) body:not(.obs-hud-space)[class] :is(#diagram-tool-panel, #sundialCameraTools, .obs-floated-el)[data-obs-dragging='true'][data-obs-dragging='true'] {
+    box-shadow:
+      0 20px 48px rgba(15, 23, 34, 0.18),
+      0 0 0 1px rgba(15, 23, 34, 0.14);
   }
 
   html body[class] :is(#diagram-tool-panel, #sundialCameraTools, .obs-floated-el)[data-obs-magnet='true'][data-obs-dragging='true'] .obs-drag-grip {
     opacity: 1;
     width: 34px;
-    background: var(--obs-accent, #5ac8fa);
+    background: rgba(255, 255, 255, 0.72);
+  }
+
+  :root[data-theme='light']:not([data-custom-surface='true']) body:not(.obs-hud-space)[class] :is(#diagram-tool-panel, #sundialCameraTools, .obs-floated-el)[data-obs-magnet='true'][data-obs-dragging='true'] .obs-drag-grip {
+    background: rgba(15, 23, 34, 0.56);
   }
 }
 
@@ -3167,24 +3196,76 @@ html body .sky-assistant .assistant-dialog::backdrop {
   width: 0;
   height: 0;
   border-radius: 16px;
-  border: 1.5px dashed var(--obs-accent, #5ac8fa);
-  background: color-mix(in srgb, var(--obs-accent, #5ac8fa) 11%, transparent);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
-    0 8px 28px rgba(0, 0, 0, 0.22);
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.025);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   pointer-events: none;
   opacity: 0;
   z-index: 10055;
   transition:
-    opacity 120ms ease,
-    left 90ms cubic-bezier(0.22, 1, 0.36, 1),
-    top 90ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 90ms ease,
-    height 90ms ease;
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme='light']:not([data-custom-surface='true']) #obsSnapGuide {
+  border-color: rgba(15, 23, 34, 0.24);
+  background: rgba(15, 23, 34, 0.03);
 }
 
 #obsSnapGuide[data-visible='true'] {
   opacity: 1;
+}
+
+/* Fluid Spring Tactile Micro-interactions across HUD Pills, Buttons & Accordions */
+html body :is(
+  .obs-hud-pill,
+  .obs-hud-brand-btn,
+  .obs-stage-annotate-btn,
+  .obs-dock-toggle,
+  .dt-tabs > button,
+  .preferences-categories button,
+  .md-outlined-action,
+  .assistant-submit,
+  #workbenchPlay,
+  #play
+) {
+  transition:
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    color 160ms ease,
+    box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 150ms cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+
+html body :is(
+  .obs-hud-pill,
+  .obs-hud-brand-btn,
+  .obs-stage-annotate-btn,
+  .obs-dock-toggle,
+  .dt-tabs > button,
+  .preferences-categories button,
+  .assistant-submit,
+  #workbenchPlay,
+  #play
+):not(:disabled):active {
+  transform: scale(0.965);
+}
+
+:root[data-motion='reduced'] body :is(
+  .obs-hud-pill,
+  .obs-hud-brand-btn,
+  .obs-stage-annotate-btn,
+  .obs-dock-toggle,
+  .dt-tabs > button,
+  .preferences-categories button,
+  .assistant-submit,
+  #workbenchPlay,
+  #play
+):active {
+  transform: none;
 }
 
 @media (max-width: 760px) {
