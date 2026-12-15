@@ -1,5 +1,5 @@
 {
-  "version": "3bd11dde5dd32ceb",
+  "version": "0b34f976e9cf3807",
   "dimensions": 512,
   "records": [
     "site:SITE-001",
@@ -848,6 +848,6 @@
   "pooling": "cls",
   "normalize": true,
   "queryPrefix": "",
-  "indexSha256": "528bbd31f74b3675250aff9c0f17a113946fd9397f1b667ae394e8748d623fcb",
+  "indexSha256": "9fb3eae25e7364b44d36a04506caf820d9f6f41eb3ef0c97689bba7acd38c75d",
   "transformers": "3.8.1"
 }

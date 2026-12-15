@@ -898,10 +898,208 @@
       }
     }
 
+    const detachedPanels = new Map();
+    let topPanelZ = 52;
+    const bringPanelToFront = (panelEl) => {
+      if (!panelEl) return;
+      topPanelZ = Math.min(topPanelZ + 1, 90);
+      panelEl.style.zIndex = String(topPanelZ);
+    };
+    rail.addEventListener('pointerdown', () => bringPanelToFront(rail), true);
+
+    const isDesktopViewport = () => window.matchMedia('(min-width: 761px)').matches;
+
+    const collectModeNodes = (mode) => {
+      if (mode === 'location') {
+        const el = document.getElementById('conditionsMenu');
+        return el ? [{ node: el, wrapControls: true }] : [];
+      }
+      if (mode === 'views') {
+        const list = [];
+        if (viewsQuickBar && rail.contains(viewsQuickBar)) list.push({ node: viewsQuickBar });
+        const wv = document.getElementById('workbenchViews');
+        if (wv && rail.contains(wv)) list.push({ node: wv });
+        return list;
+      }
+      if (mode === 'telemetry') {
+        const hc = document.getElementById('obsHeroGaugeCard');
+        return hc && rail.contains(hc) ? [{ node: hc }] : [];
+      }
+      if (mode === 'layers') {
+        const list = [];
+        const dm = document.getElementById('displayMenu');
+        if (dm) list.push({ node: dm, wrapControls: true });
+        rail.querySelectorAll(':scope > .ui-diagram-details').forEach((d) => list.push({ node: d }));
+        if (obsLayersEmpty && rail.contains(obsLayersEmpty)) list.push({ node: obsLayersEmpty });
+        return list;
+      }
+      if (mode === 'annotate') {
+        const dt = rail.querySelector(':scope > .dt-panel.dt-docked');
+        return dt ? [{ node: dt }] : [];
+      }
+      return [];
+    };
+
+    function closeDetachedPanel(mode, { skipExit = false } = {}) {
+      const rec = detachedPanels.get(mode);
+      if (!rec) return;
+      detachedPanels.delete(mode);
+      for (const restore of rec.restorers) {
+        try {
+          restore();
+        } catch {}
+      }
+      rec.el.remove();
+      if (mode === 'annotate' && !skipExit && window.SkyCustomization?.active === true) {
+        if (window.SkyCustomization?.exit) window.SkyCustomization.exit();
+        else document.querySelector('.layout-launch')?.click();
+      }
+      syncHud();
+    }
+
+    function detachCurrentSheet() {
+      const mode = activeSheet;
+      if (!mode || detachedPanels.has(mode) || !isDesktopViewport()) return false;
+      const items = collectModeNodes(mode);
+      if (!items.length) return false;
+
+      const curRect = rail.getBoundingClientRect();
+      const panel = document.createElement('section');
+      panel.className = 'ui-parameters obs-sheet-open obs-float-panel obs-floated-el';
+      panel.dataset.obsSheet = mode;
+      panel.dataset.obsFloated = 'true';
+      if (mode === 'views') panel.dataset.editorView = 'views';
+      if (mode === 'annotate') panel.dataset.editorView = 'references';
+      panel.style.setProperty('--obs-float-left', Math.round(curRect.left) + 'px');
+      panel.style.setProperty('--obs-float-top', Math.round(curRect.top) + 'px');
+      panel.style.width = Math.round(curRect.width || (mode === 'annotate' ? 344 : 312)) + 'px';
+
+      const {
+        sheetHeader: pHead,
+        sheetTitle: pTitle,
+        sheetReset: pReset,
+        sheetPin: pPin,
+      } = createSheetHeader(() => closeDetachedPanel(mode));
+      pPin.hidden = true;
+      pReset.hidden = true;
+      const titlePair =
+        mode === 'annotate' && document.body.classList.contains('scene-builder-active')
+          ? ['搭建自己的实验', 'Scene Builder']
+          : SHEET_TITLES[mode];
+      pTitle.textContent = tr(titlePair[0], titlePair[1]);
+      panel.append(pHead);
+
+      let controlsWrap = null;
+      const restorers = [];
+      for (const item of items) {
+        const { node, wrapControls } = item;
+        const origParent = node.parentNode;
+        if (!origParent) continue;
+        const anchor = document.createComment(`obs-slot:${mode}`);
+        origParent.insertBefore(anchor, node);
+        if (wrapControls) {
+          if (!controlsWrap) {
+            controlsWrap = document.createElement('div');
+            controlsWrap.className = 'controls';
+            panel.append(controlsWrap);
+          }
+          controlsWrap.append(node);
+        } else {
+          panel.append(node);
+        }
+        restorers.push(() => {
+          if (anchor.parentNode) {
+            anchor.parentNode.insertBefore(node, anchor);
+            anchor.remove();
+          }
+        });
+      }
+
+      if (mode === 'annotate') {
+        panel.addEventListener('click', (e) => {
+          if (e.target.closest?.('.dt-panel.dt-docked .dt-head > button:not(.dt-collapse)')) {
+            closeDetachedPanel('annotate');
+          }
+        });
+      }
+      panel.addEventListener('pointerdown', () => bringPanelToFront(panel), true);
+
+      document.body.append(panel);
+      bringPanelToFront(panel);
+      MagneticFloat.register(panel, {
+        gripHost: pHead,
+        handleSelector: '.obs-sheet-header, .dt-panel.dt-docked > .dt-head',
+      });
+      detachedPanels.set(mode, { el: panel, restorers });
+
+      // Clear rail so the next sheet opens fresh without inheriting the detached sheet's drag position
+      activeSheet = null;
+      delete document.body.dataset.obsSheet;
+      delete rail.dataset.obsSheet;
+      rail.classList.remove('obs-sheet-open');
+      railFloat?.reset?.();
+      sheetReset.hidden = true;
+      return true;
+    }
+
+    function placeNonOverlappingRail(mode) {
+      if (!isDesktopViewport() || !detachedPanels.size) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const railW = mode === 'annotate' ? 344 : 312;
+      const railEstH = mode === 'telemetry' ? 235 : 320;
+      const maxTop = Math.max(60, vh - 148 - railEstH);
+      const preferLeft = mode === 'location' || mode === 'views';
+      const defaultLeft = preferLeft ? 12 : vw - railW - 12;
+      const defaultTop = 60;
+      const overlapsAny = (x, y) => {
+        for (const rec of detachedPanels.values()) {
+          const r = rec.el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) continue;
+          const overlapX = x < r.right + 8 && x + railW + 8 > r.left;
+          const overlapY = y < r.bottom + 8 && y + railEstH + 8 > r.top;
+          if (overlapX && overlapY) return true;
+        }
+        return false;
+      };
+      if (!overlapsAny(defaultLeft, defaultTop)) return;
+      const candidates = [[preferLeft ? vw - railW - 12 : 12, 60]];
+      for (const rec of detachedPanels.values()) {
+        const r = rec.el.getBoundingClientRect();
+        if (r.width > 0 && r.bottom + 12 <= maxTop) {
+          candidates.push([Math.round(r.left), Math.round(r.bottom + 12)]);
+        }
+      }
+      candidates.push(
+        [preferLeft ? 12 + railW + 12 : vw - (railW + 12) * 2, 60],
+        [preferLeft ? 12 + 28 : vw - railW - 40, 96],
+      );
+      for (const [cx, cy] of candidates) {
+        const clampedX = Math.max(12, Math.min(vw - railW - 12, cx));
+        const clampedY = Math.max(60, Math.min(maxTop, cy));
+        if (!overlapsAny(clampedX, clampedY)) {
+          rail.style.left = clampedX + 'px';
+          rail.style.right = 'auto';
+          rail.style.top = clampedY + 'px';
+          if (clampedY > 60) {
+            rail.style.maxHeight = Math.max(220, vh - clampedY - 24) + 'px';
+          }
+          return;
+        }
+      }
+    }
+
     function openSheet(mode) {
+      if (detachedPanels.has(mode)) {
+        closeDetachedPanel(mode);
+        return;
+      }
       if (activeSheet === mode) {
         closeSheet();
         return;
+      }
+      if (activeSheet && isDesktopViewport() && !rail.closest('dialog.ui-parameter-drawer')) {
+        detachCurrentSheet();
       }
       activeSheet = mode;
       const nav = document.querySelector('nav.page-nav');
@@ -950,6 +1148,8 @@
             ? [centerZone, centerFloat]
             : [rightZone, rightFloat];
       positionSheetNearIsland(rail, railFloat, trigIsland[0], trigIsland[1], mode === 'annotate' ? 344 : 312);
+      placeNonOverlappingRail(mode);
+      bringPanelToFront(rail);
       syncHud();
       requestAnimationFrame(syncLayersEmpty);
     }
@@ -959,6 +1159,10 @@
       delete document.body.dataset.obsSheet;
       delete rail.dataset.obsSheet;
       rail.classList.remove('obs-sheet-open');
+      rail.style.left = '';
+      rail.style.right = '';
+      rail.style.top = '';
+      rail.style.maxHeight = '';
       sheetPin.hidden = true;
       obsLayersEmpty.hidden = true;
       const drawer = rail.closest('dialog.ui-parameter-drawer');
@@ -968,6 +1172,16 @@
       }
       syncHud();
     }
+
+    window.addEventListener(
+      'resize',
+      () => {
+        if (!isDesktopViewport() && detachedPanels.size) {
+          for (const m of [...detachedPanels.keys()]) closeDetachedPanel(m, { skipExit: true });
+        }
+      },
+      { passive: true },
+    );
 
     let telemetryPinned = false;
     const heroCard = document.getElementById('obsHeroGaugeCard');
@@ -1060,8 +1274,12 @@
     document.addEventListener('skymotion:customization', () => {
       const on = window.SkyCustomization?.active === true;
       document.body.classList.toggle('obs-annotating', on);
-      if (on) openSheet('annotate');
-      else if (activeSheet === 'annotate') closeSheet();
+      if (on) {
+        if (!detachedPanels.has('annotate') && activeSheet !== 'annotate') openSheet('annotate');
+      } else {
+        if (detachedPanels.has('annotate')) closeDetachedPanel('annotate', { skipExit: true });
+        else if (activeSheet === 'annotate') closeSheet();
+      }
       syncHud();
     });
 
@@ -1276,7 +1494,8 @@
         multiBtn.classList.toggle('active', multi);
 
         hud.querySelectorAll('[data-sheet-trigger]').forEach((btn) => {
-          const on = activeSheet === btn.dataset.sheetTrigger;
+          const m = btn.dataset.sheetTrigger;
+          const on = activeSheet === m || detachedPanels.has(m);
           btn.classList.toggle('is-open', on);
           btn.setAttribute('aria-expanded', String(on));
         });
