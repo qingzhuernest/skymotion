@@ -457,19 +457,18 @@ html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-editor-view='views'] {
   animation: obsSheetIn 260ms cubic-bezier(0.22, 1.08, 0.36, 1);
 }
 
-/* Left-anchor Location sheet right underneath city pill */
+/* Left-anchor Location & Views sheets neatly in the left margin so they never block the central 3D diagram */
 html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='location'] {
   right: auto;
   left: 12px;
 }
 
-/* Center-anchor Views sheet cleanly underneath Center HUD island */
 html body.obs-hud-lab .ui-parameters.obs-sheet-open[data-obs-sheet='views'] {
-  width: 316px;
-  left: 50%;
+  width: 312px;
+  left: 12px;
   right: auto;
-  transform: translateX(-50%);
-  animation: obsSheetInCenter 260ms cubic-bezier(0.22, 1.08, 0.36, 1);
+  transform: none;
+  animation: obsSheetIn 260ms cubic-bezier(0.22, 1.08, 0.36, 1);
 }
 
 html body.obs-hud-lab #uiParameterDrawer .ui-parameters.obs-sheet-open[data-obs-sheet='views'] {
@@ -1302,6 +1301,7 @@ html body.obs-hud-lab .ui-timeline-host {
   left: 50%;
   transform: translateX(-50%);
   width: min(610px, calc(100vw - 24px));
+  border-radius: 16px;
   z-index: 42;
   padding: 0;
   margin: 0;
@@ -2298,14 +2298,14 @@ html body.obs-hud-lab #stage > .diagram-tool-launch {
   display: none !important;
 }
 
-html body.obs-hud-lab:not(.scene-builder-active):not(.obs-dock-away):not(.workspace-active):not(:has(.workspace-active)):not(:has(.ui-linked-scenes.is-linked))
+html body.obs-hud-lab:not(.scene-builder-active):not(.workspace-active):not(:has(.workspace-active)):not(:has(.ui-linked-scenes.is-linked))
   .ui-plot:not([data-kind='lunarOrbit'])
   #stage {
   display: block;
   background: var(--design-plot);
 }
 
-html body.obs-hud-lab[data-obs-sky-view='observer']:not(.scene-builder-active):not(.obs-dock-away):not(.workspace-active):not(:has(.workspace-active)):not(:has(.ui-linked-scenes.is-linked))
+html body.obs-hud-lab[data-obs-sky-view='observer']:not(.scene-builder-active):not(.workspace-active):not(:has(.workspace-active)):not(:has(.ui-linked-scenes.is-linked))
   .ui-plot:not([data-kind='lunarOrbit'])
   #stage {
   background: var(--obs-observer-ground, #203e35);
@@ -2329,7 +2329,7 @@ html body.obs-hud-lab[data-obs-sky-view='top']:not(.scene-builder-active):not(.o
 }
 
 /* Dynamic badge / key / reset avoidance when sheets or dock snap to corners */
-html body.obs-hud-lab:has(.ui-parameters.obs-sheet-open[data-obs-sheet='location']:not([data-obs-floated='true']))
+html body.obs-hud-lab:has(.ui-parameters.obs-sheet-open:is([data-obs-sheet='location'], [data-obs-sheet='views']):not([data-obs-floated='true']))
   .ui-plot
   .stage-top {
   opacity: 0;

@@ -275,7 +275,12 @@
     sheetEl.style.right = '';
     sheetEl.style.bottom = '';
     if (triggerFloat?.isFloated?.() && triggerEl) {
-      requestAnimationFrame(() => positionPopoverNearTrigger(sheetEl, triggerEl, fallbackWidth));
+      const r = triggerEl.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const onLeftHalf = r.left + r.width / 2 < vw / 2;
+      sheetEl.style.left = onLeftHalf ? '12px' : 'auto';
+      sheetEl.style.right = onLeftHalf ? 'auto' : '12px';
+      sheetEl.style.top = '60px';
     }
   }
 
